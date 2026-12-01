@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – All Purchase Requests & Procurement Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <h1>All Procurement Records & Transactions</h1>
+            <p>Master registry of all agency Purchase Requests, RFQs, NOAs, and POs with interactive filtering.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="market-study.html" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              Initiate New Procurement
+            </a>
+          </div>
+        </div>
+
+        <div class="content-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Comprehensive Statutory Procurement Register</h3>
+              <p>Filter by procurement method, status, or search by reference numbers.</p>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" class="search-input" id="searchPrRecordsInput"
+                  placeholder="Search PR #, RFQ #, or title...">
+              </div>
+
+              <select class="filter-select" id="filterStatus">
+                <option value="all">All Procurement Statuses</option>
+                <option value="completed">Finished Procurement (Completed)</option>
+                <option value="ongoing">In Progress (Ongoing)</option>
+                <option value="returned">Returned / Disapproved</option>
+              </select>
+
+              <select class="filter-select" id="filterMethod">
+                <option value="">All Procurement Methods</option>
+                <option value="Small Value Procurement">Small Value Procurement</option>
+                <option value="Public Bidding">Public Bidding</option>
+                <option value="Direct Acquisition">Direct Acquisition</option>
+                <option value="Direct Retail Purchase">Direct Retail Purchase</option>
+                <option value="Direct Contracting">Direct Contracting</option>
+                <option value="Agency-to-Agency">Agency-to-Agency</option>
+                <option value="Lease of Real Property and Venue">Lease of Real Property and Venue</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Status Filter Tabs -->
+          <div id="recordStatusTabs" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 24px 16px;">
+            <button type="button" class="btn btn-sm btn-primary status-tab-btn" data-status="all">
+              All Records <span class="badge badge-neutral" id="tabCountAll" style="margin-left: 6px; background: rgba(255,255,255,0.2); color: inherit;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="completed">
+              Finished Procurement <span class="badge badge-success" id="tabCountCompleted" style="margin-left: 6px;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="ongoing">
+              In Progress <span class="badge badge-warning" id="tabCountOngoing" style="margin-left: 6px;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="returned">
+              Returned / Disapproved <span class="badge badge-danger" id="tabCountReturned" style="margin-left: 6px;">0</span>
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR Number & Date</th>
+                  <th>Project Title & Scope</th>
+                  <th>Requesting Unit</th>
+                  <th>Approved ABC</th>
+                  <th>Current Step</th>
+                  <th>Workflow Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="allPrsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/my-prs.js?v=1"></script>
+</body>
+
+</html>

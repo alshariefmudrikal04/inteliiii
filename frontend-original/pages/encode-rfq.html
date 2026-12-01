@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Encode Filled-Out RFQ (GSU)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .encode-modal-box {
+      max-width: 980px !important;
+      width: 96% !important;
+    }
+
+    .encode-flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .encode-flow-step {
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .encode-flow-step.done {
+      background: #F1FAF5;
+      border-color: rgba(0, 133, 74, 0.3);
+    }
+
+    .encode-flow-step.active {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+    }
+
+    .encode-flow-step-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--color-brand-green);
+      margin-bottom: 3px;
+    }
+
+    .encode-flow-step.active .encode-flow-step-num {
+      color: #B45309;
+    }
+
+    .encode-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .encode-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .encode-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .encode-items-table th {
+      background: #F4FAF6;
+      border: 1px solid var(--color-border);
+      padding: 7px 8px;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .encode-items-table td {
+      border: 1px solid #E2E8F0;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+
+    .encode-mini-input {
+      width: 100%;
+      height: 34px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+    }
+
+    .encode-total-bar {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .encode-total-bar.exceeded {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    @media (max-width: 960px) {
+      .encode-flow-strip,
+      .encode-grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .encode-flow-strip,
+      .encode-grid-2,
+      .encode-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">GSU Encoding Desk</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>General Services Unit (GSU)</strong></span>
+              <span class="badge badge-warning" id="deadlinePill">3-Day Supplier Compliance Window</span>
+            </div>
+            <h1>Encode Filled-Out RFQ (From Suppliers)</h1>
+            <p>After the Canvasser endorses the printed RFQ to suppliers physically, suppliers have 3 days to comply and endorse their filled-out RFQs to GSU. Encode each supplier's filled-out RFQ below.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="gsu-desk.html" class="btn btn-secondary">GSU Desk / Reprint RFQ</a>
+            <button type="button" class="btn btn-danger" id="btnReportNonCompliance">
+              3-Day Non-Compliance (Failed Bidding)
+            </button>
+            <button type="button" class="btn btn-primary" id="btnCompleteEncoding">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+              <span id="btnCompleteEncodingLabel">Complete Encoding &amp; Proceed to Bid Opening / AOQ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Physical Handoff Flow Strip -->
+        <div class="encode-flow-strip" id="physicalFlowStrip">
+          <div class="encode-flow-step done">
+            <div class="encode-flow-step-num">1. GSU Approved &amp; Printed ✓</div>
+            <div id="flowStep1Text">RFQ approved and printed by GSU.</div>
+          </div>
+          <div class="encode-flow-step done">
+            <div class="encode-flow-step-num">2. Endorsed to Canvasser ✓</div>
+            <div id="flowStep2Text">Physically endorsed to Canvasser.</div>
+          </div>
+          <div class="encode-flow-step active">
+            <div class="encode-flow-step-num">3. Supplier 3-Day Compliance</div>
+            <div id="flowStep3Text">Canvasser endorses RFQ physically to suppliers; 3 days to comply &amp; endorse to GSU.</div>
+          </div>
+          <div class="encode-flow-step active">
+            <div class="encode-flow-step-num">4. GSU Encodes Filled-Out RFQ</div>
+            <div>Encode supplier company info, item prices &amp; compliance from filled-out RFQs below.</div>
+          </div>
+        </div>
+
+        <!-- List of Active RFQ Cases -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Active RFQ Cases</h3>
+              <p>Approved RFQs printed and physically endorsed to the Canvasser. Select a case below to encode filled-out RFQs returned by suppliers.</p>
+            </div>
+            <span class="badge badge-info" id="encodeRfqCountBadge">0 Active</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Canvasser &amp; 3-Day Deadline</th>
+                  <th>Approved ABC</th>
+                  <th>Encoded Suppliers</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="encodeRfqQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Method Rule Box -->
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 24px; background: #FAFDFB; border: 1px solid var(--color-border); font-size: 0.84rem; line-height: 1.5;">
+          <div id="methodRuleBox" style="flex: 1; min-width: 240px;">
+            <!-- Populated dynamically -->
+          </div>
+          <div id="methodRuleBadge"></div>
+        </div>
+
+        <!-- Encoded Filled-Out RFQs Table -->
+        <div class="content-panel" style="margin-bottom: 30px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Encoded Filled-Out RFQs Endorsed by Suppliers to GSU</h3>
+              <p>Encode the accomplished Annex A Quotation Form and mandatory documentary requirements submitted by each complying supplier.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="badge badge-info" id="supplierCountBadge">0 / 3 Suppliers</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddEncodedRfq">+ Encode Supplier Filled-Out RFQ</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Supplier &amp; TIN</th>
+                  <th>Contact &amp; Address</th>
+                  <th>Business Permit &amp; PhilGEPS</th>
+                  <th>Date Endorsed to GSU</th>
+                  <th>Specs Compliance</th>
+                  <th>Total Quoted Price</th>
+                  <th>Docs / Receiving Copy</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="encodedRfqsTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Modal: Encode Filled-Out RFQ (Annex A) -->
+        <div class="modal-overlay" id="encodeRfqModal">
+          <div class="modal-box encode-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="encodeModalTitle">Encode Supplier Filled-Out RFQ (Annex A)</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Encode the supplier's accomplished RFQ details, item-by-item price quotations, and attached compliance documents.</div>
+              </div>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body" style="max-height: 78vh;">
+              <form id="encodeRfqForm">
+                <input type="hidden" id="editQuoteIndex" value="">
+
+                <!-- Quick-fill registered supplier -->
+                <div class="form-group" style="background: #F4FAF6; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(0, 133, 74, 0.2);">
+                  <label class="form-label" for="quickFillSupplierSelect" style="color: var(--color-deep-green);">Quick-Fill from Registered Suppliers (Optional — or type supplier info manually below)</label>
+                  <select id="quickFillSupplierSelect" class="form-input">
+                    <option value="">-- Select Registered Supplier to Auto-Fill --</option>
+                  </select>
+                </div>
+
+                <!-- Supplier Profile (Annex A Header) -->
+                <div class="encode-grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="supCompanyName">Name of Company / Supplier *</label>
+                    <input type="text" id="supCompanyName" class="form-input" placeholder="e.g. Apex Infotech Solutions Inc." required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supAddress">Company Address *</label>
+                    <input type="text" id="supAddress" class="form-input" placeholder="e.g. Veterans Ave., Zamboanga City" required>
+                  </div>
+                </div>
+
+                <div class="encode-grid-3">
+                  <div class="form-group">
+                    <label class="form-label" for="supContactPerson">Contact Person *</label>
+                    <input type="text" id="supContactPerson" class="form-input" placeholder="Representative Name" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supContactNo">Contact Number *</label>
+                    <input type="text" id="supContactNo" class="form-input" placeholder="e.g. 0917-889-1234" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supEmail">Email Address</label>
+                    <input type="email" id="supEmail" class="form-input" placeholder="sales@company.ph">
+                  </div>
+                </div>
+
+                <div class="encode-grid-3">
+                  <div class="form-group">
+                    <label class="form-label" for="supTin">TIN (VAT / NON-VAT) *</label>
+                    <input type="text" id="supTin" class="form-input" placeholder="e.g. 123-456-789-000 (VAT)" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supPhilgepsNo">PhilGEPS Registration No. *</label>
+                    <input type="text" id="supPhilgepsNo" class="form-input" placeholder="e.g. PhilGEPS-PLAT-88421" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supPermitNo">Business Permit No. / Validity *</label>
+                    <input type="text" id="supPermitNo" class="form-input" placeholder="e.g. BP-ZAM-2026-9921" required>
+                  </div>
+                </div>
+
+                <div class="encode-grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="supDateEndorsed">Date Supplier Endorsed Filled-Out RFQ to GSU *</label>
+                    <input type="date" id="supDateEndorsed" class="form-input" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supDeliveryCompliance">Delivery Period Compliance *</label>
+                    <select id="supDeliveryCompliance" class="form-input" required>
+                      <option value="Comply" selected>Comply (Agrees to Delivery Schedule)</option>
+                      <option value="Not Comply">Not Comply</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Item-by-Item Annex A Quoted Prices -->
+                <div style="margin: 14px 0;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                    <label class="form-label" style="margin: 0;">Accomplished Annex A — Itemized Price Quotation &amp; Technical Compliance *</label>
+                    <span class="badge badge-neutral" id="modalAbcLimitBadge">ABC Limit: ₱0.00</span>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="encode-items-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 42px; text-align: center;">No.</th>
+                          <th style="width: 72px;">Qty / Unit</th>
+                          <th>Item Description &amp; Tech Specs</th>
+                          <th style="width: 110px; text-align: right;">ABC (Unit / Total)</th>
+                          <th style="width: 125px;">Compliance</th>
+                          <th style="width: 130px;">Quoted Unit Price (₱)</th>
+                          <th style="width: 115px; text-align: right;">Quoted Total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="encodeModalItemsBody">
+                        <!-- Populated dynamically from RFQ line items -->
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="encode-total-bar" id="encodeTotalBar">
+                    <div>
+                      <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">Supplier Total Quoted Price</div>
+                      <div style="font-size: 0.78rem; font-weight: 600;" id="encodeAbcCheckText">Within Approved Budget for the Contract (ABC)</div>
+                    </div>
+                    <div style="font-size: 1.3rem; font-weight: 800; color: var(--color-deep-green);" id="encodeGrandTotalDisplay">₱0.00</div>
+                  </div>
+                </div>
+
+                <!-- Documentary Requirements Attached to Filled-Out RFQ -->
+                <div style="padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FAFDFB; margin-bottom: 16px;">
+                  <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green); margin-bottom: 8px;">Mandatory Supplier Documentary Requirements Attached</div>
+                  <div class="encode-grid-2">
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPermit" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">2026 Mayor's / Business Permit (or 2025 + Renewal OR)</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPhilgeps" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">PhilGEPS Registration Number + Screenshot Copy</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPhilHealth" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">Proof of PhilHealth Contribution (Dec 2024 – May 2026)</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupReceivingCopy" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">Signed Receiving Copy of RFQ (Pages 1 &amp; 2) endorsed to GSU</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Attach Image of Supplier Filled-Out RFQ -->
+                <div style="padding: 12px 14px; border: 1px dashed rgba(0, 133, 74, 0.35); border-radius: var(--radius-md); background: #F4FAF6; margin-bottom: 16px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green);">
+                      Attach Image / Scan of Supplier's Filled-Out RFQ *
+                    </div>
+                    <span class="badge badge-warning" id="supRfqImageBadge">Required</span>
+                  </div>
+                  <input type="file" id="supRfqImageInput" class="form-input" accept="image/*,.pdf" style="padding: 6px; font-size: 0.8rem; background: #FFFFFF;">
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px;">
+                    Upload a photo or scanned copy of the accomplished RFQ endorsed by the supplier to GSU (JPG, PNG, WEBP, or PDF).
+                  </div>
+                  <div id="supRfqImagePreviewWrap" style="display: none; margin-top: 10px; padding: 10px; background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+                      <span id="supRfqImageFilename" style="font-size: 0.76rem; font-weight: 700; color: var(--color-deep-green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                      <button type="button" class="btn btn-sm btn-danger" id="btnRemoveSupRfqImage" style="padding: 3px 9px; font-size: 0.72rem;">Remove Image</button>
+                    </div>
+                    <div style="text-align: center;">
+                      <img id="supRfqImagePreview" alt="Supplier Filled-Out RFQ Preview" style="max-width: 100%; max-height: 220px; border-radius: 6px; border: 1px solid var(--color-border); display: none;">
+                      <div id="supRfqPdfNotice" style="display: none; font-size: 0.78rem; color: var(--color-brand-green); font-weight: 600; padding: 12px;">PDF file selected and ready to save.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px;">
+                  Save Encoded Filled-Out RFQ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: View Attached Supplier RFQ Image -->
+        <div class="modal-overlay" id="supRfqImageModal" style="z-index: 1200;">
+          <div class="modal-box" style="max-width: 820px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="viewRfqImgTitle">Supplier Filled-Out RFQ Image</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="viewRfqImgMeta"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('supRfqImageModal').classList.remove('active')">✕</button>
+            </div>
+            <div class="modal-body" id="viewRfqImgBody" style="background: #F8FAF7; text-align: center;">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+              <a id="viewRfqImgDownloadBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open / Download Image</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('supRfqImageModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('encode-rfq');
+      renderTopbar();
+
+      let activeEncodeId = '';
+      const suppliersCatalog = window.workflowStore.getSuppliers ? window.workflowStore.getSuppliers() : [];
+      const methodBadge = document.getElementById('methodRuleBadge');
+      const methodRuleBox = document.getElementById('methodRuleBox');
+      const tbody = document.getElementById('encodedRfqsTableBody');
+      const supplierCountBadge = document.getElementById('supplierCountBadge');
+      const addBtn = document.getElementById('btnAddEncodedRfq');
+      const completeLabel = document.getElementById('btnCompleteEncodingLabel');
+      const deadlinePill = document.getElementById('deadlinePill');
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function isDirectContracting(r) {
+        return !!(r && r.procurementMethod === 'Direct Contracting');
+      }
+
+      function getMaxSuppliers(r) {
+        return isDirectContracting(r) ? 1 : 3;
+      }
+
+      function getRfqLineItems(r) {
+        if (r?.step7Data?.lineItems && r.step7Data.lineItems.length > 0) return r.step7Data.lineItems;
+        if (r?.step2Data?.lineItems && r.step2Data.lineItems.length > 0) return r.step2Data.lineItems;
+        return [{ qty: 1, unit: 'Lot', item: r?.title || 'Procurement Item', unitCost: r?.abc || 0 }];
+      }
+
+      function populateSelector(preferredId = '') {
+        const pending = window.workflowStore.getRecords().filter(r => canActOnStep(r, 8.5));
+        const queueBody = document.getElementById('encodeRfqQueueBody');
+        const countBadge = document.getElementById('encodeRfqCountBadge');
+
+        if (countBadge) {
+          countBadge.textContent = `${pending.length} Active`;
+          countBadge.className = pending.length > 0 ? 'badge badge-warning' : 'badge badge-success';
+        }
+
+        if (pending.length === 0) {
+          if (queueBody) {
+            queueBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">No active RFQ cases currently awaiting GSU encoding.</td></tr>`;
+          }
+          activeEncodeId = '';
+          return pending;
+        }
+
+        if (preferredId && pending.some(r => r.id === preferredId)) {
+          activeEncodeId = preferredId;
+        } else if (!activeEncodeId || !pending.some(r => r.id === activeEncodeId)) {
+          activeEncodeId = pending[0].id;
+        }
+
+        if (queueBody) {
+          queueBody.innerHTML = pending.map(r => {
+            const qCount = (r.step8Data && r.step8Data.quotesReceived) ? r.step8Data.quotesReceived.length : 0;
+            const maxS = getMaxSuppliers(r);
+            const isActive = r.id === activeEncodeId;
+            return `
+              <tr style="${isActive ? 'background: #F4FAF6;' : ''}">
+                <td>
+                  <span class="code-pill" style="background: #EBF3EE; color: var(--color-deep-green); font-weight: 700;">${escapeHtml(r.rfqNumber && r.rfqNumber !== 'Unassigned' ? r.rfqNumber : r.prNumber)}</span>
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px;">${escapeHtml(r.prNumber || r.id)}</div>
+                </td>
+                <td>
+                  <div class="item-name">${escapeHtml(r.title)}</div>
+                  <div class="item-category">${escapeHtml(r.procurementMethod)} • ${escapeHtml(r.requestingOffice || 'PRO IX')}</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700; font-size: 0.82rem; color: var(--color-deep-green);">${escapeHtml(r.step8Data?.canvasserName || r.step7Data?.canvasser || 'Canvasser')}</div>
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted);">3-Day Deadline: ${escapeHtml(r.step8Data?.retrievalDeadline || '3 Calendar Days')}</div>
+                </td>
+                <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+                <td>
+                  <span class="badge ${qCount >= maxS ? 'badge-success' : (qCount > 0 ? 'badge-info' : 'badge-warning')}">${qCount} / ${maxS} Supplier${maxS > 1 ? 's' : ''}</span>
+                </td>
+                <td style="text-align: right;">
+                  <button type="button" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}" onclick="selectEncodeCase('${r.id}')">
+                    ${isActive ? 'Encoding' : 'Select RFQ'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+        return pending;
+      }
+
+      window.selectEncodeCase = function (id) {
+        activeEncodeId = id;
+        populateSelector(id);
+        loadRecord(id);
+        document.getElementById('encodedRfqsTableBody')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      // Populate Quick-Fill Registered Supplier Dropdown
+      const qfSelect = document.getElementById('quickFillSupplierSelect');
+      qfSelect.innerHTML = `<option value="">-- Select Registered Supplier to Auto-Fill --</option>` +
+        suppliersCatalog.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.philgepsNo)})</option>`).join('');
+
+      qfSelect.addEventListener('change', () => {
+        const sup = suppliersCatalog.find(s => s.id === qfSelect.value);
+        if (!sup) return;
+        const contactParts = sup.contact?.match(/^([^(]+)\(([^)]+)\)/);
+        document.getElementById('supCompanyName').value = sup.name || '';
+        document.getElementById('supAddress').value = sup.address || '';
+        document.getElementById('supContactPerson').value = contactParts ? contactParts[1].trim() : (sup.contact || '');
+        document.getElementById('supContactNo').value = contactParts ? contactParts[2].trim() : '';
+        document.getElementById('supEmail').value = sup.email || '';
+        document.getElementById('supPhilgepsNo').value = sup.philgepsNo || '';
+        document.getElementById('supPermitNo').value = sup.businessPermit || 'Valid 2026';
+      });
+
+      function clearView() {
+        methodBadge.innerHTML = '';
+        methodRuleBox.innerHTML = `<span class="text-muted">No RFQ is currently awaiting GSU encoding. Once GSU prints and physically endorses an approved RFQ to the Canvasser on the GSU Desk, it will appear here for encoding when suppliers endorse their filled-out RFQs back to GSU.</span>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No pending RFQ selected.</td></tr>`;
+        supplierCountBadge.className = 'badge badge-info';
+        supplierCountBadge.textContent = '0 / 3 Suppliers';
+        addBtn.textContent = '+ Encode Supplier Filled-Out RFQ';
+        completeLabel.textContent = 'Complete Encoding & Proceed to Bid Opening / AOQ';
+        deadlinePill.textContent = '3-Day Supplier Compliance Window';
+        deadlinePill.className = 'badge badge-warning';
+        document.getElementById('flowStep1Text').textContent = 'RFQ approved and printed by GSU.';
+        document.getElementById('flowStep2Text').textContent = 'Physically endorsed to Canvasser.';
+        document.getElementById('flowStep3Text').textContent = 'Canvasser endorses RFQ physically to suppliers; 3 days to comply & endorse to GSU.';
+        enforceStepGate(null, 8.5, ['#btnCompleteEncoding', '#btnAddEncodedRfq', '#btnReportNonCompliance']);
+      }
+
+      function loadRecord(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        const m = r.procurementMethod;
+        const maxSuppliers = getMaxSuppliers(r);
+        const directNoa = isDirectContracting(r);
+
+        // Update physical handoff strip
+        document.getElementById('flowStep1Text').innerHTML = `Approved by GSU &amp; printed on <strong>${escapeHtml(r.step8Data?.rfqPrintedDate || r.gsuRfqApproval?.printedDate || '—')}</strong>.`;
+        document.getElementById('flowStep2Text').innerHTML = `Endorsed physically to <strong>${escapeHtml(r.step8Data?.canvasserName || r.step7Data?.canvasser || 'Canvasser')}</strong> on <strong>${escapeHtml(r.step8Data?.endorsedPhysicallyDate || '—')}</strong>.`;
+        const deadlineStr = r.step8Data?.retrievalDeadline || '';
+        document.getElementById('flowStep3Text').innerHTML = `Canvasser delivers physically to suppliers. <strong>3-day deadline: ${escapeHtml(deadlineStr || '3 Calendar Days')}</strong>. Suppliers endorse filled-out RFQs to GSU.`;
+
+        if (deadlineStr) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const dl = new Date(deadlineStr + 'T00:00:00');
+          const diffDays = Math.ceil((dl - today) / (1000 * 60 * 60 * 24));
+          if (!isNaN(diffDays)) {
+            if (diffDays < 0) {
+              deadlinePill.className = 'badge badge-danger';
+              deadlinePill.textContent = `3-Day Deadline Elapsed (${deadlineStr})`;
+            } else if (diffDays === 0) {
+              deadlinePill.className = 'badge badge-warning';
+              deadlinePill.textContent = `3-Day Deadline: Today (${deadlineStr})`;
+            } else {
+              deadlinePill.className = 'badge badge-warning';
+              deadlinePill.textContent = `3-Day Compliance: ${diffDays} Day${diffDays > 1 ? 's' : ''} Left (${deadlineStr})`;
+            }
+          }
+        }
+
+        // Method rules
+        let ruleSummary = '';
+        if (m === 'Direct Contracting') {
+          methodBadge.innerHTML = `<span class="badge badge-success">Direct Contracting: 1 Sole Supplier → Straight to NOA</span>`;
+          ruleSummary = `<strong>Direct Contracting Rule:</strong> Encode strictly <strong>1 sole supplier's</strong> filled-out RFQ. <strong>No Bid Opening / AOQ required</strong> — once encoded, endorse straight to the <strong>BAC Secretariat for Notice of Award (NOA)</strong>.`;
+        } else if (m === 'Shopping 52.1(b)') {
+          methodBadge.innerHTML = `<span class="badge badge-warning">Shopping 52.1(b): Min 3 Suppliers Required</span>`;
+          ruleSummary = `<strong>Shopping 52.1(b) Rule:</strong> Requires at least <strong>3 filled-out RFQs</strong> with quoted prices endorsed by suppliers within the 3-day compliance window.`;
+        } else {
+          methodBadge.innerHTML = `<span class="badge badge-info">${escapeHtml(m)} • Max ${maxSuppliers} Suppliers</span>`;
+          ruleSummary = `<strong>${escapeHtml(m)} Rule:</strong> Encode up to <strong>${maxSuppliers} filled-out RFQs</strong> endorsed by complying suppliers to GSU within the 3-day deadline. Once encoded, proceed to <strong>Bid Opening &amp; AOQ</strong> (or report 3-Day Non-Compliance if suppliers failed to comply).`;
+        }
+        methodRuleBox.innerHTML = ruleSummary;
+
+        completeLabel.textContent = directNoa
+          ? 'Complete Encoding & Endorse Straight to NOA (BAC Sec)'
+          : 'Complete Encoding & Proceed to Bid Opening / AOQ';
+
+        // Render encoded quotes table
+        const quotes = (r.step8Data && r.step8Data.quotesReceived) || [];
+        supplierCountBadge.textContent = `${quotes.length} / ${maxSuppliers} Supplier${maxSuppliers > 1 ? 's' : ''} Encoded`;
+        supplierCountBadge.className = quotes.length >= maxSuppliers ? 'badge badge-success' : 'badge badge-info';
+
+        if (quotes.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No filled-out RFQs encoded yet. Click <strong>"+ Encode Supplier Filled-Out RFQ"</strong> once a supplier endorses their accomplished RFQ to GSU.</td></tr>`;
+        } else {
+          tbody.innerHTML = quotes.map((q, idx) => {
+            const isComp = q.compliance !== 'Not Comply' && q.deliveryCompliance !== 'Not Comply' && q.hasPermit !== false && q.hasPhilgeps !== false;
+            return `
+              <tr>
+                <td>
+                  <div class="item-name">${escapeHtml(q.supplierName)}</div>
+                  <div class="item-category">TIN: ${escapeHtml(q.tin || 'N/A')}</div>
+                </td>
+                <td>
+                  <div style="font-size: 0.8rem; font-weight: 600;">${escapeHtml(q.contactPerson || '—')} ${q.contactNo ? `(${escapeHtml(q.contactNo)})` : ''}</div>
+                  <div class="item-category">${escapeHtml(q.address || 'Zamboanga City')}</div>
+                </td>
+                <td>
+                  <div style="font-size: 0.78rem;">Permit: <strong>${escapeHtml(q.permitValidUntil || (q.hasPermit ? 'Verified' : 'Missing'))}</strong></div>
+                  <div style="font-size: 0.75rem; color: var(--color-text-muted);">PhilGEPS: ${escapeHtml(q.philgepsNo || 'Verified')}</div>
+                </td>
+                <td>${escapeHtml(q.dateReceived || '—')}</td>
+                <td>
+                  <span class="badge ${isComp ? 'badge-success' : 'badge-danger'}">${isComp ? 'Comply' : 'Non-Compliant'}</span>
+                </td>
+                <td class="amount-cell text-deep">${formatCurrency(q.quotedPrice)}</td>
+                <td>
+                  <span class="badge ${q.receivingCopyReturned !== false ? 'badge-success' : 'badge-warning'}">${q.receivingCopyReturned !== false ? '✓ Complete (Pg 1 & 2)' : 'Incomplete Docs'}</span>
+                  ${q.rfqImageKey ? `<div style="margin-top: 5px;"><button type="button" class="btn btn-sm btn-accent" onclick="viewSupplierRfqImage('${r.id}', '${q.rfqImageKey}', '${escapeHtml(q.supplierName).replace(/'/g, "\\'")}', '${escapeHtml(q.rfqImageName || 'RFQ Image').replace(/'/g, "\\'")}')" style="padding: 3px 9px; font-size: 0.71rem;">View RFQ Image</button></div>` : `<div style="font-size: 0.7rem; color: var(--color-text-muted); margin-top: 3px;">No RFQ image</div>`}
+                </td>
+                <td style="text-align: right; white-space: nowrap;">
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="openEncodeModal(${idx})" style="margin-right: 4px;">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="removeEncodedQuote(${idx})">Remove</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        enforceStepGate(r, 8.5, ['#btnCompleteEncoding', '#btnAddEncodedRfq', '#btnReportNonCompliance']);
+
+        if (canActOnStep(r, 8.5)) {
+          const atMax = quotes.length >= maxSuppliers;
+          addBtn.disabled = atMax;
+          addBtn.style.opacity = atMax ? '0.55' : '';
+          addBtn.style.cursor = atMax ? 'not-allowed' : '';
+          addBtn.textContent = atMax
+            ? (directNoa ? 'Max 1 Sole Supplier Encoded' : `Max ${maxSuppliers} Suppliers Encoded`)
+            : '+ Encode Supplier Filled-Out RFQ';
+        }
+      }
+
+      function recalcModalItems(r) {
+        const rows = document.querySelectorAll('#encodeModalItemsBody tr');
+        let grandTotal = 0;
+        let totalAbc = 0;
+        let anyItemExceeds = false;
+        let anyNotComply = false;
+
+        rows.forEach(row => {
+          const qty = parseFloat(row.getAttribute('data-qty')) || 1;
+          const abcUnit = parseFloat(row.getAttribute('data-abc-unit')) || 0;
+          const itemAbc = qty * abcUnit;
+          totalAbc += itemAbc;
+
+          const unitQuoted = parseFloat(row.querySelector('.enc-item-price')?.value) || 0;
+          const compVal = row.querySelector('.enc-item-comp')?.value || 'Comply';
+          if (compVal === 'Not Comply') anyNotComply = true;
+
+          const rowTotal = qty * unitQuoted;
+          grandTotal += rowTotal;
+          if (itemAbc > 0 && rowTotal > itemAbc) anyItemExceeds = true;
+
+          const totCell = row.querySelector('.enc-item-total');
+          if (totCell) {
+            totCell.textContent = formatCurrency(rowTotal);
+            totCell.style.color = (itemAbc > 0 && rowTotal > itemAbc) ? 'var(--color-danger)' : 'var(--color-deep-green)';
+          }
+        });
+
+        const abcLimit = totalAbc || (r ? r.abc : 0) || 0;
+        const exceedsAbc = (abcLimit > 0 && grandTotal > abcLimit) || anyItemExceeds;
+        const bar = document.getElementById('encodeTotalBar');
+        const checkText = document.getElementById('encodeAbcCheckText');
+        const totalEl = document.getElementById('encodeGrandTotalDisplay');
+
+        totalEl.textContent = formatCurrency(grandTotal);
+        if (exceedsAbc) {
+          bar.classList.add('exceeded');
+          checkText.style.color = 'var(--color-danger)';
+          checkText.textContent = `⚠ Exceeds Approved Budget for the Contract (${formatCurrency(abcLimit)}) — Rejected per RFQ Annex B Clause 4!`;
+        } else {
+          bar.classList.remove('exceeded');
+          checkText.style.color = 'var(--color-brand-green)';
+          checkText.textContent = anyNotComply
+            ? 'Note: One or more items marked "Not Comply" (supplier will be flagged non-compliant).'
+            : `✓ Within Approved Budget for the Contract (${formatCurrency(abcLimit)})`;
+        }
+
+        return { grandTotal, abcLimit, exceedsAbc, anyNotComply };
+      }
+
+      let pendingRfqImageFile = null;
+      let existingRfqImageKey = '';
+      let existingRfqImageName = '';
+      let rfqImageRemoved = false;
+
+      const supRfqImageInput = document.getElementById('supRfqImageInput');
+      const supRfqImageBadge = document.getElementById('supRfqImageBadge');
+      const supRfqImagePreviewWrap = document.getElementById('supRfqImagePreviewWrap');
+      const supRfqImagePreview = document.getElementById('supRfqImagePreview');
+      const supRfqPdfNotice = document.getElementById('supRfqPdfNotice');
+      const supRfqImageFilename = document.getElementById('supRfqImageFilename');
+
+      function resetRfqImageUi() {
+        pendingRfqImageFile = null;
+        existingRfqImageKey = '';
+        existingRfqImageName = '';
+        rfqImageRemoved = false;
+        if (supRfqImageInput) supRfqImageInput.value = '';
+        if (supRfqImagePreviewWrap) supRfqImagePreviewWrap.style.display = 'none';
+        if (supRfqImagePreview) { supRfqImagePreview.src = ''; supRfqImagePreview.style.display = 'none'; }
+        if (supRfqPdfNotice) supRfqPdfNotice.style.display = 'none';
+        if (supRfqImageFilename) supRfqImageFilename.textContent = '';
+        if (supRfqImageBadge) {
+          supRfqImageBadge.className = 'badge badge-warning';
+          supRfqImageBadge.textContent = 'Required';
+        }
+      }
+
+      function showRfqImagePreviewFromUrl(url, fileName, isPdf = false) {
+        supRfqImagePreviewWrap.style.display = 'block';
+        supRfqImageFilename.textContent = fileName || 'Supplier RFQ Image';
+        supRfqImageBadge.className = 'badge badge-success';
+        supRfqImageBadge.textContent = 'Image Attached ✓';
+        if (isPdf) {
+          supRfqImagePreview.style.display = 'none';
+          supRfqPdfNotice.style.display = 'block';
+        } else {
+          supRfqPdfNotice.style.display = 'none';
+          supRfqImagePreview.src = url;
+          supRfqImagePreview.style.display = 'inline-block';
+        }
+      }
+
+      supRfqImageInput?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pendingRfqImageFile = file;
+        rfqImageRemoved = false;
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        const objUrl = URL.createObjectURL(file);
+        showRfqImagePreviewFromUrl(objUrl, file.name, isPdf);
+      });
+
+      document.getElementById('btnRemoveSupRfqImage')?.addEventListener('click', () => {
+        pendingRfqImageFile = null;
+        rfqImageRemoved = true;
+        existingRfqImageKey = '';
+        existingRfqImageName = '';
+        if (supRfqImageInput) supRfqImageInput.value = '';
+        supRfqImagePreviewWrap.style.display = 'none';
+        supRfqImagePreview.src = '';
+        supRfqImagePreview.style.display = 'none';
+        supRfqPdfNotice.style.display = 'none';
+        supRfqImageBadge.className = 'badge badge-warning';
+        supRfqImageBadge.textContent = 'Required';
+      });
+
+      window.viewSupplierRfqImage = async function (recordId, imageKey, supplierName, fileName) {
+        const modal = document.getElementById('supRfqImageModal');
+        const titleEl = document.getElementById('viewRfqImgTitle');
+        const metaEl = document.getElementById('viewRfqImgMeta');
+        const bodyEl = document.getElementById('viewRfqImgBody');
+        const dlBtn = document.getElementById('viewRfqImgDownloadBtn');
+
+        titleEl.textContent = `Filled-Out RFQ — ${supplierName}`;
+        metaEl.textContent = `File: ${fileName}`;
+        bodyEl.innerHTML = `<div style="padding: 28px; color: var(--color-text-muted);">Loading attached RFQ image...</div>`;
+        dlBtn.style.display = 'none';
+        modal.classList.add('active');
+
+        const stored = window.workflowStore.getAttachmentFile
+          ? await window.workflowStore.getAttachmentFile(recordId, imageKey)
+          : null;
+
+        if (!stored || !stored.buffer) {
+          bodyEl.innerHTML = `<div style="padding: 28px; color: var(--color-text-muted);">Attached image file was not found in browser storage.</div>`;
+          return;
+        }
+
+        const blob = new Blob([stored.buffer], { type: stored.type || 'image/png' });
+        const blobUrl = URL.createObjectURL(blob);
+        dlBtn.href = blobUrl;
+        dlBtn.download = stored.name || fileName;
+        dlBtn.style.display = 'inline-flex';
+
+        const isPdf = (stored.type || '').includes('pdf') || (stored.name || fileName).toLowerCase().endsWith('.pdf');
+        if (isPdf) {
+          bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width: 100%; height: 500px; border: 1px solid var(--color-border); border-radius: 8px;"></iframe>`;
+        } else {
+          bodyEl.innerHTML = `<img src="${blobUrl}" alt="${escapeHtml(fileName)}" style="max-width: 100%; max-height: 520px; border-radius: 8px; border: 1px solid var(--color-border); background: #FFFFFF;">`;
+        }
+      };
+
+      window.openEncodeModal = async function(editIdx = null) {
+        const r = window.workflowStore.getRecordById(activeEncodeId);
+        if (!canActOnStep(r, 8.5)) {
+          alert('Action Blocked: Select an active RFQ pending GSU encoding first.');
+          return;
+        }
+
+        const existingQuotes = (r.step8Data && r.step8Data.quotesReceived) || [];
+        const maxSuppliers = getMaxSuppliers(r);
+        if (editIdx === null && existingQuotes.length >= maxSuppliers) {
+          alert(`Maximum Limit Reached: ${isDirectContracting(r) ? 'Direct Contracting allows strictly 1 sole supplier only.' : `Maximum of ${maxSuppliers} suppliers can be encoded.`}`);
+          return;
+        }
+
+        const form = document.getElementById('encodeRfqForm');
+        form.reset();
+        resetRfqImageUi();
+        qfSelect.value = '';
+        document.getElementById('editQuoteIndex').value = editIdx !== null ? String(editIdx) : '';
+        document.getElementById('encodeModalTitle').textContent = editIdx !== null
+          ? 'Edit Encoded Supplier Filled-Out RFQ (Annex A)'
+          : 'Encode Supplier Filled-Out RFQ (Annex A)';
+
+        const existing = editIdx !== null ? existingQuotes[editIdx] : null;
+        if (existing) {
+          document.getElementById('supCompanyName').value = existing.supplierName || '';
+          document.getElementById('supAddress').value = existing.address || '';
+          document.getElementById('supContactPerson').value = existing.contactPerson || '';
+          document.getElementById('supContactNo').value = existing.contactNo || '';
+          document.getElementById('supEmail').value = existing.email || '';
+          document.getElementById('supTin').value = existing.tin || '';
+          document.getElementById('supPhilgepsNo').value = existing.philgepsNo || '';
+          document.getElementById('supPermitNo').value = existing.permitValidUntil || '';
+          document.getElementById('supDateEndorsed').value = existing.dateReceived || new Date().toISOString().substring(0, 10);
+          document.getElementById('supDeliveryCompliance').value = existing.deliveryCompliance || 'Comply';
+          document.getElementById('chkSupPermit').checked = existing.hasPermit !== false;
+          document.getElementById('chkSupPhilgeps').checked = existing.hasPhilgeps !== false;
+          document.getElementById('chkSupPhilHealth').checked = existing.hasPhilHealth !== false;
+          document.getElementById('chkSupReceivingCopy').checked = existing.receivingCopyReturned !== false;
+
+          if (existing.rfqImageKey) {
+            existingRfqImageKey = existing.rfqImageKey;
+            existingRfqImageName = existing.rfqImageName || 'Supplier RFQ Image';
+            const stored = window.workflowStore.getAttachmentFile
+              ? await window.workflowStore.getAttachmentFile(r.id, existing.rfqImageKey)
+              : null;
+            if (stored && stored.buffer) {
+              const blob = new Blob([stored.buffer], { type: stored.type || 'image/png' });
+              const isPdf = (stored.type || '').includes('pdf') || existingRfqImageName.toLowerCase().endsWith('.pdf');
+              showRfqImagePreviewFromUrl(URL.createObjectURL(blob), existingRfqImageName, isPdf);
+            }
+          }
+        } else {
+          document.getElementById('supDateEndorsed').valueAsDate = new Date();
+          document.getElementById('chkSupPermit').checked = true;
+          document.getElementById('chkSupPhilgeps').checked = true;
+          document.getElementById('chkSupPhilHealth').checked = true;
+          document.getElementById('chkSupReceivingCopy').checked = true;
+        }
+
+        // Render item rows from RFQ
+        const items = getRfqLineItems(r);
+        const modalItemsBody = document.getElementById('encodeModalItemsBody');
+        const totalAbc = items.reduce((s, it) => s + ((parseFloat(it.qty) || 1) * (parseFloat(it.unitCost) || 0)), 0) || r.abc || 0;
+        document.getElementById('modalAbcLimitBadge').textContent = `ABC Limit: ${formatCurrency(totalAbc)}`;
+
+        modalItemsBody.innerHTML = items.map((it, idx) => {
+          const qty = parseFloat(it.qty) || 1;
+          const abcUnit = parseFloat(it.unitCost) || 0;
+          const rowAbc = qty * abcUnit;
+          const savedPrice = existing?.itemPrices?.[idx] !== undefined ? existing.itemPrices[idx] : '';
+          const savedComp = existing?.itemCompliance?.[idx] || 'Comply';
+          return `
+            <tr data-qty="${qty}" data-abc-unit="${abcUnit}">
+              <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
+              <td>${escapeHtml(qty)} ${escapeHtml(it.unit || 'Unit')}</td>
+              <td>${escapeHtml(it.item || '')}</td>
+              <td style="text-align: right; font-size: 0.76rem;">
+                ${formatCurrency(abcUnit)}<br><strong>${formatCurrency(rowAbc)}</strong>
+              </td>
+              <td>
+                <select class="encode-mini-input enc-item-comp">
+                  <option value="Comply" ${savedComp === 'Comply' ? 'selected' : ''}>Comply</option>
+                  <option value="Not Comply" ${savedComp === 'Not Comply' ? 'selected' : ''}>Not Comply</option>
+                </select>
+              </td>
+              <td>
+                <input type="number" class="encode-mini-input enc-item-price" step="0.01" min="0" value="${savedPrice}" placeholder="0.00" required style="text-align: right; font-weight: 700;">
+              </td>
+              <td class="enc-item-total" style="text-align: right; font-weight: 700;">₱0.00</td>
+            </tr>
+          `;
+        }).join('');
+
+        modalItemsBody.querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('input', () => recalcModalItems(r));
+          el.addEventListener('change', () => recalcModalItems(r));
+        });
+
+        recalcModalItems(r);
+        document.getElementById('encodeRfqModal').classList.add('active');
+      };
+
+      addBtn.addEventListener('click', () => openEncodeModal(null));
+
+      // Save Encoded Filled-Out RFQ Form
+      document.getElementById('encodeRfqForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const r = window.workflowStore.getRecordById(activeEncodeId);
+        if (!canActOnStep(r, 8.5)) {
+          alert('Action Blocked: This RFQ is not currently pending GSU encoding.');
+          return;
+        }
+
+        const editIdxStr = document.getElementById('editQuoteIndex').value;
+        const isEdit = editIdxStr !== '';
+        const editIdx = isEdit ? parseInt(editIdxStr, 10) : -1;
+
+        if (!r.step8Data) r.step8Data = { quotesReceived: [] };
+        if (!r.step8Data.quotesReceived) r.step8Data.quotesReceived = [];
+
+        const maxSuppliers = getMaxSuppliers(r);
+        if (!isEdit && r.step8Data.quotesReceived.length >= maxSuppliers) {
+          alert(`Maximum Limit Reached: Only up to ${maxSuppliers} supplier${maxSuppliers > 1 ? 's' : ''} can be encoded.`);
+          return;
+        }
+
+        const companyName = document.getElementById('supCompanyName').value.trim();
+        const dup = r.step8Data.quotesReceived.some((q, i) => i !== editIdx && (q.supplierName || '').toLowerCase() === companyName.toLowerCase());
+        if (dup) {
+          alert('Validation Error: A filled-out RFQ for this supplier has already been encoded for this case.');
+          return;
+        }
+
+        const calc = recalcModalItems(r);
+        if (calc.grandTotal <= 0) {
+          alert('Validation Error: Please enter valid quoted unit prices greater than ₱0.00.');
+          return;
+        }
+        if (calc.exceedsAbc) {
+          alert(`Rejected per RFQ Annex B Clause 4: Quoted price (${formatCurrency(calc.grandTotal)}) exceeds the Approved Budget for the Contract (${formatCurrency(calc.abcLimit)}).`);
+          return;
+        }
+
+        const itemPrices = Array.from(document.querySelectorAll('#encodeModalItemsBody .enc-item-price')).map(el => parseFloat(el.value) || 0);
+        const itemCompliance = Array.from(document.querySelectorAll('#encodeModalItemsBody .enc-item-comp')).map(el => el.value || 'Comply');
+        const deliveryCompliance = document.getElementById('supDeliveryCompliance').value;
+        const overallCompliance = (calc.anyNotComply || deliveryCompliance === 'Not Comply') ? 'Not Comply' : 'Comply';
+
+        let rfqImageKey = rfqImageRemoved ? '' : existingRfqImageKey;
+        let rfqImageName = rfqImageRemoved ? '' : existingRfqImageName;
+        if (!pendingRfqImageFile && !rfqImageKey) {
+          alert('Validation Error: Please attach an image or scanned copy of the supplier\'s filled-out RFQ before saving.');
+          supRfqImageInput?.focus();
+          return;
+        }
+        if (pendingRfqImageFile && window.workflowStore.saveAttachmentFile) {
+          rfqImageKey = rfqImageKey || `supplier_rfq_img_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+          rfqImageName = pendingRfqImageFile.name;
+          await window.workflowStore.saveAttachmentFile(r.id, rfqImageKey, pendingRfqImageFile);
+        }
+
+        const matchedSup = suppliersCatalog.find(s => s.name.toLowerCase() === companyName.toLowerCase());
+        const quoteEntry = {
+          supplierId: matchedSup ? matchedSup.id : `SUP-ENC-${Date.now().toString().slice(-4)}`,
+          supplierName: companyName,
+          address: document.getElementById('supAddress').value.trim(),
+          contactPerson: document.getElementById('supContactPerson').value.trim(),
+          contactNo: document.getElementById('supContactNo').value.trim(),
+          email: document.getElementById('supEmail').value.trim(),
+          tin: document.getElementById('supTin').value.trim(),
+          philgepsNo: document.getElementById('supPhilgepsNo').value.trim(),
+          permitValidUntil: document.getElementById('supPermitNo').value.trim(),
+          dateReceived: document.getElementById('supDateEndorsed').value,
+          deliveryCompliance,
+          compliance: overallCompliance,
+          itemPrices,
+          itemCompliance,
+          quotedPrice: calc.grandTotal,
+          hasPermit: document.getElementById('chkSupPermit').checked,
+          hasPhilgeps: document.getElementById('chkSupPhilgeps').checked,
+          hasPhilHealth: document.getElementById('chkSupPhilHealth').checked,
+          receivingCopyReturned: document.getElementById('chkSupReceivingCopy').checked,
+          rfqImageKey,
+          rfqImageName,
+          encodedBy: 'Mr. Roberto De Vera (GSU)',
+          encodedAt: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        };
+
+        if (isEdit) {
+          r.step8Data.quotesReceived[editIdx] = quoteEntry;
+        } else {
+          r.step8Data.quotesReceived.push(quoteEntry);
+        }
+
+        window.workflowStore.saveRecord(r);
+        document.getElementById('encodeRfqModal').classList.remove('active');
+        populateSelector(activeEncodeId);
+        loadRecord(activeEncodeId);
+        alert(`Filled-out RFQ from ${companyName} (${formatCurrency(calc.grandTotal)}) successfully encoded by GSU!`);
+      });
+
+      window.removeEncodedQuote = function(idx) {
+        const r = window.workflowStore.getRecordById(activeEncodeId);
+        if (!r || !r.step8Data || !r.step8Data.quotesReceived) return;
+        if (!confirm('Remove this encoded supplier RFQ?')) return;
+        r.step8Data.quotesReceived.splice(idx, 1);
+        window.workflowStore.saveRecord(r);
+        populateSelector(activeEncodeId);
+        loadRecord(activeEncodeId);
+      };
+
+      // Complete Encoding -> Advance to Step 9 (Bid Opening & AOQ) or Step 11 (Direct Contracting NOA)
+      document.getElementById('btnCompleteEncoding').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(activeEncodeId);
+        if (!canActOnStep(r, 8.5)) {
+          alert('Action Blocked: This RFQ is not currently pending GSU encoding.');
+          return;
+        }
+
+        const quotes = (r.step8Data && r.step8Data.quotesReceived) || [];
+        if (quotes.length === 0) {
+          alert('Validation Error: Please encode at least 1 supplier filled-out RFQ before proceeding (or click "3-Day Non-Compliance" if no supplier complied).');
+          return;
+        }
+
+        if (r.procurementMethod === 'Shopping 52.1(b)' && quotes.length < 3) {
+          alert(`Validation Error: Shopping 52.1(b) requires at least 3 encoded filled-out RFQs. Currently only ${quotes.length} encoded.`);
+          return;
+        }
+
+        if (isDirectContracting(r)) {
+          if (quotes.length > 1) {
+            alert('Validation Error: Direct Contracting allows strictly 1 sole supplier only. Please remove extra entries.');
+            return;
+          }
+          const soleQuote = quotes[0];
+          r.currentStep = 11;
+          r.status = 'Pending BAC Secretariat – Prepare NOA (Direct Contracting)';
+          r.failedBidding = false;
+          r.failedBiddingFlag = false;
+          r.step8Data.rfqEncoded = true;
+          r.step8Data.rfqEncodedDate = new Date().toISOString().replace('T', ' ').substring(0, 16);
+          r.step8Data.directToNoa = true;
+          r.step9Data = {
+            skipped: true,
+            skippedReason: 'Direct Contracting – 1 Sole Supplier Filled-Out RFQ Encoded by GSU (Straight to NOA)',
+            winningSupplier: soleQuote.supplierName,
+            winningSupplierId: soleQuote.supplierId,
+            winningPrice: soleQuote.quotedPrice,
+            awardDate: soleQuote.dateReceived
+          };
+
+          window.workflowStore.addAuditHistory(
+            r.id,
+            8.5,
+            'GSU',
+            `Encoded Direct Contracting Filled-Out RFQ (Sole Supplier: ${soleQuote.supplierName} – ${formatCurrency(soleQuote.quotedPrice)})`,
+            'Direct Contracting: Skipped Bid Opening / BAC Review and endorsed straight to BAC Secretariat for Notice of Award (NOA).'
+          );
+          window.workflowStore.saveRecord(r);
+          populateSelector();
+          clearView();
+          alert(`Direct Contracting Filled-Out RFQ Encoded!\nSole Supplier: ${soleQuote.supplierName} (${formatCurrency(soleQuote.quotedPrice)})\n\nEndorsed straight to BAC Secretariat for Notice of Award (NOA).`);
+          window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+          return;
+        }
+
+        r.currentStep = 9;
+        r.status = 'Filled-Out RFQs Encoded by GSU – Pending Bid Opening & AOQ';
+        r.failedBiddingFlag = false;
+        r.step8Data.rfqEncoded = true;
+        r.step8Data.rfqEncodedDate = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          8.5,
+          'GSU',
+          `Encoded ${quotes.length} Supplier Filled-Out RFQ${quotes.length > 1 ? 's' : ''} Returned to GSU`,
+          'Supplier quotations and compliance requirements encoded by GSU. Proceeding to Bid Opening & Abstract of Quotation (AOQ).'
+        );
+        window.workflowStore.saveRecord(r);
+        alert(`Encoding Complete!\n\n${quotes.length} supplier filled-out RFQ${quotes.length > 1 ? 's' : ''} encoded. Proceeding to Bid Opening & Abstract of Quotation (AOQ).`);
+        window.location.href = `bid-opening.html?id=${r.id}`;
+      });
+
+      // 3-Day Non-Compliance -> Move to Step 9 with Failed Bidding Flag
+      document.getElementById('btnReportNonCompliance').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(activeEncodeId);
+        if (!canActOnStep(r, 8.5)) {
+          alert('Action Blocked: This RFQ is not currently pending GSU encoding.');
+          return;
+        }
+
+        const reason = prompt(
+          'Enter 3-day supplier non-compliance details (suppliers failed to comply / endorse filled-out RFQ to GSU within 3 days):',
+          'Suppliers failed to comply with mandatory RFQ requirements or failed to endorse the filled-out RFQ to GSU within the 3-day compliance deadline.'
+        );
+        if (!reason || !reason.trim()) return;
+
+        r.currentStep = 9;
+        r.status = '3-Day Supplier Non-Compliance – Pending GSU Failed Bidding AOQ';
+        r.failedBiddingFlag = true;
+        r.step8Data = {
+          ...(r.step8Data || { quotesReceived: [] }),
+          rfqEncoded: true,
+          failedCanvass: true,
+          failedReason: reason.trim(),
+          reportedDate: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        };
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          8.5,
+          'GSU',
+          'Logged 3-Day Supplier Non-Compliance – Proceeding to Failed Bidding AOQ',
+          reason.trim()
+        );
+        window.workflowStore.saveRecord(r);
+        alert(`3-Day Non-Compliance Logged!\n\nProceeding to Bid Opening & AOQ to declare Failed Bidding and prepare the No-Price AOQ for BAC Head Secretariat.`);
+        window.location.href = `bid-opening.html?id=${r.id}`;
+      });
+
+      const pendingList = populateSelector(queryId || '');
+      if (pendingList.length > 0 && activeEncodeId) loadRecord(activeEncodeId);
+      else clearView();
+    });
+  </script>
+</body>
+</html>

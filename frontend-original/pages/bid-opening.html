@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Bid Opening & Abstract of Quotation (AOQ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .aoq-ui-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .aoq-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .aoq-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .aoq-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .aoq-section-num {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .aoq-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .aoq-three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .supplier-bid-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: #FAFDFB;
+    }
+
+    .aoq-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .aoq-compare-table th {
+      background: #F7FAF8;
+      border: 1px solid var(--color-border);
+      padding: 8px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+      text-align: center;
+    }
+
+    .aoq-compare-table td {
+      border: 1px solid var(--color-border-light);
+      padding: 6px;
+      vertical-align: middle;
+    }
+
+    .aoq-mini-input {
+      width: 100%;
+      height: 32px;
+      padding: 4px 7px;
+      font-size: 0.78rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--color-text);
+    }
+
+    .aoq-mini-input:focus {
+      outline: none;
+      border-color: var(--color-brand-green);
+    }
+
+    @media (max-width: 1180px) {
+
+      .aoq-ui-grid,
+      .aoq-three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .aoq-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+
+      .sidebar,
+      .topbar,
+      .aoq-no-print,
+      #stepGateNoticeBanner {
+        display: none !important;
+      }
+
+      .main-wrapper {
+        margin-left: 0 !important;
+      }
+
+      .aoq-ui-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row aoq-no-print">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Bid Opening &amp; AOQ</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>GSU</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Abstract of Quotation (AOQ)</span>
+            </div>
+            <h1>Bid Opening &amp; Abstract of Quotation (AOQ)</h1>
+            <p>Conduct bid opening, encode comparative supplier quotations against the Approved Budget for the Contract (ABC), verify
+              documentary requirements, and endorse the compiled AOQ to <strong>PRO IX BAC for winning bidder selection</strong> (or declare Failed Bidding).</p>
+          </div>
+          <div class="header-action-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Print AOQ</button>
+            <button type="button" class="btn btn-danger" id="btnDeclareFailedBidding">
+              Announce Failed Bidding (AOQ No Price → BAC Head Sec)
+            </button>
+            <button type="submit" form="aoqForm" class="btn btn-primary" id="btnEndorseToBac">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              Endorse AOQ to PRO IX BAC
+            </button>
+          </div>
+        </div>
+
+        <!-- Case Selector Bar -->
+        <div class="card aoq-no-print"
+          style="padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="bidRecordSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="aoqAbcBanner"></div>
+        </div>
+
+        <!-- Physical Canvassing Endorsement Banner -->
+        <div id="physicalCanvassBanner" class="aoq-no-print"
+          style="display: none; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--radius-lg); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 3px;">✓ Approved RFQ Printed &amp;
+                Physically Endorsed to Canvasser</div>
+              <div style="font-size: 0.81rem; line-height: 1.45;" id="physicalCanvassBannerText">Encode the physically
+                retrieved supplier quotations below, or announce Failed Bidding if suppliers did not comply within 3
+                days.</div>
+            </div>
+            <a href="gsu-desk.html" class="btn btn-sm btn-secondary">GSU Desk / Reprint RFQ</a>
+          </div>
+        </div>
+
+        <!-- Direct Contracting Notice Banner -->
+        <div id="directContractingBanner" class="aoq-no-print"
+          style="display: none; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--radius-lg); background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+          <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 3px;">Direct Contracting Mode (1 Sole Supplier
+            → Straight to NOA)</div>
+          <div style="font-size: 0.81rem; line-height: 1.45;">Record the single sole supplier's profile and quoted price
+            under <strong>Supplier 1</strong>, then submit to endorse straight to the <strong>BAC Secretariat for Notice
+              of Award (NOA)</strong> (skips PRO IX BAC AOQ review).</div>
+        </div>
+
+        <!-- Failed Bidding Notice Banner -->
+        <div id="failedBiddingBanner"
+          style="display: none; margin-bottom: 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: #991B1B;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 4px;">⚠ 3-Day Supplier Non-Compliance —
+                Failed Bidding Recommended</div>
+              <div style="font-size: 0.82rem;" id="failedBiddingBannerReason">At least 1 supplier did not comply with
+                requirements within 3 days.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger"
+              onclick="document.getElementById('btnDeclareFailedBidding').click()">
+              Declare Failed Bidding &amp; Create AOQ (No Price) → BAC Head Sec
+            </button>
+          </div>
+        </div>
+
+        <form id="aoqForm">
+          <!-- 1. AOQ Header & Procurement Metadata -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">1</span>
+                Abstract of Quotation (AOQ) Header Details
+              </div>
+              <span class="badge badge-info">PRO IX BAC • AOQ</span>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqNumber">AOQ # *</label>
+                <input type="text" id="aoqNumber" class="form-input" value="PRO IX BAC 2026-003"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqDate">Date *</label>
+                <input type="text" id="aoqDate" class="form-input" placeholder="e.g. Feb. 5, 2026" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqRfqNo">RFQ No. *</label>
+                <input type="text" id="aoqRfqNo" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqPrNumber">Purchase Request No. *</label>
+                <input type="text" id="aoqPrNumber" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqPrDate">PR Date *</label>
+                <input type="text" id="aoqPrDate" class="form-input" placeholder="e.g. 1/18/2026" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqMode">Mode of Procurement</label>
+                <input type="text" id="aoqMode" class="form-input"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqProjectName">Project Name *</label>
+                <input type="text" id="aoqProjectName" class="form-input" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqRequisitioner">REQUISITIONER *</label>
+                <input type="text" id="aoqRequisitioner" class="form-input" placeholder="Name of Requisitioner"
+                  required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqDivision">LHIO / DIVISION *</label>
+                <input type="text" id="aoqDivision" class="form-input" placeholder="Division / LHIO" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Supplier Profiles & Documentary Compliance (3 Suppliers Side-by-Side) -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">2</span>
+                Quoting Suppliers &amp; Documentary Requirements
+              </div>
+              <span class="badge badge-info">Winning Bidder Selected by PRO IX BAC</span>
+            </div>
+
+            <div class="aoq-three-col" id="aoqSuppliersGrid">
+              <!-- Supplier 1, 2, 3 cards rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Comparative ABC vs. Price Quoted Table -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">3</span>
+                Approved Budget for the Contract (ABC) vs. Price Quoted
+              </div>
+              <button type="button" class="btn btn-sm btn-accent aoq-no-print" id="btnAddAoqItem">+ Add Item
+                Row</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="aoq-compare-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="width: 42px;">Item No.</th>
+                    <th rowspan="2" style="min-width: 150px;">Item Description</th>
+                    <th colspan="4">Approved Budget for the Contract (ABC)</th>
+                    <th colspan="2" id="thSup1Name">Supplier 1 (Price Quoted)</th>
+                    <th colspan="2" id="thSup2Name">Supplier 2 (Price Quoted)</th>
+                    <th colspan="2" id="thSup3Name">Supplier 3 (Price Quoted)</th>
+                    <th rowspan="2" class="aoq-no-print" style="width: 30px;"></th>
+                  </tr>
+                  <tr>
+                    <th style="width: 55px;">Qty</th>
+                    <th style="width: 65px;">Unit</th>
+                    <th style="width: 88px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total ABC</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="aoqCompareTbody">
+                  <!-- Populated by JS -->
+                </tbody>
+                <tfoot>
+                  <tr style="background: #F4FAF6; font-weight: 800;">
+                    <td colspan="5" style="text-align: right; color: var(--color-deep-green);">Total ABC / Total Price
+                      Quoted:</td>
+                    <td style="text-align: right; color: var(--color-deep-green);" id="footTotalAbc">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup1Total">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup2Total">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup3Total">₱0.00</td>
+                    <td class="aoq-no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div
+              style="text-align: center; font-size: 0.76rem; font-weight: 700; letter-spacing: 1.5px; color: var(--color-text-muted); margin-top: 10px;">
+              x-x-x-x-NOTHING FOLLOWS--x-x-x-x
+            </div>
+          </div>
+
+          <!-- 4. AOQ Signatories & Justification -->
+          <div class="aoq-section-card" style="margin-bottom: 0;">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">4</span>
+                AOQ Signatories &amp; Justification
+              </div>
+            </div>
+
+            <div class="aoq-two-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqPreparedBy">Prepared by (End-User / GSU Representative) *</label>
+                <input type="text" id="aoqPreparedBy" class="form-input"
+                  value="Mr. Roberto De Vera (GSU Representative)" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqNotedBy">Noted by (Head of Implementing Unit) *</label>
+                <input type="text" id="aoqNotedBy" class="form-input"
+                  value="Florencio R. Luyao Jr. (Head of Implementing Unit)" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="aoqJustification">GSU Bid Opening Notes &amp; Compliance Summary *</label>
+              <textarea id="aoqJustification" class="form-input" rows="3"
+                required>Comparative quotations opened and compiled by GSU. Documentary compliance and prices against the ABC have been verified and endorsed to PRO IX BAC for deliberation and selection of the Winning Bidder.</textarea>
+            </div>
+
+            <div class="aoq-no-print" style="display: flex; justify-content: flex-end; margin-top: 14px;">
+              <button type="submit" class="btn btn-primary" id="btnEndorseToBacBottom"
+                style="min-width: 240px; height: 42px;">
+                Endorse AOQ to PRO IX BAC
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('step9');
+      renderTopbar();
+
+      const selector = document.getElementById('bidRecordSelector');
+      const records = window.workflowStore.getRecords();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      function populateAoqSelector(preferredId = '') {
+        const pending = window.workflowStore.getRecords().filter(r => canActOnStep(r, 9));
+        if (pending.length === 0) {
+          selector.innerHTML = `<option value="">-- No Pending Cases for Bid Opening / AOQ --</option>`;
+          selector.value = '';
+          return pending;
+        }
+        selector.innerHTML = pending.map(r => `
+          <option value="${r.id}">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id} (${formatCurrency(r.abc)})</option>
+        `).join('');
+        if (preferredId && pending.some(r => r.id === preferredId)) {
+          selector.value = preferredId;
+        }
+        return pending;
+      }
+
+      const pendingAoqRecords = populateAoqSelector(queryId || '');
+
+      function parseNum(v) {
+        return parseFloat(String(v || '0').replace(/[^0-9.]/g, '')) || 0;
+      }
+
+      function renderSupplierCards(suppliersData = []) {
+        const grid = document.getElementById('aoqSuppliersGrid');
+        const masterSuppliers = window.workflowStore.getSuppliers ? window.workflowStore.getSuppliers() : [];
+        const list = [0, 1, 2].map(i => suppliersData[i] || {
+          name: '', address: '', contactNo: '', email: '', contactPerson: '',
+          vatType: 'VAT', permitValidUntil: '', philgepsNo: '', docRemarks: 'Compliant', rankRemarks: ''
+        });
+
+        const supOptionsHtml = masterSuppliers.map(ms =>
+          `<option value="${ms.id}">${ms.name}</option>`
+        ).join('');
+
+        grid.innerHTML = list.map((s, i) => `
+          <div class="supplier-bid-card" data-sup-idx="${i}">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border-light);">
+              <strong style="font-size: 0.85rem; color: var(--color-deep-green);">Supplier ${i + 1}</strong>
+              <span class="badge badge-neutral" style="font-size: 0.7rem;">Quoting Bidder</span>
+            </div>
+            <div class="form-group aoq-no-print" style="margin-bottom: 8px;">
+              <label class="form-label" style="font-size: 0.72rem; margin-bottom: 3px; color: var(--color-brand-green);">Quick-Fill Registered Supplier (Optional)</label>
+              <select class="aoq-mini-input sup-quick-fill" data-i="${i}">
+                <option value="">-- Select Registered Supplier or Type Below --</option>
+                ${supOptionsHtml}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label class="form-label" style="font-size: 0.74rem; margin-bottom: 3px;">Name of Supplier</label>
+              <input type="text" class="aoq-mini-input sup-name" data-i="${i}" value="${(s.name || '').replace(/"/g, '&quot;')}" placeholder="Supplier Name">
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label class="form-label" style="font-size: 0.74rem; margin-bottom: 3px;">Address</label>
+              <input type="text" class="aoq-mini-input sup-address" data-i="${i}" value="${(s.address || '').replace(/"/g, '&quot;')}" placeholder="Company Address">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 2px;">Contact Number</label>
+                <input type="text" class="aoq-mini-input sup-contact-no" data-i="${i}" value="${(s.contactNo || '').replace(/"/g, '&quot;')}" placeholder="Tel / Mobile">
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 2px;">VAT or Non-VAT</label>
+                <input type="text" class="aoq-mini-input sup-vat" data-i="${i}" value="${(s.vatType || '').replace(/"/g, '&quot;')}" placeholder="VAT / Non-VAT">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 2px;">Contact Person</label>
+                <input type="text" class="aoq-mini-input sup-person" data-i="${i}" value="${(s.contactPerson || '').replace(/"/g, '&quot;')}" placeholder="Representative">
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 2px;">Email Address</label>
+                <input type="text" class="aoq-mini-input sup-email" data-i="${i}" value="${(s.email || '').replace(/"/g, '&quot;')}" placeholder="Email">
+              </div>
+            </div>
+            <div style="border-top: 1px dashed var(--color-border); padding-top: 8px; margin-top: 6px;">
+              <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 6px;">Documentary Requirements</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                <div>
+                  <label class="form-label" style="font-size: 0.7rem; margin-bottom: 2px;">Business Permit Valid Until</label>
+                  <input type="text" class="aoq-mini-input sup-permit" data-i="${i}" value="${(s.permitValidUntil || '').replace(/"/g, '&quot;')}" placeholder="e.g. Dec 31, 2026">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.7rem; margin-bottom: 2px;">PhilGEPS Reg. No.</label>
+                  <input type="text" class="aoq-mini-input sup-philgeps" data-i="${i}" value="${(s.philgepsNo || '').replace(/"/g, '&quot;')}" placeholder="PhilGEPS #">
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <div>
+                  <label class="form-label" style="font-size: 0.7rem; margin-bottom: 2px;">Compliance Remarks</label>
+                  <input type="text" class="aoq-mini-input sup-doc-remarks" data-i="${i}" value="${(s.docRemarks || '').replace(/"/g, '&quot;')}" placeholder="Compliant / Non-Compliant">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.7rem; margin-bottom: 2px;">Bid Rank Remarks (Auto)</label>
+                  <input type="text" class="aoq-mini-input sup-rank-remarks" data-i="${i}" value="${(s.rankRemarks || '').replace(/"/g, '&quot;')}" placeholder="Auto-calculated" readonly style="background: #F1F5F9; color: var(--color-deep-green); font-weight: 600; cursor: not-allowed;">
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.sup-name').forEach(inp => {
+          inp.addEventListener('input', () => {
+            syncSupplierHeaders();
+            recalculateAoq();
+          });
+        });
+
+        grid.querySelectorAll('.sup-doc-remarks').forEach(inp => {
+          inp.addEventListener('input', recalculateAoq);
+        });
+
+        grid.querySelectorAll('.sup-quick-fill').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const idx = sel.getAttribute('data-i');
+            const sup = masterSuppliers.find(m => m.id === sel.value);
+            if (!sup) return;
+            const contactParts = sup.contact?.match(/^([^(]+)\(([^)]+)\)/);
+            const setVal = (cls, val) => {
+              const el = document.querySelector(`.${cls}[data-i="${idx}"]`);
+              if (el) el.value = val || '';
+            };
+            setVal('sup-name', sup.name);
+            setVal('sup-address', sup.address);
+            setVal('sup-person', contactParts ? contactParts[1].trim() : sup.contact);
+            setVal('sup-contact-no', contactParts ? contactParts[2].trim() : '');
+            setVal('sup-email', sup.email);
+            setVal('sup-permit', sup.businessPermit || 'Valid 2026');
+            setVal('sup-philgeps', sup.philgepsNo || '');
+            setVal('sup-doc-remarks', 'Compliant');
+            syncSupplierHeaders();
+            recalculateAoq();
+          });
+        });
+
+        syncSupplierHeaders();
+      }
+
+      function syncSupplierHeaders() {
+        [0, 1, 2].forEach(i => {
+          const name = document.querySelector(`.sup-name[data-i="${i}"]`)?.value.trim();
+          const th = document.getElementById(`thSup${i + 1}Name`);
+          if (th) th.textContent = name ? `${name.substring(0, 22)} (Quoted)` : `Supplier ${i + 1} (Price Quoted)`;
+        });
+      }
+
+      function collectSuppliers() {
+        return [0, 1, 2].map(i => ({
+          name: document.querySelector(`.sup-name[data-i="${i}"]`)?.value.trim() || '',
+          address: document.querySelector(`.sup-address[data-i="${i}"]`)?.value.trim() || '',
+          contactNo: document.querySelector(`.sup-contact-no[data-i="${i}"]`)?.value.trim() || '',
+          vatType: document.querySelector(`.sup-vat[data-i="${i}"]`)?.value.trim() || '',
+          contactPerson: document.querySelector(`.sup-person[data-i="${i}"]`)?.value.trim() || '',
+          email: document.querySelector(`.sup-email[data-i="${i}"]`)?.value.trim() || '',
+          permitValidUntil: document.querySelector(`.sup-permit[data-i="${i}"]`)?.value.trim() || '',
+          philgepsNo: document.querySelector(`.sup-philgeps[data-i="${i}"]`)?.value.trim() || '',
+          docRemarks: document.querySelector(`.sup-doc-remarks[data-i="${i}"]`)?.value.trim() || '',
+          rankRemarks: document.querySelector(`.sup-rank-remarks[data-i="${i}"]`)?.value.trim() || ''
+        }));
+      }
+
+      function addAoqItemRow(item = { desc: '', qty: 1, unit: 'Unit', abcUnit: 0, s1: 0, s2: 0, s3: 0 }) {
+        const tbody = document.getElementById('aoqCompareTbody');
+        const idx = tbody.querySelectorAll('tr').length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: center; font-weight: 700;">${idx}</td>
+          <td><input type="text" class="aoq-mini-input aoq-item-desc" value="${(item.desc || '').replace(/"/g, '&quot;')}" placeholder="Item description" required></td>
+          <td><input type="text" class="aoq-mini-input aoq-item-qty" value="${item.qty !== undefined ? item.qty : 1}" placeholder="Qty" style="text-align: right;"></td>
+          <td><input type="text" class="aoq-mini-input aoq-item-unit" value="${(item.unit !== undefined ? item.unit : 'Unit').replace(/"/g, '&quot;')}" placeholder="Unit"></td>
+          <td><input type="text" class="aoq-mini-input aoq-item-abc" value="${item.abcUnit !== undefined ? item.abcUnit : 0}" placeholder="0.00" style="text-align: right;"></td>
+          <td class="aoq-row-abc-tot" style="text-align: right; font-weight: 700;">₱0.00</td>
+          <td><input type="text" class="aoq-mini-input aoq-item-s1" value="${item.s1 || ''}" style="text-align: right;" placeholder="0"></td>
+          <td class="aoq-row-s1-tot" style="text-align: right; font-weight: 600;">₱0.00</td>
+          <td><input type="text" class="aoq-mini-input aoq-item-s2" value="${item.s2 || ''}" style="text-align: right;" placeholder="0"></td>
+          <td class="aoq-row-s2-tot" style="text-align: right; font-weight: 600;">₱0.00</td>
+          <td><input type="text" class="aoq-mini-input aoq-item-s3" value="${item.s3 || ''}" style="text-align: right;" placeholder="0"></td>
+          <td class="aoq-row-s3-tot" style="text-align: right; font-weight: 600;">₱0.00</td>
+          <td class="aoq-no-print" style="text-align: center;"><button type="button" class="btn-del-aoq-row" style="color: var(--color-danger); font-weight: 700;">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+        tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalculateAoq));
+        tr.querySelector('.btn-del-aoq-row').addEventListener('click', () => {
+          if (tbody.querySelectorAll('tr').length <= 1) return;
+          tr.remove();
+          recalculateAoq();
+        });
+      }
+
+      function recalculateAoq() {
+        let totalAbc = 0, s1Tot = 0, s2Tot = 0, s3Tot = 0;
+        document.querySelectorAll('#aoqCompareTbody tr').forEach((row, idx) => {
+          row.cells[0].textContent = idx + 1;
+          const qty = parseNum(row.querySelector('.aoq-item-qty')?.value);
+          const abcU = parseNum(row.querySelector('.aoq-item-abc')?.value);
+          const s1U = parseNum(row.querySelector('.aoq-item-s1')?.value);
+          const s2U = parseNum(row.querySelector('.aoq-item-s2')?.value);
+          const s3U = parseNum(row.querySelector('.aoq-item-s3')?.value);
+
+          const rAbc = qty * abcU;
+          const rS1 = qty * s1U;
+          const rS2 = qty * s2U;
+          const rS3 = qty * s3U;
+
+          totalAbc += rAbc; s1Tot += rS1; s2Tot += rS2; s3Tot += rS3;
+
+          row.querySelector('.aoq-row-abc-tot').textContent = formatCurrency(rAbc);
+          row.querySelector('.aoq-row-s1-tot').textContent = formatCurrency(rS1);
+          row.querySelector('.aoq-row-s2-tot').textContent = formatCurrency(rS2);
+          row.querySelector('.aoq-row-s3-tot').textContent = formatCurrency(rS3);
+        });
+
+        document.getElementById('footTotalAbc').textContent = formatCurrency(totalAbc);
+        document.getElementById('footSup1Total').textContent = formatCurrency(s1Tot);
+        document.getElementById('footSup2Total').textContent = formatCurrency(s2Tot);
+        document.getElementById('footSup3Total').textContent = formatCurrency(s3Tot);
+
+        updateAutoBidRanks(totalAbc, [s1Tot, s2Tot, s3Tot]);
+
+        return { totalAbc, supTotals: [s1Tot, s2Tot, s3Tot] };
+      }
+
+      function updateAutoBidRanks(totalAbc, supTotals) {
+        const rankLabels = ['Lowest Calculated Bid', '2nd Lowest Calculated Bid', '3rd Lowest Calculated Bid'];
+        const eligible = [];
+        const resolved = ['', '', ''];
+
+        [0, 1, 2].forEach(i => {
+          const name = document.querySelector(`.sup-name[data-i="${i}"]`)?.value.trim() || '';
+          const docRemarks = document.querySelector(`.sup-doc-remarks[data-i="${i}"]`)?.value.trim() || '';
+          const tot = supTotals[i] || 0;
+
+          if (!name && tot <= 0) {
+            resolved[i] = '';
+          } else if (/non-compliant/i.test(docRemarks)) {
+            resolved[i] = 'Disqualified / Non-Compliant';
+          } else if (tot <= 0) {
+            resolved[i] = 'No Price Quoted';
+          } else if (totalAbc > 0 && tot > totalAbc) {
+            resolved[i] = 'Exceeds ABC (Disqualified)';
+          } else {
+            eligible.push({ i, tot });
+          }
+        });
+
+        eligible.sort((a, b) => a.tot - b.tot);
+        eligible.forEach((entry, rankIdx) => {
+          resolved[entry.i] = rankLabels[rankIdx] || `Rank ${rankIdx + 1}`;
+        });
+
+        [0, 1, 2].forEach(i => {
+          const rankInput = document.querySelector(`.sup-rank-remarks[data-i="${i}"]`);
+          if (rankInput) rankInput.value = resolved[i];
+        });
+      }
+
+      function collectAoqItems() {
+        return Array.from(document.querySelectorAll('#aoqCompareTbody tr')).map(row => ({
+          desc: row.querySelector('.aoq-item-desc')?.value.trim() || '',
+          qty: parseNum(row.querySelector('.aoq-item-qty')?.value),
+          unit: row.querySelector('.aoq-item-unit')?.value.trim() || 'Unit',
+          abcUnit: parseNum(row.querySelector('.aoq-item-abc')?.value),
+          s1: parseNum(row.querySelector('.aoq-item-s1')?.value),
+          s2: parseNum(row.querySelector('.aoq-item-s2')?.value),
+          s3: parseNum(row.querySelector('.aoq-item-s3')?.value)
+        }));
+      }
+
+      document.getElementById('btnAddAoqItem').addEventListener('click', () => {
+        addAoqItemRow({ desc: '', qty: 1, unit: 'Unit', abcUnit: 0, s1: 0, s2: 0, s3: 0 });
+        recalculateAoq();
+      });
+
+      function loadBidOpening(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const allSuppliers = window.workflowStore.getSuppliers ? window.workflowStore.getSuppliers() : [];
+
+        document.getElementById('aoqNumber').value = r.step9Data?.aoqNumber || `PRO IX BAC 2026-0${Math.floor(10 + Math.random() * 89)}`;
+        document.getElementById('aoqDate').value = r.step9Data?.aoqDate || todayStr;
+        document.getElementById('aoqRfqNo').value = r.rfqNumber || 'RFQ-2026-001';
+        document.getElementById('aoqPrNumber').value = r.prNumber || r.id;
+        document.getElementById('aoqPrDate').value = r.step2Data?.date || todayStr;
+        document.getElementById('aoqMode').value = r.procurementMethod || 'NP-Small Value Procurement';
+        document.getElementById('aoqProjectName').value = r.title || '';
+        document.getElementById('aoqRequisitioner').value = r.step9Data?.requisitioner || 'Engr. Maria Santos';
+        document.getElementById('aoqDivision').value = r.step9Data?.division || r.step2Data?.division || r.requestingOffice || 'PRO IX';
+
+        document.getElementById('aoqPreparedBy').value = r.step9Data?.preparedBy || 'Mr. Roberto De Vera (GSU Representative)';
+        document.getElementById('aoqNotedBy').value = r.step9Data?.notedBy || 'Florencio R. Luyao Jr. (Head of Implementing Unit)';
+        document.getElementById('aoqJustification').value = r.step9Data?.justification || 'Comparative quotations opened and compiled by GSU. Documentary compliance and prices against the ABC have been verified and endorsed to PRO IX BAC for deliberation and selection of the Winning Bidder.';
+
+        document.getElementById('aoqAbcBanner').innerHTML = `
+          <span class="badge badge-info" style="font-size: 0.82rem; padding: 6px 12px;">
+            Approved ABC: <strong>${formatCurrency(r.abc)}</strong> (${r.procurementMethod})
+          </span>
+        `;
+
+        // Build supplier cards from saved step9Data.suppliers or step8Data.quotesReceived
+        const quotes = (r.step8Data && r.step8Data.quotesReceived) || [];
+        const sortedQuotes = [...quotes].sort((a, b) => a.quotedPrice - b.quotedPrice);
+        const rankLabels = ['Lowest Calculated Bid', '2nd Lowest Calculated Bid', '3rd Lowest Calculated Bid'];
+
+        const supplierProfiles = r.step9Data?.suppliers || sortedQuotes.slice(0, 3).map((q, idx) => {
+          const master = allSuppliers.find(s => s.id === q.supplierId || s.name === q.supplierName);
+          const contactParts = master?.contact?.match(/^([^(]+)\(([^)]+)\)/);
+          const isComp = q.compliance !== 'Not Comply' && q.deliveryCompliance !== 'Not Comply' && q.hasPermit !== false && q.hasPhilgeps !== false;
+          return {
+            name: q.supplierName,
+            address: q.address || master?.address || 'Zamboanga City',
+            contactNo: q.contactNo || (contactParts ? contactParts[2].trim() : ''),
+            contactPerson: q.contactPerson || (contactParts ? contactParts[1].trim() : (master?.contact || '')),
+            email: q.email || master?.email || '',
+            vatType: q.tin || 'VAT',
+            permitValidUntil: q.permitValidUntil || master?.businessPermit || (q.hasPermit ? 'Valid 2026' : 'Missing'),
+            philgepsNo: q.philgepsNo || master?.philgepsNo || (q.hasPhilgeps ? 'Verified' : 'Missing'),
+            docRemarks: isComp ? 'Compliant' : 'Non-Compliant',
+            rankRemarks: isComp ? rankLabels[idx] : 'Disqualified / Non-Compliant'
+          };
+        });
+
+        renderSupplierCards(supplierProfiles);
+
+        // Populate comparative items table
+        const tbody = document.getElementById('aoqCompareTbody');
+        tbody.innerHTML = '';
+        const sourceItems = (r.step9Data?.items && r.step9Data.items.length > 0)
+          ? r.step9Data.items
+          : (() => {
+            const prItems = (r.step7Data?.lineItems && r.step7Data.lineItems.length > 0)
+              ? r.step7Data.lineItems
+              : (r.step2Data?.lineItems && r.step2Data.lineItems.length > 0)
+                ? r.step2Data.lineItems
+                : [{ item: r.title, qty: 1, unit: 'Lot', unitCost: r.abc || 0 }];
+            const baseAbc = prItems.reduce((sum, x) => sum + ((x.qty || 1) * (x.unitCost || 0)), 0) || r.abc || 1;
+            return prItems.map((it, itemIdx) => {
+              const ratio = (it.unitCost || 0) / baseAbc;
+              const qVal = it.qty || 1;
+              const pickPrice = (qObj) => {
+                if (!qObj) return 0;
+                if (Array.isArray(qObj.itemPrices) && qObj.itemPrices[itemIdx] !== undefined) {
+                  return Number(qObj.itemPrices[itemIdx]) || 0;
+                }
+                return Number(((qObj.quotedPrice * ratio) || (qObj.quotedPrice / qVal)).toFixed(2));
+              };
+              return {
+                desc: it.item,
+                qty: qVal,
+                unit: it.unit || 'Unit',
+                abcUnit: it.unitCost || 0,
+                s1: pickPrice(sortedQuotes[0]),
+                s2: pickPrice(sortedQuotes[1]),
+                s3: pickPrice(sortedQuotes[2])
+              };
+            });
+          })();
+
+        sourceItems.forEach(it => addAoqItemRow(it));
+        recalculateAoq();
+
+        // Show Physical Canvassing & Encoded Filled-Out RFQ banner
+        const pcBanner = document.getElementById('physicalCanvassBanner');
+        const pcText = document.getElementById('physicalCanvassBannerText');
+        if (pcBanner && pcText) {
+          if (r.step8Data?.physicalEndorsement || quotes.length > 0) {
+            const encCount = quotes.length;
+            pcText.innerHTML = `Printed RFQ physically endorsed to <strong>${r.step8Data?.canvasserName || 'Canvasser'}</strong> on <strong>${r.step8Data?.endorsedPhysicallyDate || '—'}</strong>${r.step8Data?.retrievalDeadline ? ` (3-day compliance deadline: <strong>${r.step8Data.retrievalDeadline}</strong>)` : ''}. <strong>${encCount} filled-out RFQ${encCount === 1 ? '' : 's'}</strong> endorsed by suppliers to GSU ${encCount > 0 ? 'were encoded and auto-populated below' : 'are ready for evaluation'}.`;
+            pcBanner.style.display = 'block';
+          } else {
+            pcBanner.style.display = 'none';
+          }
+        }
+
+        // Direct Contracting mode notice & submit label
+        const isDc = r.procurementMethod === 'Direct Contracting';
+        const dcBanner = document.getElementById('directContractingBanner');
+        if (dcBanner) dcBanner.style.display = isDc ? 'block' : 'none';
+        const topBtn = document.getElementById('btnEndorseToBac');
+        const botBtn = document.getElementById('btnEndorseToBacBottom');
+        if (topBtn) {
+          topBtn.innerHTML = isDc
+            ? '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> Endorse Straight to NOA (BAC Sec)'
+            : '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> Endorse AOQ to PRO IX BAC';
+        }
+        if (botBtn) {
+          botBtn.textContent = isDc
+            ? 'Record Sole Supplier & Endorse Straight to NOA (BAC Secretariat)'
+            : 'Endorse AOQ to PRO IX BAC';
+        }
+
+        // Show Failed Bidding banner only when explicitly flagged or non-compliant quote exists
+        const fbBanner = document.getElementById('failedBiddingBanner');
+        const hasNonCompliant = quotes.some(q => q.compliance === 'Not Comply' || !q.hasPermit || !q.hasPhilgeps);
+        if (fbBanner) {
+          if (r.failedBiddingFlag || r.step8Data?.failedCanvass || hasNonCompliant) {
+            document.getElementById('failedBiddingBannerReason').textContent =
+              r.step8Data?.failedReason || 'At least 1 supplier did not comply with mandatory RFQ requirements within the 3-day deadline.';
+            fbBanner.style.display = 'block';
+          } else {
+            fbBanner.style.display = 'none';
+          }
+        }
+
+        enforceStepGate(r, 9, ['#btnEndorseToBac', '#aoqForm button[type="submit"]', '#btnDeclareFailedBidding']);
+      }
+
+      function clearAoqForm() {
+        document.getElementById('aoqForm').reset();
+        ['aoqNumber', 'aoqDate', 'aoqRfqNo', 'aoqPrNumber', 'aoqPrDate', 'aoqMode',
+          'aoqProjectName', 'aoqRequisitioner', 'aoqDivision', 'aoqPreparedBy',
+          'aoqNotedBy', 'aoqJustification'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+        document.getElementById('aoqAbcBanner').innerHTML = '';
+        const pcBanner = document.getElementById('physicalCanvassBanner');
+        if (pcBanner) pcBanner.style.display = 'none';
+        const dcBanner = document.getElementById('directContractingBanner');
+        if (dcBanner) dcBanner.style.display = 'none';
+        const fbBanner = document.getElementById('failedBiddingBanner');
+        if (fbBanner) fbBanner.style.display = 'none';
+        renderSupplierCards([]);
+        const tbody = document.getElementById('aoqCompareTbody');
+        tbody.innerHTML = '';
+        addAoqItemRow({ desc: '', qty: '', unit: '', abcUnit: '', s1: '', s2: '', s3: '' });
+        recalculateAoq();
+        enforceStepGate(null, 9, ['#btnEndorseToBac', '#aoqForm button[type="submit"]', '#btnDeclareFailedBidding']);
+      }
+
+      selector.addEventListener('change', () => {
+        if (!selector.value) clearAoqForm();
+        else loadBidOpening(selector.value);
+      });
+      if (pendingAoqRecords.length > 0) loadBidOpening(selector.value);
+      else clearAoqForm();
+
+      // Submit AOQ Form -> Moves to Step 10 (PRO IX BAC Review & Winning Bidder Selection)
+      document.getElementById('aoqForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, 9)) {
+          alert('Action Blocked: This procurement has not been endorsed to GSU Bid Opening yet.');
+          return;
+        }
+
+        const totals = recalculateAoq();
+        const suppliers = collectSuppliers();
+        const namedSuppliers = suppliers
+          .map((s, idx) => ({ ...s, idx, total: totals.supTotals[idx] || 0 }))
+          .filter(s => s.name);
+
+        if (namedSuppliers.length === 0) {
+          alert('Validation Error: Please enter at least one quoting supplier before endorsing the AOQ to PRO IX BAC (or declare Failed Bidding if no compliant quote was received).');
+          return;
+        }
+
+        const isDc = r.procurementMethod === 'Direct Contracting';
+        const effectiveAbc = totals.totalAbc > 0 ? totals.totalAbc : (parseFloat(r.abc) || 0);
+
+        if (isDc) {
+          const soleSup = namedSuppliers[0];
+          const solePrice = soleSup.total || r.abc;
+          if (effectiveAbc > 0 && soleSup.total > effectiveAbc) {
+            alert(`Rejected per RFQ Annex B Clause 4: Sole supplier's quoted price (${formatCurrency(soleSup.total)}) exceeds the Approved Budget for the Contract (${formatCurrency(effectiveAbc)}).`);
+            return;
+          }
+
+          r.currentStep = 11; // Direct Contracting skips BAC Review -> Straight to BAC Secretariat NOA
+          r.status = 'Pending BAC Secretariat – Prepare NOA (Direct Contracting)';
+          r.failedBidding = false;
+          r.failedBiddingFlag = false;
+
+          r.step9Data = {
+            aoqNumber: document.getElementById('aoqNumber').value.trim(),
+            aoqDate: document.getElementById('aoqDate').value.trim(),
+            requisitioner: document.getElementById('aoqRequisitioner').value.trim(),
+            division: document.getElementById('aoqDivision').value.trim(),
+            preparedBy: document.getElementById('aoqPreparedBy').value.trim(),
+            notedBy: document.getElementById('aoqNotedBy').value.trim(),
+            suppliers,
+            supplierTotals: totals.supTotals,
+            items: collectAoqItems(),
+            winnerIndex: soleSup.idx,
+            winningSupplier: soleSup.name,
+            winningPrice: solePrice,
+            selectedByBac: false,
+            skipped: true,
+            skippedReason: 'Direct Contracting – 1 Sole Supplier (Straight to NOA)',
+            aoqApproved: true,
+            justification: document.getElementById('aoqJustification').value.trim(),
+            evaluationDate: new Date().toISOString().replace('T', ' ').substring(0, 16)
+          };
+
+          window.workflowStore.addAuditHistory(
+            r.id,
+            9,
+            'GSU',
+            `Encoded Direct Contracting Sole Supplier Quotation (${soleSup.name} – ${formatCurrency(solePrice)})`,
+            `Direct Contracting: Endorsed straight to BAC Secretariat for Notice of Award (NOA).`
+          );
+
+          window.workflowStore.saveRecord(r);
+          populateAoqSelector();
+          clearAoqForm();
+          alert(`Direct Contracting Recorded!\nSole Supplier: ${soleSup.name} (${formatCurrency(solePrice)})\n\nEndorsed straight to BAC Secretariat for Notice of Award (NOA).`);
+          window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+          return;
+        }
+
+        // Standard competitive / SVP / Shopping flow: GSU handles Bid Opening & AOQ; PRO IX BAC selects Winning Bidder
+        const pricedSuppliers = namedSuppliers.filter(s => s.total > 0);
+        if (pricedSuppliers.length === 0) {
+          alert('Validation Error: Please enter quoted unit prices for at least one supplier before endorsing the AOQ to PRO IX BAC (or declare Failed Bidding).');
+          return;
+        }
+        if (effectiveAbc > 0 && pricedSuppliers.every(s => s.total > effectiveAbc)) {
+          alert(`Rejected per RFQ Annex B Clause 4: All quoted supplier prices exceed the Approved Budget for the Contract (${formatCurrency(effectiveAbc)}). Please verify prices or declare Failed Bidding.`);
+          return;
+        }
+
+        r.currentStep = 10;
+        r.status = 'Pending PRO IX BAC Review & Winning Bidder Selection';
+        r.failedBidding = false;
+        r.failedBiddingFlag = false;
+
+        r.step9Data = {
+          aoqNumber: document.getElementById('aoqNumber').value.trim(),
+          aoqDate: document.getElementById('aoqDate').value.trim(),
+          requisitioner: document.getElementById('aoqRequisitioner').value.trim(),
+          division: document.getElementById('aoqDivision').value.trim(),
+          preparedBy: document.getElementById('aoqPreparedBy').value.trim(),
+          notedBy: document.getElementById('aoqNotedBy').value.trim(),
+          suppliers,
+          supplierTotals: totals.supTotals,
+          items: collectAoqItems(),
+          winnerIndex: null,
+          winningSupplier: 'Pending PRO IX BAC Selection',
+          winningPrice: 0,
+          selectedByBac: false,
+          skipped: false,
+          skippedReason: '',
+          aoqApproved: true,
+          justification: document.getElementById('aoqJustification').value.trim(),
+          evaluationDate: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        };
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          9,
+          'GSU',
+          `Conducted Bid Opening & Prepared AOQ (${r.step9Data.aoqNumber})`,
+          `${namedSuppliers.length} supplier quotation(s) opened and compiled by GSU. Endorsed to PRO IX BAC for Winning Bidder selection and NOA recommendation.`
+        );
+
+        window.workflowStore.saveRecord(r);
+        const savedAoqNum = r.step9Data.aoqNumber;
+        populateAoqSelector();
+        clearAoqForm();
+        alert(`Abstract of Quotation (${savedAoqNum}) compiled by GSU and endorsed to PRO IX BAC for Winning Bidder selection.`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+
+      // Declare Failed Bidding -> Create AOQ (No Price Quotation) & Endorse to BAC Head Secretariat
+      document.getElementById('btnDeclareFailedBidding').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, 9)) {
+          alert('Action Blocked: This procurement has not been endorsed to GSU Bid Opening yet.');
+          return;
+        }
+
+        const defaultMsg = r.step8Data?.failedReason || 'Failed Bidding declared: at least 1 supplier failed to comply with requirements within the 3-day canvassing period. AOQ prepared with No Price Quotation.';
+        const fbRemarks = prompt('Confirm GSU Failed Bidding Declaration & AOQ (No Price Quotation) remarks:', defaultMsg);
+        if (!fbRemarks || !fbRemarks.trim()) return;
+
+        // Zero out price quotations for the No Price Quotation AOQ
+        const noPriceItems = collectAoqItems().map(it => ({ ...it, s1: 0, s2: 0, s3: 0 }));
+
+        r.currentStep = 11; // Endorse directly to Head, BAC Secretariat
+        r.status = 'Failed Bidding – AOQ (No Price Quotation) Endorsed to BAC Head Secretariat';
+        r.failedBidding = true;
+        r.failedBiddingFlag = true;
+
+        r.step9Data = {
+          aoqNumber: document.getElementById('aoqNumber').value.trim(),
+          aoqDate: document.getElementById('aoqDate').value.trim(),
+          requisitioner: document.getElementById('aoqRequisitioner').value.trim(),
+          division: document.getElementById('aoqDivision').value.trim(),
+          preparedBy: document.getElementById('aoqPreparedBy').value.trim(),
+          notedBy: document.getElementById('aoqNotedBy').value.trim(),
+          suppliers: collectSuppliers(),
+          items: noPriceItems,
+          failedBidding: true,
+          noPriceQuotation: true,
+          winningSupplier: 'NONE (Failed Bidding – No Price Quotation)',
+          winningPrice: 0,
+          aoqApproved: false,
+          failedBiddingRemarks: fbRemarks.trim(),
+          evaluationDate: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        };
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          9,
+          'GSU',
+          `Announced Failed Bidding & Created AOQ (${r.step9Data.aoqNumber} • No Price Quotation)`,
+          `Endorsed AOQ (No Price Quotation) to Head, BAC Secretariat. Remarks: ${fbRemarks.trim()}`
+        );
+
+        window.workflowStore.saveRecord(r);
+        const savedFbAoqNum = r.step9Data.aoqNumber;
+        populateAoqSelector();
+        clearAoqForm();
+        alert(`FAILED BIDDING ANNOUNCED!\n\nGSU created AOQ (${savedFbAoqNum}) with NO PRICE QUOTATION and endorsed it to the Head, BAC Secretariat.`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

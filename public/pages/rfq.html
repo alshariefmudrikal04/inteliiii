@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Request for Quotation (RFQ) System UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .rfq-ui-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .rfq-ui-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rfq-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rfq-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .rfq-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .rfq-section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rfq-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .rfq-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rfq-items-ui-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .rfq-items-ui-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-muted);
+      font-weight: 700;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    .rfq-items-ui-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+
+    .rfq-grand-total-bar {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .rfq-info-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: #F8FAF7;
+      border: 1px solid var(--color-border);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .rfq-doc-req-row {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: #FCFDFC;
+      margin-bottom: 8px;
+    }
+
+    .rfq-doc-req-row.highlight-oss {
+      border-color: rgba(217, 119, 6, 0.45);
+      background: #FFFBEB;
+    }
+
+    .rfq-clauses-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--color-text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .annex-tab-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .annex-tab-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .annex-tab-btn.active {
+      background: var(--color-accent-tint);
+      border-color: var(--color-brand-green);
+      color: var(--color-deep-green);
+    }
+
+    @media print {
+
+      .sidebar,
+      .topbar,
+      .rfq-action-toolbar,
+      .btn-remove-row,
+      #btnAddRfqRow {
+        display: none !important;
+      }
+
+      .rfq-ui-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .rfq-clauses-list {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Header Row & Toolbar -->
+        <div class="page-header-row rfq-action-toolbar">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Request for Quotation (RFQ)</span>
+              <span class="badge badge-neutral">ANNEX "A" &amp; "B" • Request for Quotation</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>End-Users</strong></span>
+              <span class="badge badge-warning" id="philgepsBadge">PhilGEPS Rule Checking...</span>
+            </div>
+            <h1>Prepare Request for Quotation (RFQ)</h1>
+            <p>Prepare the official PRO IX Request for Quotation with Annex A (Quotation Form), Annex B (Terms &amp;
+              Conditions), and PhilGEPS compliance checks.</p>
+          </div>
+          <div class="header-action-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Print RFQ
+            </button>
+            <button type="submit" form="rfqOfficialForm" class="btn btn-primary" id="btnEndorseToCanvasser">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              Endorse RFQ to GSU for Approval
+            </button>
+          </div>
+        </div>
+
+        <!-- Case Selector Bar -->
+        <div class="card rfq-action-toolbar"
+          style="padding: 16px 24px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="rfqPrSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="rfqStatusBadge"></div>
+        </div>
+
+        <!-- ORVP PR Approval Confirmation Banner -->
+        <div id="orvpApprovedPrBanner" class="rfq-action-toolbar"
+          style="display: none; margin-bottom: 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+              style="flex-shrink: 0; margin-top: 2px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 2px;">✓ Purchase Request Approved &amp; Endorsed to End-User</div>
+              <div id="orvpApprovedPrDetails" style="font-size: 0.82rem; line-height: 1.45;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN SYSTEM UI FORM -->
+        <form id="rfqOfficialForm">
+          <div class="rfq-ui-grid">
+
+            <!-- LEFT COLUMN: MAIN RFQ SYSTEM SECTIONS -->
+            <div>
+
+              <!-- 1. RFQ Header & Procurement Details -->
+              <div class="rfq-section-card">
+                <div class="rfq-section-header">
+                  <div class="rfq-section-title">
+                    <span class="rfq-section-num">1</span>
+                    RFQ Details &amp; Submission Schedule
+                  </div>
+                  <span class="badge badge-info">PRO IX BAC</span>
+                </div>
+
+                <div class="rfq-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="rfqNumberInput">RFQ No. PRO IX GSU 2026 *</label>
+                    <input type="text" id="rfqNumberInput" class="form-input" value="RFQ-2026-0089"
+                      style="font-weight: 700; color: var(--color-deep-green);" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rfqDateInput">RFQ Date *</label>
+                    <input type="date" id="rfqDateInput" class="form-input" required>
+                  </div>
+                </div>
+
+                <div class="rfq-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="rfqPrRefInput">PR No. <span style="font-size: 0.7rem; color: var(--color-text-muted);">(Locked – Approved PR)</span></label>
+                    <input type="text" id="rfqPrRefInput" class="form-input" readonly
+                      style="background: #F1F5F9; cursor: not-allowed; font-weight: 700;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rfqModeInput">Mode of Procurement <span style="font-size: 0.7rem; color: var(--color-text-muted);">(Locked – Approved PR)</span></label>
+                    <input type="text" id="rfqModeInput" class="form-input" readonly
+                      style="background: #F1F5F9; cursor: not-allowed; font-weight: 700; color: var(--color-deep-green);">
+                  </div>
+                </div>
+
+                <div class="rfq-two-col">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="rfqDeliveryPeriod">Delivery Period *</label>
+                    <input type="text" id="rfqDeliveryPeriod" class="form-input"
+                      value="Within 15 to 30 Calendar Days upon receipt of PO" required>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="rfqSubmissionDeadline">Quotation Submission Deadline (Date &amp;
+                      Time) *</label>
+                    <input type="text" id="rfqSubmissionDeadline" class="form-input"
+                      value="3 Calendar Days from receipt (5:00 PM)" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Requested Items & Approved Budget (ABC) -->
+              <div class="rfq-section-card">
+                <div class="rfq-section-header">
+                  <div class="rfq-section-title">
+                    <span class="rfq-section-num">2</span>
+                    Requested Items &amp; Approved Budget (ABC)
+                  </div>
+                  <span class="badge badge-neutral">🔒 Locked from Approved PR</span>
+                </div>
+
+                <div style="margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius-md); background: #F8FAFC; border: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.78rem; font-weight: 600;">
+                  🔒 <strong>Approved PR Details (Read-Only):</strong> Requested items, quantities, specifications, mode of procurement, and Approved Budget for the Contract (ABC) are locked from the approved Purchase Request and cannot be modified.
+                </div>
+
+                <div class="table-responsive">
+                  <table class="rfq-items-ui-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 45px; text-align: center;">No.</th>
+                        <th style="width: 70px; text-align: center;">Qty.</th>
+                        <th style="width: 85px;">Unit</th>
+                        <th>Item Description &amp; Tech Specs</th>
+                        <th style="width: 125px; text-align: right;">Unit Cost (₱)</th>
+                        <th style="width: 125px; text-align: right;">Total ABC (₱)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rfqItemsTbody">
+                      <!-- Populated dynamically (Read-Only from Approved PR) -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 0.78rem; color: var(--color-text-muted);">
+                  <span><em>Please see attached Terms of Reference</em></span>
+                  <span style="letter-spacing: 1px; font-weight: 600;">xxx Nothing Follows xxx</span>
+                </div>
+
+                <div class="rfq-grand-total-bar">
+                  <div>
+                    <div
+                      style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">
+                      Total Approved Budget for the Contract (ABC)</div>
+                    <div style="font-size: 0.8rem; color: var(--color-brand-green); font-weight: 600;">Synced with Annex
+                      A Quotation Form</div>
+                  </div>
+                  <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-deep-green);"
+                    id="rfqTotalAbcDisplay">
+                    ₱0.00
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Annex A & Annex B Interactive Tabs -->
+              <div class="rfq-section-card">
+                <div class="rfq-section-header">
+                  <div class="rfq-section-title">
+                    <span class="rfq-section-num">3</span>
+                    Annex A (Quotation Form) &amp; Annex B (Terms &amp; Conditions)
+                  </div>
+                  <div class="annex-tab-row">
+                    <button type="button" class="annex-tab-btn active" data-annex-tab="annexA">Annex A: Quotation
+                      Form</button>
+                    <button type="button" class="annex-tab-btn" data-annex-tab="annexB">Annex B: Terms &amp; Conditions
+                      (15)</button>
+                  </div>
+                </div>
+
+                <!-- Annex A Panel -->
+                <div id="annexAPanel">
+                  <p style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 12px;">
+                    Supplier Quotation Form template (to be accomplished by the supplier/provider during canvassing).
+                  </p>
+                  <div class="rfq-two-col" style="margin-bottom: 14px;">
+                    <div class="rfq-info-box">
+                      <div><strong>Name of Company:</strong> <em>[Supplier Input]</em></div>
+                      <div><strong>Address:</strong> <em>[Supplier Input]</em></div>
+                      <div><strong>Contact Person / No.:</strong> <em>[Supplier Input]</em></div>
+                    </div>
+                    <div class="rfq-info-box">
+                      <div><strong>Email Address:</strong> <em>[Supplier Input]</em></div>
+                      <div><strong>TIN (VAT or NON-VAT):</strong> <em>[Supplier Input]</em></div>
+                      <div><strong>PhilGEPS Reg. No. (Required):</strong> <em>[Supplier Input]</em></div>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive">
+                    <table class="custom-table" style="font-size: 0.8rem;">
+                      <thead>
+                        <tr>
+                          <th>Item #</th>
+                          <th>Qty / Unit</th>
+                          <th>ABC (Unit / Total)</th>
+                          <th>Item Description &amp; Tech Specs</th>
+                          <th>Statement of Compliance</th>
+                          <th>Supplier Offer</th>
+                        </tr>
+                      </thead>
+                      <tbody id="annexAItemsPreview">
+                        <!-- Synced with Section 2 -->
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="rfq-info-box"
+                    style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                      <strong>COMPLIANCE TO THE DELIVERY UPON RECEIPT OF P.O./J.O.:</strong><br>
+                      <span class="text-muted">Delivery Period: <strong id="annexADeliveryDisplay">Within 15 to 30
+                          Calendar Days upon receipt of PO</strong></span>
+                    </div>
+                    <span class="badge badge-neutral">Supplier Certifies "Comply" / "Not Comply"</span>
+                  </div>
+                </div>
+
+                <!-- Annex B Panel -->
+                <div id="annexBPanel" style="display: none;">
+                  <p style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 10px;">
+                    Standard General Terms and Conditions (15 Clauses) governing this Request for Quotation:
+                  </p>
+                  <ol class="rfq-clauses-list">
+                    <li>Suppliers/Bidders shall provide correct and accurate information required in this form.</li>
+                    <li>Suppliers/Bidders shall quote on item.</li>
+                    <li>Price quotation/s must be valid for thirty (30) calendar days from the date of submission.</li>
+                    <li>Price quotation/s, to be denominated in Philippine peso shall include all taxes, duties and/or
+                      levies payable.</li>
+                    <li><strong>Quotation exceeding the Approved Budget for the Contract of the item shall be
+                        rejected.</strong></li>
+                    <li>Award of contract shall be made to the lowest quotation (for goods and infrastructure), passed
+                      the technical evaluation, or the highest rated offer (for consulting services) which complies with
+                      the minimum technical specifications and other terms and conditions stated herein.</li>
+                    <li>Any interlineations, erasures or overwriting shall be valid only if they are signed or initialed
+                      by you or any of your duly authorized representative/s.</li>
+                    <li>The item/s shall be delivered according to the requirements specified in the Technical
+                      Specifications and the official address of the corporation.</li>
+                    <li>PhilHealth shall have the right to inspect and/or to test the goods to confirm their conformity
+                      to the technical specifications.</li>
+                    <li>In case two or more bidders are determined to have submitted the Lowest Calculated Quotation /
+                      Lowest Calculated and Responsive Quotation, PhilHealth shall adopt and employ <strong>"draw
+                        lots"</strong> as the tie-breaking method to finally determine the single winning provider in
+                      accordance with GPPB Circular 06-2005.</li>
+                    <li>Payment shall be made via check (Land Bank) after delivery and upon the submission of the
+                      required supporting documents, inspection and acceptance.</li>
+                    <li>Liquidated damages equivalent to one tenth of one percent (0.1%) of the value of the goods not
+                      delivered within the prescribed delivery period shall be imposed per day of delay. PhilHealth
+                      shall rescind the contract once the cumulative amount of liquidated damages reaches ten percent
+                      (10%) of the amount, without prejudice to the other courses of action and remedies open to it.
+                    </li>
+                    <li>Warranty Security of 1% of the gross amount (for items with warranty) shall be automatically
+                      deducted from the contract for a minimum warranty period of (3) months for expendable goods or (1)
+                      year for non-expendable goods and shall be returned after the lapse of the warranty period
+                      provided however that the goods delivered are free from defects and all the conditions imposed
+                      under the contract have been fully met.</li>
+                    <li>The contracting parties shall comply with Office Order No. 0018-2015: Reiteration of PhilHealth
+                      No Gift Policy (Revision 1).</li>
+                    <li>Each of the documents submitted in satisfaction of the requirements is an authentic copy of the
+                      original, complete, and all statements and information provided therein are true and correct.</li>
+                  </ol>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: ADDRESSEE, SIGNATORIES & STATUTORY COMPLIANCE -->
+            <div>
+
+              <!-- BAC Addressee & Signatories Card -->
+              <div class="rfq-section-card">
+                <div class="rfq-section-header">
+                  <div class="rfq-section-title">
+                    <span class="rfq-section-num">A</span>
+                    BAC Addressee &amp; Signatories
+                  </div>
+                </div>
+
+                <div class="rfq-info-box" style="margin-bottom: 14px;">
+                  <div
+                    style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-text-muted); margin-bottom: 4px;">
+                    Quotation Addressed To</div>
+                  <div style="font-weight: 800; color: var(--color-deep-green);">ENGR. BERNARDINO G. LABASTIDA, JR.
+                  </div>
+                  <div>PRO IX BAC Chairperson • PhilHealth Regional Office IX</div>
+                  <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 2px;">
+                    BGIDC Bldg., Gov. Lim Avenue, Zamboanga City<br>
+                    Tel. No. (062) 990-1436 • bac.pro9@philhealth.gov.ph
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rfqCanvasserInput">Assigned Canvasser (Physical Endorsement)</label>
+                  <input type="text" id="rfqCanvasserInput" class="form-input" value="Mr. Dennis Alcantara">
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px;">
+                    After GSU approves this RFQ, GSU will print and physically endorse it to this canvasser.
+                  </div>
+                </div>
+
+                <div class="rfq-info-box">
+                  <div
+                    style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-text-muted);">
+                    PRO IX BAC - TWG Signatory</div>
+                  <div style="font-weight: 800; color: var(--color-deep-green); margin-top: 2px;">JOSE GABRIEL B.
+                    SALVACION</div>
+                  <div style="font-size: 0.78rem; color: var(--color-text-muted);">PRO IX BAC - TWG</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary rfq-action-toolbar" style="width: 100%; height: 46px; margin-top: 16px;">
+                  Endorse RFQ to GSU for Approval
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/rfq.js?v=1"></script>
+</body>
+
+</html>

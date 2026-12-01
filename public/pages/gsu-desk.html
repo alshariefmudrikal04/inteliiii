@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – GSU Procurement Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .rfq-print-modal-box {
+      max-width: 1140px !important;
+      width: 96% !important;
+    }
+
+    .rfq-print-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .rfq-step-box {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      background: #FAFDFB;
+      margin-bottom: 16px;
+    }
+
+    .rfq-step-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rfq-doc-preview {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #1E293B;
+      box-shadow: var(--shadow-xs);
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .rfq-doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0B4F30;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rfq-doc-header h4 {
+      margin: 4px 0 2px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0B4F30;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .rfq-doc-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      background: #F8FAF9;
+      border: 1px solid #CBD5E1;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+
+    .rfq-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 0.74rem;
+    }
+
+    .rfq-doc-table th,
+    .rfq-doc-table td {
+      border: 1px solid #CBD5E1;
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+
+    .rfq-doc-table th {
+      background: #F1F7F4;
+      color: #0B4F30;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .rfq-doc-section-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0B4F30;
+      margin: 12px 0 6px;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 3px;
+    }
+
+    .rfq-doc-sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #CBD5E1;
+      font-size: 0.73rem;
+    }
+
+    .rfq-endorse-slip {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1.5px dashed #0B4F30;
+      border-radius: 6px;
+      background: #F4FAF6;
+      font-size: 0.75rem;
+    }
+
+    .gsu-review-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .gsu-review-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .gsu-review-tab-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .gsu-review-tab-btn.active {
+      background: var(--color-accent-tint);
+      border-color: var(--color-brand-green);
+      color: var(--color-deep-green);
+    }
+
+    .gsu-review-pane {
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .gsu-docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    #gsuDocPreviewModal {
+      z-index: 1200;
+    }
+
+    @media (max-width: 960px) {
+
+      .rfq-print-grid,
+      .rfq-doc-sig-grid,
+      .gsu-review-grid,
+      .gsu-docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      .print-active,
+      .print-active * {
+        visibility: visible;
+      }
+
+      .print-active {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 12px 18px !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">GSU Procurement Desk</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>General Services Unit
+                  (GSU)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">CO No. 2018-026</span>
+            </div>
+            <h1>GSU Procurement Desk &amp; Monitoring</h1>
+            <p>Assign official PR Numbers, encode approved PRs in the monitoring sheet, approve &amp; print RFQs, and
+              physically endorse them to the Canvasser (3-day supplier compliance window).</p>
+          </div>
+          <div class="header-action-group">
+            <a href="encode-rfq.html" class="btn btn-primary">Encode Filled-Out RFQ →</a>
+            <a href="bid-opening.html" class="btn btn-secondary">Bid Opening &amp; AOQ</a>
+            <a href="workflow-tracker.html" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Alert helper -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>GSU Action Desk:</strong> After approving an RFQ, <strong>print the official RFQ</strong> and
+              <strong>physically endorse it to the Canvasser</strong>. The Canvasser delivers it physically to suppliers
+              (3 days to comply); once suppliers endorse their filled-out RFQs to GSU, go to <strong>Encode Filled-Out
+                RFQ</strong> before <strong>Bid Opening &amp; AOQ</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Incoming PRs Needing PR Number & Recommendation (Step 4 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>PR Number Assignment Queue</h3>
+              <p>Endorsed by End-Users. Require validation against PPMP, official PR number tagging, and recommendation
+                to ORVP/HoPE.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Procurement ID</th>
+                  <th>Project Title &amp; Purpose</th>
+                  <th>Requesting Unit</th>
+                  <th>Approved ABC</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action Needed</th>
+                </tr>
+              </thead>
+              <tbody id="step4QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Approved PRs Returned from ORVP Needing Monitoring Encoding (Step 6 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Approved PR Monitoring Queue</h3>
+              <p>Approved by ORVP. GSU encodes in the master monitoring sheet, retains a reference copy, and endorses to
+                End-User for RFQ creation.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR Number &amp; Ref</th>
+                  <th>Project Title</th>
+                  <th>Approved By (ORVP)</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Monitoring Action</th>
+                </tr>
+              </thead>
+              <tbody id="step6QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Endorsed RFQs Awaiting GSU Approval (Step 7.5 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Endorsed RFQs Awaiting GSU Approval</h3>
+              <p>Prepared by End-Users. Review RFQ details and PhilGEPS reference, then approve the RFQ to proceed to
+                printing and physical endorsement.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Mode &amp; PhilGEPS</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="step7bQueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4: Approved RFQs – Print & Physically Endorse to Canvasser (Step 8 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Approved RFQs – Print &amp; Physical Endorsement to Canvasser</h3>
+              <p>Print the GSU-approved RFQ (with Annex A &amp; B) and physically endorse the printed document to the
+                Canvasser for offline supplier canvassing.</p>
+            </div>
+            <span class="badge badge-info" id="step8CountBadge">0 Ready to Print</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Assigned Canvasser &amp; Print Status</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="step8QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 5: Physically Endorsed RFQs Log (Reprint Anytime) -->
+        <div class="content-panel" id="endorsedRfqLogPanel" style="display: none;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Physically Endorsed RFQs (Reprint Copy)</h3>
+              <p>Approved RFQs already printed and physically handed over to the Canvasser. Reprint an official copy if
+                needed.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Canvasser &amp; Handover Date</th>
+                  <th>Current Stage</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="endorsedRfqLogBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step 4 Modal: Assign PR Number & Recommend -->
+        <div class="modal-overlay" id="assignPrModal">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 class="modal-title">Assign PR Number &amp; Recommend Approval</h3>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+              <form id="step4Form">
+                <input type="hidden" id="modalRecordId">
+                <div class="form-group">
+                  <label class="form-label">Project Title</label>
+                  <input type="text" id="modalPrTitle" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Assign Official PR Number *</label>
+                  <input type="text" id="modalPrNumber" class="form-input"
+                    style="font-weight: 700; color: var(--color-deep-green);" placeholder="PRO IX-2026-XXXX" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">PPMP / Budget Verification Confirmation</label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="modalPpmpVerified" checked required>
+                    <span>Verified item exists in approved PPMP with sufficient remaining balance.</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">GSU Recommendation Remarks (CO No. 2018-026) *</label>
+                  <textarea id="modalGsuRemarks" class="form-input" style="height: 70px; padding: 10px;"
+                    required>Purchase Request documents complete and verified against PPMP. Recommending approval to RVP / HoPE.</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Endorse to ORVP / HoPE for Approval
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 Modal: Encode in Google Sheet Monitoring -->
+        <div class="modal-overlay" id="encodeSheetModal">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 class="modal-title">Encode Approved PR in Monitoring Tool</h3>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+              <form id="step6Form">
+                <input type="hidden" id="modal6RecordId">
+                <div class="form-group">
+                  <label class="form-label">Approved PR Reference</label>
+                  <input type="text" id="modal6PrNumber" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Monitoring Tool Google Sheet Reference Row *</label>
+                  <input type="text" id="modal6SheetRef" class="form-input" value="GSheet-PROIX-PR-2026-Tab2#Row145"
+                    required>
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="modal6RetainCopy" checked required>
+                    <span>Retained official copy of approved PR in GSU filing repository.</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Encoding Date</label>
+                  <input type="text" id="modal6Date" class="form-input" readonly>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Complete Recording &amp; Endorse to End-User for RFQ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7.5 Modal: GSU RFQ Review & Approval (With Whole RFQ, Approved PR & Attachments Preview) -->
+        <div class="modal-overlay" id="approveRfqModal">
+          <div class="modal-box rfq-print-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title">GSU RFQ Review &amp; Approval</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Inspect the complete RFQ from the End-User, the approved Purchase Request, and all 6 PR attachments before approving.</div>
+              </div>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body" style="max-height: 80vh;">
+              <div class="gsu-review-grid">
+                <!-- LEFT: TABBED REVIEW DOSSIER (WHOLE RFQ, APPROVED PR, PR ATTACHMENTS) -->
+                <div>
+                  <div class="gsu-review-tabs">
+                    <button type="button" class="gsu-review-tab-btn active" data-gsu-tab="wholeRfq">Whole RFQ (From End-User)</button>
+                    <button type="button" class="gsu-review-tab-btn" data-gsu-tab="approvedPr">Approved Purchase Request (PR)</button>
+                    <button type="button" class="gsu-review-tab-btn" data-gsu-tab="prAttachments">PR Attachments (<span id="modal7bAttCount">0</span>/6)</button>
+                  </div>
+
+                  <div id="gsuTabWholeRfq" class="gsu-review-pane">
+                    <!-- Populated dynamically -->
+                  </div>
+
+                  <div id="gsuTabApprovedPr" class="gsu-review-pane" style="display: none;">
+                    <!-- Populated dynamically -->
+                  </div>
+
+                  <div id="gsuTabPrAttachments" class="gsu-review-pane" style="display: none;">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- RIGHT: GSU VERIFICATION & APPROVAL ACTION -->
+                <div class="rfq-step-box" style="margin-bottom: 0;">
+                  <div class="rfq-step-box-header">
+                    <strong style="font-size: 0.9rem; color: var(--color-deep-green);">GSU Approval Action</strong>
+                    <span class="badge badge-warning">Pending GSU Approval</span>
+                  </div>
+
+                  <form id="step7bForm">
+                    <input type="hidden" id="modal7bRecordId">
+                    <div class="form-group">
+                      <label class="form-label">RFQ &amp; PR Reference</label>
+                      <input type="text" id="modal7bRfqRef" class="form-input" readonly style="font-weight: 700; color: var(--color-deep-green);">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Project Title &amp; ABC</label>
+                      <input type="text" id="modal7bTitle" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Delivery &amp; Deadline Summary</label>
+                      <input type="text" id="modal7bMeta" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Assigned Canvasser (Physical Recipient)</label>
+                      <input type="text" id="modal7bCanvasser" class="form-input" readonly>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 6px;">
+                      Approve RFQ &amp; Proceed to Print / Physical Endorsement
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 8 Modal: Print Approved RFQ & Physical Endorsement to Canvasser -->
+        <div class="modal-overlay" id="printEndorseRfqModal">
+          <div class="modal-box rfq-print-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="printEndorseModalTitle">Print Approved RFQ &amp; Physical Endorsement to
+                  Canvasser</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Step 1: Print official PRO IX RFQ
+                  (Annex A &amp; B) • Step 2: Endorse printed copy physically to the Canvasser</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn btn-sm btn-secondary" id="btnHeaderPrintRfq">
+                  Print Official RFQ
+                </button>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+              </div>
+            </div>
+            <div class="modal-body" style="max-height: 78vh;">
+              <div class="rfq-print-grid">
+                <!-- LEFT: PRINT & PHYSICAL ENDORSEMENT CONTROLS -->
+                <div>
+                  <div class="rfq-step-box">
+                    <div class="rfq-step-box-header">
+                      <strong style="font-size: 0.88rem; color: var(--color-deep-green);">1. Print Approved RFQ
+                        Document</strong>
+                      <span class="badge badge-warning" id="modal8PrintStatusBadge">Not Yet Printed</span>
+                    </div>
+                    <p
+                      style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 12px; line-height: 1.45;">
+                      Print the GSU-approved Request for Quotation including Annex A (Supplier Quotation Form), Annex B
+                      (Terms &amp; Conditions), and the Physical Endorsement Receiving Slip.
+                    </p>
+                    <button type="button" class="btn btn-secondary" id="btnPrintOfficialRfq" style="width: 100%;">
+                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Print Official RFQ (Annex A &amp; B)
+                    </button>
+                  </div>
+
+                  <form id="step8PhysicalForm" class="rfq-step-box" style="margin-bottom: 0;">
+                    <input type="hidden" id="modal8RecordId">
+                    <div class="rfq-step-box-header">
+                      <strong style="font-size: 0.88rem; color: var(--color-deep-green);">2. Physical Endorsement to
+                        Canvasser</strong>
+                      <span class="badge badge-neutral">Offline Canvassing</span>
+                    </div>
+
+                    <div id="modal8ReprintNotice"
+                      style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.78rem; font-weight: 600;">
+                      ✓ This RFQ has already been physically endorsed to the Canvasser. You may reprint the official RFQ
+                      copy above anytime.
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="modal8CanvasserName">Canvasser Name (Physical Recipient) *</label>
+                      <input type="text" id="modal8CanvasserName" class="form-input"
+                        placeholder="e.g. Mr. Dennis Alcantara" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div class="form-group">
+                        <label class="form-label" for="modal8EndorseDate">Physical Endorsement Date *</label>
+                        <input type="text" id="modal8EndorseDate" class="form-input" required>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="modal8RetrievalDeadline">3-Day Supplier Compliance
+                          Deadline</label>
+                        <input type="text" id="modal8RetrievalDeadline" class="form-input">
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="modal8Remarks">Physical Handover Remarks *</label>
+                      <textarea id="modal8Remarks" class="form-input" style="height: 68px; padding: 10px;"
+                        required>Printed GSU-approved RFQ (Annex A &amp; B + TOR/TS) physically endorsed to the Canvasser for physical delivery to suppliers (3 days to comply and endorse filled-out RFQ to GSU).</textarea>
+                    </div>
+
+                    <div class="form-group" id="modal8ConfirmCheckWrap">
+                      <label class="checkbox-container" style="align-items: flex-start;">
+                        <input type="checkbox" id="modal8ConfirmPhysical" required style="margin-top: 3px;">
+                        <span style="font-size: 0.79rem;">I confirm that the GSU-approved RFQ has been printed and
+                          physically endorsed to the Canvasser.</span>
+                      </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btnConfirmPhysicalEndorse" style="width: 100%;">
+                      Confirm Physical Endorsement to Canvasser
+                    </button>
+                  </form>
+                </div>
+
+                <!-- RIGHT: LIVE PRINTABLE OFFICIAL RFQ PREVIEW -->
+                <div>
+                  <div class="rfq-doc-preview" id="printableRfqDocument">
+                    <!-- Rendered dynamically by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attachment Document Preview Modal (Stacked above RFQ Review Modal) -->
+        <div class="modal-overlay" id="gsuDocPreviewModal">
+          <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="gsuDocPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="gsuDocPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('gsuDocPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="gsuDocPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="gsuDocOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open / Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('gsuDocPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/gsu-desk.js?v=1"></script>
+</body>
+
+</html>

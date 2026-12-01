@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – GSU Procurement Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .rfq-print-modal-box {
+      max-width: 1140px !important;
+      width: 96% !important;
+    }
+
+    .rfq-print-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .rfq-step-box {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      background: #FAFDFB;
+      margin-bottom: 16px;
+    }
+
+    .rfq-step-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rfq-doc-preview {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #1E293B;
+      box-shadow: var(--shadow-xs);
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .rfq-doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0B4F30;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rfq-doc-header h4 {
+      margin: 4px 0 2px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0B4F30;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .rfq-doc-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      background: #F8FAF9;
+      border: 1px solid #CBD5E1;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+
+    .rfq-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 0.74rem;
+    }
+
+    .rfq-doc-table th,
+    .rfq-doc-table td {
+      border: 1px solid #CBD5E1;
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+
+    .rfq-doc-table th {
+      background: #F1F7F4;
+      color: #0B4F30;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .rfq-doc-section-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0B4F30;
+      margin: 12px 0 6px;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 3px;
+    }
+
+    .rfq-doc-sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #CBD5E1;
+      font-size: 0.73rem;
+    }
+
+    .rfq-endorse-slip {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1.5px dashed #0B4F30;
+      border-radius: 6px;
+      background: #F4FAF6;
+      font-size: 0.75rem;
+    }
+
+    .gsu-review-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .gsu-review-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .gsu-review-tab-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .gsu-review-tab-btn.active {
+      background: var(--color-accent-tint);
+      border-color: var(--color-brand-green);
+      color: var(--color-deep-green);
+    }
+
+    .gsu-review-pane {
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .gsu-docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    #gsuDocPreviewModal {
+      z-index: 1200;
+    }
+
+    @media (max-width: 960px) {
+
+      .rfq-print-grid,
+      .rfq-doc-sig-grid,
+      .gsu-review-grid,
+      .gsu-docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      .print-active,
+      .print-active * {
+        visibility: visible;
+      }
+
+      .print-active {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 12px 18px !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">GSU Procurement Desk</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>General Services Unit
+                  (GSU)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">CO No. 2018-026</span>
+            </div>
+            <h1>GSU Procurement Desk &amp; Monitoring</h1>
+            <p>Assign official PR Numbers, encode approved PRs in the monitoring sheet, approve &amp; print RFQs, and
+              physically endorse them to the Canvasser (3-day supplier compliance window).</p>
+          </div>
+          <div class="header-action-group">
+            <a href="encode-rfq.html" class="btn btn-primary">Encode Filled-Out RFQ →</a>
+            <a href="bid-opening.html" class="btn btn-secondary">Bid Opening &amp; AOQ</a>
+            <a href="workflow-tracker.html" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Alert helper -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>GSU Action Desk:</strong> After approving an RFQ, <strong>print the official RFQ</strong> and
+              <strong>physically endorse it to the Canvasser</strong>. The Canvasser delivers it physically to suppliers
+              (3 days to comply); once suppliers endorse their filled-out RFQs to GSU, go to <strong>Encode Filled-Out
+                RFQ</strong> before <strong>Bid Opening &amp; AOQ</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Incoming PRs Needing PR Number & Recommendation (Step 4 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>PR Number Assignment Queue</h3>
+              <p>Endorsed by End-Users. Require validation against PPMP, official PR number tagging, and recommendation
+                to ORVP/HoPE.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Procurement ID</th>
+                  <th>Project Title &amp; Purpose</th>
+                  <th>Requesting Unit</th>
+                  <th>Approved ABC</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action Needed</th>
+                </tr>
+              </thead>
+              <tbody id="step4QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Approved PRs Returned from ORVP Needing Monitoring Encoding (Step 6 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Approved PR Monitoring Queue</h3>
+              <p>Approved by ORVP. GSU encodes in the master monitoring sheet, retains a reference copy, and endorses to
+                End-User for RFQ creation.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR Number &amp; Ref</th>
+                  <th>Project Title</th>
+                  <th>Approved By (ORVP)</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Monitoring Action</th>
+                </tr>
+              </thead>
+              <tbody id="step6QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Endorsed RFQs Awaiting GSU Approval (Step 7.5 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Endorsed RFQs Awaiting GSU Approval</h3>
+              <p>Prepared by End-Users. Review RFQ details and PhilGEPS reference, then approve the RFQ to proceed to
+                printing and physical endorsement.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Mode &amp; PhilGEPS</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="step7bQueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4: Approved RFQs – Print & Physically Endorse to Canvasser (Step 8 Queue) -->
+        <div class="content-panel" style="margin-bottom: 32px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Approved RFQs – Print &amp; Physical Endorsement to Canvasser</h3>
+              <p>Print the GSU-approved RFQ (with Annex A &amp; B) and physically endorse the printed document to the
+                Canvasser for offline supplier canvassing.</p>
+            </div>
+            <span class="badge badge-info" id="step8CountBadge">0 Ready to Print</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Assigned Canvasser &amp; Print Status</th>
+                  <th>Approved ABC</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="step8QueueTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 5: Physically Endorsed RFQs Log (Reprint Anytime) -->
+        <div class="content-panel" id="endorsedRfqLogPanel" style="display: none;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Physically Endorsed RFQs (Reprint Copy)</h3>
+              <p>Approved RFQs already printed and physically handed over to the Canvasser. Reprint an official copy if
+                needed.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Canvasser &amp; Handover Date</th>
+                  <th>Current Stage</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="endorsedRfqLogBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step 4 Modal: Assign PR Number & Recommend -->
+        <div class="modal-overlay" id="assignPrModal">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 class="modal-title">Assign PR Number &amp; Recommend Approval</h3>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+              <form id="step4Form">
+                <input type="hidden" id="modalRecordId">
+                <div class="form-group">
+                  <label class="form-label">Project Title</label>
+                  <input type="text" id="modalPrTitle" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Assign Official PR Number *</label>
+                  <input type="text" id="modalPrNumber" class="form-input"
+                    style="font-weight: 700; color: var(--color-deep-green);" placeholder="PRO IX-2026-XXXX" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">PPMP / Budget Verification Confirmation</label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="modalPpmpVerified" checked required>
+                    <span>Verified item exists in approved PPMP with sufficient remaining balance.</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">GSU Recommendation Remarks (CO No. 2018-026) *</label>
+                  <textarea id="modalGsuRemarks" class="form-input" style="height: 70px; padding: 10px;"
+                    required>Purchase Request documents complete and verified against PPMP. Recommending approval to RVP / HoPE.</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Endorse to ORVP / HoPE for Approval
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 Modal: Encode in Google Sheet Monitoring -->
+        <div class="modal-overlay" id="encodeSheetModal">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 class="modal-title">Encode Approved PR in Monitoring Tool</h3>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+              <form id="step6Form">
+                <input type="hidden" id="modal6RecordId">
+                <div class="form-group">
+                  <label class="form-label">Approved PR Reference</label>
+                  <input type="text" id="modal6PrNumber" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Monitoring Tool Google Sheet Reference Row *</label>
+                  <input type="text" id="modal6SheetRef" class="form-input" value="GSheet-PROIX-PR-2026-Tab2#Row145"
+                    required>
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="modal6RetainCopy" checked required>
+                    <span>Retained official copy of approved PR in GSU filing repository.</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Encoding Date</label>
+                  <input type="text" id="modal6Date" class="form-input" readonly>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Complete Recording &amp; Endorse to End-User for RFQ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7.5 Modal: GSU RFQ Review & Approval (With Whole RFQ, Approved PR & Attachments Preview) -->
+        <div class="modal-overlay" id="approveRfqModal">
+          <div class="modal-box rfq-print-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title">GSU RFQ Review &amp; Approval</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Inspect the complete RFQ from the End-User, the ORVP-approved Purchase Request, and all 6 PR attachments before approving.</div>
+              </div>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body" style="max-height: 80vh;">
+              <div class="gsu-review-grid">
+                <!-- LEFT: TABBED REVIEW DOSSIER (WHOLE RFQ, APPROVED PR, PR ATTACHMENTS) -->
+                <div>
+                  <div class="gsu-review-tabs">
+                    <button type="button" class="gsu-review-tab-btn active" data-gsu-tab="wholeRfq">Whole RFQ (From End-User)</button>
+                    <button type="button" class="gsu-review-tab-btn" data-gsu-tab="approvedPr">Approved Purchase Request (PR)</button>
+                    <button type="button" class="gsu-review-tab-btn" data-gsu-tab="prAttachments">PR Attachments (<span id="modal7bAttCount">0</span>/6)</button>
+                  </div>
+
+                  <div id="gsuTabWholeRfq" class="gsu-review-pane">
+                    <!-- Populated dynamically -->
+                  </div>
+
+                  <div id="gsuTabApprovedPr" class="gsu-review-pane" style="display: none;">
+                    <!-- Populated dynamically -->
+                  </div>
+
+                  <div id="gsuTabPrAttachments" class="gsu-review-pane" style="display: none;">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- RIGHT: GSU VERIFICATION & APPROVAL ACTION -->
+                <div class="rfq-step-box" style="margin-bottom: 0;">
+                  <div class="rfq-step-box-header">
+                    <strong style="font-size: 0.9rem; color: var(--color-deep-green);">GSU Approval Action</strong>
+                    <span class="badge badge-warning">Pending GSU Approval</span>
+                  </div>
+
+                  <form id="step7bForm">
+                    <input type="hidden" id="modal7bRecordId">
+                    <div class="form-group">
+                      <label class="form-label">RFQ &amp; PR Reference</label>
+                      <input type="text" id="modal7bRfqRef" class="form-input" readonly style="font-weight: 700; color: var(--color-deep-green);">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Project Title &amp; ABC</label>
+                      <input type="text" id="modal7bTitle" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Delivery &amp; Deadline Summary</label>
+                      <input type="text" id="modal7bMeta" class="form-input" readonly>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Assigned Canvasser (Physical Recipient)</label>
+                      <input type="text" id="modal7bCanvasser" class="form-input" readonly>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 6px;">
+                      Approve RFQ &amp; Proceed to Print / Physical Endorsement
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 8 Modal: Print Approved RFQ & Physical Endorsement to Canvasser -->
+        <div class="modal-overlay" id="printEndorseRfqModal">
+          <div class="modal-box rfq-print-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="printEndorseModalTitle">Print Approved RFQ &amp; Physical Endorsement to
+                  Canvasser</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Step 1: Print official PRO IX RFQ
+                  (Annex A &amp; B) • Step 2: Endorse printed copy physically to the Canvasser</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn btn-sm btn-secondary" id="btnHeaderPrintRfq">
+                  Print Official RFQ
+                </button>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+              </div>
+            </div>
+            <div class="modal-body" style="max-height: 78vh;">
+              <div class="rfq-print-grid">
+                <!-- LEFT: PRINT & PHYSICAL ENDORSEMENT CONTROLS -->
+                <div>
+                  <div class="rfq-step-box">
+                    <div class="rfq-step-box-header">
+                      <strong style="font-size: 0.88rem; color: var(--color-deep-green);">1. Print Approved RFQ
+                        Document</strong>
+                      <span class="badge badge-warning" id="modal8PrintStatusBadge">Not Yet Printed</span>
+                    </div>
+                    <p
+                      style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 12px; line-height: 1.45;">
+                      Print the GSU-approved Request for Quotation including Annex A (Supplier Quotation Form), Annex B
+                      (Terms &amp; Conditions), and the Physical Endorsement Receiving Slip.
+                    </p>
+                    <button type="button" class="btn btn-secondary" id="btnPrintOfficialRfq" style="width: 100%;">
+                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Print Official RFQ (Annex A &amp; B)
+                    </button>
+                  </div>
+
+                  <form id="step8PhysicalForm" class="rfq-step-box" style="margin-bottom: 0;">
+                    <input type="hidden" id="modal8RecordId">
+                    <div class="rfq-step-box-header">
+                      <strong style="font-size: 0.88rem; color: var(--color-deep-green);">2. Physical Endorsement to
+                        Canvasser</strong>
+                      <span class="badge badge-neutral">Offline Canvassing</span>
+                    </div>
+
+                    <div id="modal8ReprintNotice"
+                      style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.78rem; font-weight: 600;">
+                      ✓ This RFQ has already been physically endorsed to the Canvasser. You may reprint the official RFQ
+                      copy above anytime.
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="modal8CanvasserName">Canvasser Name (Physical Recipient) *</label>
+                      <input type="text" id="modal8CanvasserName" class="form-input"
+                        placeholder="e.g. Mr. Dennis Alcantara" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div class="form-group">
+                        <label class="form-label" for="modal8EndorseDate">Physical Endorsement Date *</label>
+                        <input type="text" id="modal8EndorseDate" class="form-input" required>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="modal8RetrievalDeadline">3-Day Supplier Compliance
+                          Deadline</label>
+                        <input type="text" id="modal8RetrievalDeadline" class="form-input">
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="modal8Remarks">Physical Handover Remarks *</label>
+                      <textarea id="modal8Remarks" class="form-input" style="height: 68px; padding: 10px;"
+                        required>Printed GSU-approved RFQ (Annex A &amp; B + TOR/TS) physically endorsed to the Canvasser for physical delivery to suppliers (3 days to comply and endorse filled-out RFQ to GSU).</textarea>
+                    </div>
+
+                    <div class="form-group" id="modal8ConfirmCheckWrap">
+                      <label class="checkbox-container" style="align-items: flex-start;">
+                        <input type="checkbox" id="modal8ConfirmPhysical" required style="margin-top: 3px;">
+                        <span style="font-size: 0.79rem;">I confirm that the GSU-approved RFQ has been printed and
+                          physically endorsed to the Canvasser.</span>
+                      </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btnConfirmPhysicalEndorse" style="width: 100%;">
+                      Confirm Physical Endorsement to Canvasser
+                    </button>
+                  </form>
+                </div>
+
+                <!-- RIGHT: LIVE PRINTABLE OFFICIAL RFQ PREVIEW -->
+                <div>
+                  <div class="rfq-doc-preview" id="printableRfqDocument">
+                    <!-- Rendered dynamically by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attachment Document Preview Modal (Stacked above RFQ Review Modal) -->
+        <div class="modal-overlay" id="gsuDocPreviewModal">
+          <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="gsuDocPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="gsuDocPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('gsuDocPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="gsuDocPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="gsuDocOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open / Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('gsuDocPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('gsu-desk');
+      renderTopbar();
+
+      let activePrintRecordId = null;
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function addDaysStr(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().substring(0, 10);
+      }
+
+      function renderPrintableRfq(r, overrides = {}) {
+        const preview = document.getElementById('printableRfqDocument');
+        if (!preview || !r) return;
+
+        const items = (r.step7Data?.lineItems && r.step7Data.lineItems.length > 0)
+          ? r.step7Data.lineItems
+          : (r.step2Data?.lineItems && r.step2Data.lineItems.length > 0)
+            ? r.step2Data.lineItems
+            : [{ qty: 1, unit: 'Lot', item: r.title, unitCost: r.abc || 0, totalCost: r.abc || 0 }];
+
+        let grandTotal = 0;
+        const itemRows = items.map((it, idx) => {
+          const qty = parseFloat(it.qty) || 1;
+          const unitCost = parseFloat(it.unitCost) || 0;
+          const rowTotal = qty * unitCost;
+          grandTotal += rowTotal;
+          return `
+            <tr>
+              <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
+              <td style="text-align: center;">${escapeHtml(qty)}</td>
+              <td style="text-align: center;">${escapeHtml(it.unit || 'Unit')}</td>
+              <td>${escapeHtml(it.item || '')}</td>
+              <td style="text-align: right;">${formatCurrency(unitCost)}</td>
+              <td style="text-align: right; font-weight: 700;">${formatCurrency(rowTotal)}</td>
+              <td style="width: 72px;"></td>
+              <td style="width: 82px;"></td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalAbc = grandTotal || r.abc || 0;
+        const isAbove50k = totalAbc > 50000;
+        const canvasserName = overrides.canvasserName || r.step8Data?.canvasserName || r.step7Data?.canvasser || 'Mr. Dennis Alcantara';
+        const endorseDate = overrides.endorseDate || r.step8Data?.endorsedPhysicallyDate || new Date().toISOString().replace('T', ' ').substring(0, 16);
+        const retrievalDeadline = overrides.retrievalDeadline || r.step8Data?.retrievalDeadline || addDaysStr(3);
+        const approvedBy = r.gsuRfqApproval?.approvedBy || 'Mr. Roberto De Vera (GSU)';
+        const approvedDate = r.gsuRfqApproval?.approvedDate || new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        preview.innerHTML = `
+          <div class="rfq-doc-header">
+            <div style="font-size: 0.72rem; color: #475569; font-weight: 600;">Republic of the Philippines • Philippine Health Insurance Corporation</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: #0F172A;">PhilHealth Regional Office IX • BGIDC Bldg., Gov. Lim Ave., Zamboanga City</div>
+            <h4>Request for Quotation (RFQ)</h4>
+            <div style="font-size: 0.72rem; color: #475569;">ANNEX "A" (Quotation Form) &amp; ANNEX "B" (Terms &amp; Conditions)</div>
+          </div>
+
+          <div class="rfq-doc-meta">
+            <div><strong>RFQ No.:</strong> ${escapeHtml(r.rfqNumber || 'RFQ-2026')}</div>
+            <div><strong>RFQ Date:</strong> ${escapeHtml(r.step7Data?.preparedDate || new Date().toISOString().substring(0, 10))}</div>
+            <div><strong>PR No.:</strong> ${escapeHtml(r.prNumber || r.id)}</div>
+            <div><strong>Mode of Procurement:</strong> ${escapeHtml(r.procurementMethod || 'Small Value Procurement')}</div>
+            <div><strong>Requesting Unit:</strong> ${escapeHtml(r.requestingOffice || 'PRO IX')}</div>
+            <div><strong>PhilGEPS Ref No.:</strong> ${escapeHtml(r.step7Data?.philgepsRefNo || 'N/A')}</div>
+            <div><strong>Delivery Period:</strong> ${escapeHtml(r.step7Data?.deliveryPeriod || 'Within 15 to 30 Calendar Days')}</div>
+            <div><strong>Submission Deadline:</strong> ${escapeHtml(r.step7Data?.submissionDeadline || '3 Calendar Days from receipt')}</div>
+          </div>
+
+          <div style="margin-bottom: 10px; font-size: 0.76rem;">
+            <strong>Project Title:</strong> ${escapeHtml(r.title)}
+          </div>
+
+          <div class="rfq-doc-section-title">Annex A — Requested Items, Approved Budget (ABC) &amp; Supplier Offer</div>
+          <table class="rfq-doc-table">
+            <thead>
+              <tr>
+                <th style="width: 30px; text-align: center;">No.</th>
+                <th style="width: 38px; text-align: center;">Qty</th>
+                <th style="width: 48px; text-align: center;">Unit</th>
+                <th>Item Description &amp; Technical Specifications</th>
+                <th style="width: 78px; text-align: right;">Unit ABC</th>
+                <th style="width: 86px; text-align: right;">Total ABC</th>
+                <th style="text-align: center;">Comply?</th>
+                <th style="text-align: center;">Quoted Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemRows}
+              <tr style="background: #F4FAF6; font-weight: 800;">
+                <td colspan="5" style="text-align: right; color: #0B4F30;">TOTAL APPROVED BUDGET FOR THE CONTRACT (ABC):</td>
+                <td style="text-align: right; color: #0B4F30;">${formatCurrency(totalAbc)}</td>
+                <td colspan="2"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rfq-doc-section-title">Supplier Information (To Be Accomplished Physically by Supplier)</div>
+          <div class="rfq-doc-meta" style="background: #FFFFFF;">
+            <div><strong>Company Name:</strong> ___________________________</div>
+            <div><strong>TIN (VAT / Non-VAT):</strong> ____________________</div>
+            <div><strong>Address:</strong> _________________________________</div>
+            <div><strong>PhilGEPS Reg. No.:</strong> _______________________</div>
+            <div><strong>Contact Person / No.:</strong> _____________________</div>
+            <div><strong>Email Address:</strong> ___________________________</div>
+          </div>
+
+          <div class="rfq-doc-section-title">Mandatory Supplier Documentary Requirements</div>
+          <ol style="margin: 0 0 10px 18px; font-size: 0.73rem;">
+            <li>Copy of 2026 Mayor's or Business Permit (or 2025 Permit with Official Receipt of renewal application).</li>
+            <li>PhilGEPS Registration Number (attach screenshot copy).</li>
+            <li>Proof of PhilHealth Contribution (Dec 2024 – May 2026, for winning bidder).</li>
+            <li>Notarized Omnibus Sworn Statement — <strong>${isAbove50k ? 'MANDATORY (ABC above ₱50,000.00)' : 'Optional (ABC ≤ ₱50,000.00)'}</strong>.</li>
+          </ol>
+
+          <div class="rfq-doc-section-title">Annex B — General Terms &amp; Conditions (Key Clauses)</div>
+          <ol style="margin: 0 0 10px 18px; font-size: 0.71rem; color: #334155;">
+            <li>Suppliers/Bidders shall provide correct and accurate information and quote per item in Philippine Peso inclusive of all taxes.</li>
+            <li>Price quotations must be valid for thirty (30) calendar days from submission; <strong>quotations exceeding the ABC shall be rejected.</strong></li>
+            <li>Award shall be made to the Lowest Calculated and Responsive Quotation complying with all technical specifications and TOR/TS.</li>
+            <li>Non-compliance with the prescribed quotation form and documentary requirements within the deadline results in automatic disqualification.</li>
+            <li>Tie-breaking shall employ "draw lots" (GPPB Circular 06-2005); payment via Land Bank check after inspection and acceptance; 0.1%/day liquidated damages; 1% warranty security; PhilHealth No Gift Policy (OO No. 0018-2015).</li>
+          </ol>
+
+          <div class="rfq-doc-sig-grid">
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Quotation Addressed To</div>
+              <div style="font-weight: 800; color: #0B4F30; margin-top: 4px;">ENGR. BERNARDINO G. LABASTIDA, JR.</div>
+              <div>PRO IX BAC Chairperson</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">PRO IX BAC - TWG</div>
+              <div style="font-weight: 800; color: #0B4F30; margin-top: 4px;">JOSE GABRIEL B. SALVACION</div>
+              <div>Technical Working Group</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Approved by GSU</div>
+              <div style="font-weight: 800; color: #0B4F30; margin-top: 4px;">${escapeHtml(approvedBy)}</div>
+              <div>Approved: ${escapeHtml(approvedDate)}</div>
+            </div>
+          </div>
+
+          <div class="rfq-endorse-slip">
+            <div style="font-weight: 800; color: #0B4F30; text-transform: uppercase; margin-bottom: 6px; font-size: 0.74rem;">
+              Physical Endorsement &amp; Receiving Slip (GSU → Canvasser)
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;">
+              <div><strong>Endorsed Physically By:</strong> Mr. Roberto De Vera (GSU)</div>
+              <div><strong>Assigned Canvasser:</strong> ${escapeHtml(canvasserName)}</div>
+              <div><strong>Physical Endorsement Date:</strong> ${escapeHtml(endorseDate)}</div>
+              <div><strong>3-Day Retrieval Target:</strong> ${escapeHtml(retrievalDeadline)}</div>
+            </div>
+            <div style="margin-top: 12px; display: flex; justify-content: space-between; gap: 20px;">
+              <div>Received Printed RFQ (Signature over Printed Name): __________________________</div>
+              <div>Date/Time: ______________</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function syncPrintBadge(r) {
+        const badge = document.getElementById('modal8PrintStatusBadge');
+        if (!badge || !r) return;
+        if (r.gsuRfqApproval?.printed) {
+          badge.className = 'badge badge-success';
+          badge.textContent = `Printed ✓ (${r.gsuRfqApproval.printedDate || 'Ready'})`;
+        } else {
+          badge.className = 'badge badge-warning';
+          badge.textContent = 'Not Yet Printed';
+        }
+      }
+
+      function triggerRfqPrint() {
+        if (!activePrintRecordId) return;
+        const r = window.workflowStore.getRecordById(activePrintRecordId);
+        if (!r) return;
+
+        // Refresh preview with latest form values before printing
+        renderPrintableRfq(r, {
+          canvasserName: document.getElementById('modal8CanvasserName').value.trim(),
+          endorseDate: document.getElementById('modal8EndorseDate').value.trim(),
+          retrievalDeadline: document.getElementById('modal8RetrievalDeadline').value.trim()
+        });
+
+        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+        r.gsuRfqApproval = {
+          ...(r.gsuRfqApproval || { approvedBy: 'Mr. Roberto De Vera (GSU)', approvedDate: nowStr }),
+          printed: true,
+          printedDate: nowStr
+        };
+        window.workflowStore.saveRecord(r);
+        syncPrintBadge(r);
+        refreshQueues();
+
+        const el = document.getElementById('printableRfqDocument');
+        document.querySelectorAll('.print-active').forEach(node => node.classList.remove('print-active'));
+        if (el) el.classList.add('print-active');
+        window.print();
+        setTimeout(() => el?.classList.remove('print-active'), 500);
+      }
+
+      document.getElementById('btnPrintOfficialRfq').addEventListener('click', triggerRfqPrint);
+      document.getElementById('btnHeaderPrintRfq').addEventListener('click', triggerRfqPrint);
+
+      ['modal8CanvasserName', 'modal8EndorseDate', 'modal8RetrievalDeadline'].forEach(fieldId => {
+        document.getElementById(fieldId)?.addEventListener('input', () => {
+          if (!activePrintRecordId) return;
+          const r = window.workflowStore.getRecordById(activePrintRecordId);
+          if (!r) return;
+          renderPrintableRfq(r, {
+            canvasserName: document.getElementById('modal8CanvasserName').value.trim(),
+            endorseDate: document.getElementById('modal8EndorseDate').value.trim(),
+            retrievalDeadline: document.getElementById('modal8RetrievalDeadline').value.trim()
+          });
+        });
+      });
+
+      function refreshQueues() {
+        const records = window.workflowStore.getRecords();
+
+        // Step 4 Queue: Records at currentStep === 4
+        const step4Queue = records.filter(r => r.currentStep === 4 && !r.disapproved);
+        const tbody4 = document.getElementById('step4QueueTableBody');
+        if (step4Queue.length === 0) {
+          tbody4.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No incoming PRs pending GSU number assignment.</td></tr>`;
+        } else {
+          tbody4.innerHTML = step4Queue.map(r => `
+            <tr>
+              <td><span class="code-pill">${escapeHtml(r.id)}</span></td>
+              <td>
+                <div class="item-name">${escapeHtml(r.title)}</div>
+                <div class="item-category">${r.purpose ? escapeHtml(r.purpose.substring(0, 45)) + '...' : ''}</div>
+              </td>
+              <td>${escapeHtml(r.requestingOffice)}</td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td><span class="badge badge-neutral">${escapeHtml(r.procurementMethod)}</span></td>
+              <td style="text-align: right;">
+                <button class="btn btn-sm btn-primary" onclick="openStep4Modal('${r.id}')">
+                  Assign PR # &amp; Recommend
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        // Step 6 Queue: Records at currentStep === 6
+        const step6Queue = records.filter(r => r.currentStep === 6 && !r.disapproved);
+        const tbody6 = document.getElementById('step6QueueTableBody');
+        if (step6Queue.length === 0) {
+          tbody6.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No approved PRs awaiting GSU Google Sheet encoding.</td></tr>`;
+        } else {
+          tbody6.innerHTML = step6Queue.map(r => `
+            <tr>
+              <td>
+                <span class="code-pill" style="background: #EBF3EE; color: var(--color-deep-green); font-weight: 700;">${escapeHtml(r.prNumber)}</span>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted);">${escapeHtml(r.id)}</div>
+              </td>
+              <td>
+                <div class="item-name">${escapeHtml(r.title)}</div>
+                <div class="item-category">${escapeHtml(r.requestingOffice)}</div>
+              </td>
+              <td>
+                <span class="badge badge-success">Approved by ORVP</span>
+              </td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td style="text-align: right;">
+                <button class="btn btn-sm btn-primary" onclick="openStep6Modal('${r.id}')">
+                  Encode in Google Sheet
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        // Step 7.5 Queue: Records at currentStep === 7.5
+        const step7bQueue = records.filter(r => r.currentStep === 7.5 && !r.disapproved);
+        const tbody7b = document.getElementById('step7bQueueTableBody');
+        if (step7bQueue.length === 0) {
+          tbody7b.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No RFQs currently awaiting GSU approval.</td></tr>`;
+        } else {
+          tbody7b.innerHTML = step7bQueue.map(r => `
+            <tr>
+              <td>
+                <span class="code-pill" style="background: #EBF3EE; color: var(--color-deep-green); font-weight: 700;">${escapeHtml(r.rfqNumber || 'RFQ-Pending')}</span>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted);">${escapeHtml(r.prNumber || r.id)}</div>
+              </td>
+              <td>
+                <div class="item-name">${escapeHtml(r.title)}</div>
+                <div class="item-category">${escapeHtml(r.requestingOffice)}</div>
+              </td>
+              <td>
+                <span class="badge badge-neutral">${escapeHtml(r.procurementMethod)}</span>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px;">PhilGEPS: ${escapeHtml(r.step7Data?.philgepsRefNo || 'N/A')}</div>
+              </td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td style="text-align: right;">
+                <button class="btn btn-sm btn-primary" onclick="openStep7bModal('${r.id}')">
+                  Review &amp; Approve RFQ
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        // Step 8 Queue: Approved RFQs needing Print & Physical Endorsement to Canvasser
+        const step8Queue = records.filter(r => Number(r.currentStep) === 8 && !r.disapproved);
+        const step8Badge = document.getElementById('step8CountBadge');
+        if (step8Badge) {
+          step8Badge.textContent = `${step8Queue.length} Ready to Print & Endorse`;
+          step8Badge.className = step8Queue.length > 0 ? 'badge badge-warning' : 'badge badge-success';
+        }
+        const tbody8 = document.getElementById('step8QueueTableBody');
+        if (step8Queue.length === 0) {
+          tbody8.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 30px;">No approved RFQs pending printing and physical endorsement to Canvasser.</td></tr>`;
+        } else {
+          tbody8.innerHTML = step8Queue.map(r => {
+            const printed = !!r.gsuRfqApproval?.printed;
+            const isReCanvass = !!r.step8Data?.reCanvassing;
+            const canvasser = r.step8Data?.canvasserName || r.step7Data?.canvasser || 'Mr. Dennis Alcantara';
+            return `
+              <tr>
+                <td>
+                  <span class="code-pill" style="background: #EBF3EE; color: var(--color-deep-green); font-weight: 700;">${escapeHtml(r.rfqNumber || 'RFQ-Approved')}</span>
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted);">${escapeHtml(r.prNumber || r.id)}</div>
+                </td>
+                <td>
+                  <div class="item-name">${escapeHtml(r.title)}</div>
+                  <div class="item-category">${escapeHtml(r.procurementMethod)} • ${escapeHtml(r.requestingOffice)}</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700; font-size: 0.83rem; color: var(--color-deep-green);">${escapeHtml(canvasser)}</div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+                    <span class="badge ${printed ? 'badge-success' : 'badge-warning'}">${printed ? 'RFQ Printed ✓' : 'Not Yet Printed'}</span>
+                    ${isReCanvass ? '<span class="badge badge-danger">Re-Canvassing</span>' : ''}
+                  </div>
+                </td>
+                <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+                <td style="text-align: right;">
+                  <button class="btn btn-sm btn-primary" onclick="openPrintEndorseModal('${r.id}')">
+                    Print &amp; Endorse Physically
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Section 5: Already Physically Endorsed RFQs (Reprint Copy)
+        const endorsedList = records.filter(r => r.step8Data?.physicalEndorsement && Number(r.currentStep) >= 8.5);
+        const endorsedPanel = document.getElementById('endorsedRfqLogPanel');
+        const endorsedBody = document.getElementById('endorsedRfqLogBody');
+        if (endorsedList.length > 0) {
+          endorsedPanel.style.display = 'block';
+          endorsedBody.innerHTML = endorsedList.map(r => `
+            <tr>
+              <td>
+                <span class="code-pill">${escapeHtml(r.rfqNumber || 'RFQ')}</span>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted);">${escapeHtml(r.prNumber || r.id)}</div>
+              </td>
+              <td>
+                <div class="item-name">${escapeHtml(r.title)}</div>
+                <div class="item-category">${escapeHtml(r.procurementMethod)}</div>
+              </td>
+              <td>
+                <div style="font-weight: 700; font-size: 0.82rem;">${escapeHtml(r.step8Data?.canvasserName || 'Canvasser')}</div>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted);">Endorsed: ${escapeHtml(r.step8Data?.endorsedPhysicallyDate || '—')} • 3-Day Deadline: ${escapeHtml(r.step8Data?.retrievalDeadline || '—')}</div>
+              </td>
+              <td><span class="badge badge-info">${escapeHtml(r.status)}</span></td>
+              <td style="text-align: right; white-space: nowrap;">
+                <button class="btn btn-sm btn-secondary" onclick="openPrintEndorseModal('${r.id}', true)">Reprint RFQ</button>
+                ${Number(r.currentStep) === 8.5 ? `<a href="encode-rfq.html?id=${r.id}" class="btn btn-sm btn-primary" style="margin-left: 6px;">Encode Filled-Out RFQ →</a>` : ''}
+                ${Number(r.currentStep) === 9 ? `<a href="bid-opening.html?id=${r.id}" class="btn btn-sm btn-primary" style="margin-left: 6px;">Bid Opening →</a>` : ''}
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          endorsedPanel.style.display = 'none';
+        }
+      }
+
+      refreshQueues();
+
+      // Open Modal 4
+      window.openStep4Modal = function (recordId) {
+        const r = window.workflowStore.getRecordById(recordId);
+        if (!r) return;
+        document.getElementById('modalRecordId').value = r.id;
+        document.getElementById('modalPrTitle').value = r.title;
+        document.getElementById('modalPrNumber').value = r.prNumber !== 'Pending Assignment' ? r.prNumber : (window.workflowStore.generateNextPrNumber ? window.workflowStore.generateNextPrNumber() : 'PRO IX-2026-0001');
+        document.getElementById('assignPrModal').classList.add('active');
+      };
+
+      // Open Modal 6
+      window.openStep6Modal = function (recordId) {
+        const r = window.workflowStore.getRecordById(recordId);
+        if (!r) return;
+        document.getElementById('modal6RecordId').value = r.id;
+        document.getElementById('modal6PrNumber').value = `${r.prNumber} - ${r.title}`;
+        document.getElementById('modal6Date').value = new Date().toISOString().replace('T', ' ').substring(0, 16);
+        document.getElementById('encodeSheetModal').classList.add('active');
+      };
+
+      const PR_DOC_LIST = [
+        { key: 'appAmendment', label: '1. PPMP' },
+        { key: 'abcCertified', label: '2. Approved Budget for the Contract (ABC)' },
+        { key: 'matrixOfCanvass', label: '3. Matrix of Canvass' },
+        { key: 'torTechnicalSpecs', label: '4. Terms of Reference / Technical Specs (TOR/TS)' },
+        { key: 'cafNoAmount', label: '5. CAF' },
+        { key: 'marketScoping', label: '6. Market Scoping' }
+      ];
+
+      function switchGsuReviewTab(tabName) {
+        document.querySelectorAll('.gsu-review-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-gsu-tab') === tabName);
+        });
+        document.getElementById('gsuTabWholeRfq').style.display = tabName === 'wholeRfq' ? 'block' : 'none';
+        document.getElementById('gsuTabApprovedPr').style.display = tabName === 'approvedPr' ? 'block' : 'none';
+        document.getElementById('gsuTabPrAttachments').style.display = tabName === 'prAttachments' ? 'block' : 'none';
+      }
+
+      document.querySelectorAll('.gsu-review-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchGsuReviewTab(btn.getAttribute('data-gsu-tab')));
+      });
+
+      function renderGsuRfqReviewDossier(r) {
+        const rfqItems = (r.step7Data?.lineItems && r.step7Data.lineItems.length > 0)
+          ? r.step7Data.lineItems
+          : (r.step2Data?.lineItems && r.step2Data.lineItems.length > 0)
+            ? r.step2Data.lineItems
+            : [{ qty: 1, unit: 'Lot', item: r.title, unitCost: r.abc || 0 }];
+
+        let rfqGrandTotal = 0;
+        const rfqItemRows = rfqItems.map((it, idx) => {
+          const qty = parseFloat(it.qty) || 1;
+          const unitCost = parseFloat(it.unitCost) || 0;
+          const rowTotal = qty * unitCost;
+          rfqGrandTotal += rowTotal;
+          return `
+            <tr>
+              <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
+              <td style="text-align: center;">${escapeHtml(qty)}</td>
+              <td style="text-align: center;">${escapeHtml(it.unit || 'Unit')}</td>
+              <td>${escapeHtml(it.item || '')}</td>
+              <td style="text-align: right;">${formatCurrency(unitCost)}</td>
+              <td style="text-align: right; font-weight: 700;">${formatCurrency(rowTotal)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Tab 1: Whole RFQ from End-User
+        document.getElementById('gsuTabWholeRfq').innerHTML = `
+          <div class="rfq-doc-preview" style="max-height: none; overflow: visible;">
+            <div class="rfq-doc-header">
+              <div style="font-size: 0.72rem; color: #475569; font-weight: 600;">Republic of the Philippines • Philippine Health Insurance Corporation</div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: #0F172A;">PhilHealth Regional Office IX • BGIDC Bldg., Gov. Lim Ave., Zamboanga City</div>
+              <h4>Request for Quotation (RFQ) — End-User Submission</h4>
+              <div style="font-size: 0.72rem; color: #475569;">ANNEX "A" (Quotation Form) &amp; ANNEX "B" (Terms &amp; Conditions)</div>
+            </div>
+
+            <div class="rfq-doc-meta">
+              <div><strong>RFQ No.:</strong> ${escapeHtml(r.rfqNumber || 'RFQ-Pending')}</div>
+              <div><strong>RFQ Date:</strong> ${escapeHtml(r.step7Data?.preparedDate || '—')}</div>
+              <div><strong>PR No.:</strong> ${escapeHtml(r.prNumber || r.id)}</div>
+              <div><strong>Mode of Procurement:</strong> ${escapeHtml(r.procurementMethod || '—')}</div>
+              <div><strong>Requesting Unit:</strong> ${escapeHtml(r.requestingOffice || 'PRO IX')}</div>
+              <div><strong>Assigned Canvasser:</strong> ${escapeHtml(r.step7Data?.canvasser || 'Mr. Dennis Alcantara')}</div>
+              <div><strong>Delivery Period:</strong> ${escapeHtml(r.step7Data?.deliveryPeriod || 'Standard')}</div>
+              <div><strong>Submission Deadline:</strong> ${escapeHtml(r.step7Data?.submissionDeadline || '3 Calendar Days')}</div>
+            </div>
+
+            <div style="margin-bottom: 10px; font-size: 0.78rem;">
+              <strong>Project Title:</strong> ${escapeHtml(r.title)}
+            </div>
+
+            <div class="rfq-doc-section-title">Requested Items &amp; Approved Budget for the Contract (ABC)</div>
+            <table class="rfq-doc-table">
+              <thead>
+                <tr>
+                  <th style="width: 32px; text-align: center;">No.</th>
+                  <th style="width: 44px; text-align: center;">Qty</th>
+                  <th style="width: 56px; text-align: center;">Unit</th>
+                  <th>Item Description &amp; Technical Specifications</th>
+                  <th style="width: 90px; text-align: right;">Unit Cost</th>
+                  <th style="width: 96px; text-align: right;">Total ABC</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rfqItemRows}
+                <tr style="background: #F4FAF6; font-weight: 800;">
+                  <td colspan="5" style="text-align: right; color: #0B4F30;">TOTAL APPROVED BUDGET FOR THE CONTRACT (ABC):</td>
+                  <td style="text-align: right; color: #0B4F30;">${formatCurrency(rfqGrandTotal || r.abc)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="rfq-doc-section-title">Annex A — Supplier Quotation Template &amp; Compliance</div>
+            <div style="font-size: 0.74rem; color: #334155; margin-bottom: 8px;">
+              Includes standard Annex A fields (Company Name, Address, Contact Person/No., Email, TIN VAT/Non-VAT, PhilGEPS Reg. No., Statement of Compliance, Supplier Offer, and Delivery Period: <strong>${escapeHtml(r.step7Data?.deliveryPeriod || 'Standard')}</strong>).
+            </div>
+
+            <div class="rfq-doc-section-title">Annex B — General Terms &amp; Conditions (15 Clauses)</div>
+            <ol style="margin: 0 0 10px 18px; font-size: 0.71rem; color: #334155; line-height: 1.45;">
+              <li>Suppliers/Bidders shall provide correct and accurate information and quote per item in Philippine Peso inclusive of taxes.</li>
+              <li>Price quotations must be valid for thirty (30) calendar days; <strong>quotations exceeding the ABC shall be rejected.</strong></li>
+              <li>Award shall be made to the Lowest Calculated and Responsive Quotation complying with all technical specifications and TOR/TS.</li>
+              <li>Any interlineations, erasures, or overwriting must be signed/initialed; goods subject to PhilHealth inspection and testing.</li>
+              <li>Tie-breaking via "draw lots" (GPPB Circular 06-2005); Land Bank check payment after acceptance; 0.1%/day liquidated damages; 1% warranty security; PhilHealth No Gift Policy (OO No. 0018-2015).</li>
+            </ol>
+
+            <div class="rfq-doc-sig-grid" style="grid-template-columns: 1fr 1fr;">
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Quotation Addressed To</div>
+                <div style="font-weight: 800; color: #0B4F30; margin-top: 3px;">ENGR. BERNARDINO G. LABASTIDA, JR.</div>
+                <div>PRO IX BAC Chairperson • PhilHealth PRO IX</div>
+              </div>
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">PRO IX BAC - TWG Signatory</div>
+                <div style="font-weight: 800; color: #0B4F30; margin-top: 3px;">JOSE GABRIEL B. SALVACION</div>
+                <div>PRO IX BAC - TWG</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Tab 2: Approved Purchase Request (PR) Preview
+        const prItems = (r.step2Data?.lineItems && r.step2Data.lineItems.length > 0)
+          ? r.step2Data.lineItems
+          : rfqItems;
+        let prTotal = 0;
+        const prItemRows = prItems.map((it, idx) => {
+          const qty = parseFloat(it.qty) || 1;
+          const unitCost = parseFloat(it.unitCost) || 0;
+          const rowTotal = qty * unitCost;
+          prTotal += rowTotal;
+          return `
+            <tr>
+              <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
+              <td>${escapeHtml(it.unit || 'Unit')}</td>
+              <td style="font-weight: 600;">${escapeHtml(it.item || '')}</td>
+              <td style="text-align: right;">${escapeHtml(qty)}</td>
+              <td style="text-align: right;">${formatCurrency(unitCost)}</td>
+              <td style="text-align: right; font-weight: 700;">${formatCurrency(rowTotal)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const bMeta = r.step3Data || r.step2Data || {};
+        const sigs = r.step2Data?.signatories || {};
+        const isAbove200k = (parseFloat(r.abc) || 0) >= 200000;
+
+        document.getElementById('gsuTabApprovedPr').innerHTML = `
+          <div class="rfq-doc-preview" style="max-height: none; overflow: visible;">
+            <div class="rfq-doc-header">
+              <div style="font-size: 0.72rem; color: #475569; font-weight: 600;">PhilHealth Regional Office IX • Approved Purchase Request</div>
+              <h4>Purchase Request (PR) — Approved Copy</h4>
+            </div>
+
+            <div style="margin-bottom: 12px; padding: 10px 12px; border-radius: 6px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.76rem;">
+              <strong>✓ Approved by ORVP:</strong> ${escapeHtml(r.step5Data?.approvedBy || 'Office of the Regional Vice President (ORVP)')}
+              ${r.step5Data?.approvalDate ? ` on <strong>${escapeHtml(r.step5Data.approvalDate)}</strong>` : ''}.
+              ${r.step5Data?.approvalRemarks ? `<div style="margin-top: 3px;"><em>"${escapeHtml(r.step5Data.approvalRemarks)}"</em></div>` : ''}
+            </div>
+
+            <div class="rfq-doc-meta">
+              <div><strong>PR / Case No.:</strong> ${escapeHtml(r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id)}</div>
+              <div><strong>PR Date:</strong> ${escapeHtml(r.step2Data?.date || r.createdAt || '—')}</div>
+              <div><strong>Department / Office:</strong> ${escapeHtml(r.requestingOffice || '—')}</div>
+              <div><strong>Division:</strong> ${escapeHtml(r.step2Data?.division || 'Management Services Division (MSD)')}</div>
+              <div><strong>Mode of Procurement:</strong> ${escapeHtml(r.procurementMethod || '—')}</div>
+              <div><strong>APP Code:</strong> ${escapeHtml(r.appCode || r.step1Data?.appCode || '—')}</div>
+              <div><strong>Approved ABC:</strong> <strong>${formatCurrency(r.abc)}</strong></div>
+              <div><strong>Approval Threshold:</strong> ${isAbove200k ? '≥ ₱200,000.00 (RVP)' : '< ₱200,000.00 (Division Chief)'}</div>
+            </div>
+
+            <div class="rfq-doc-section-title">Approved PR Line Items</div>
+            <table class="rfq-doc-table">
+              <thead>
+                <tr>
+                  <th style="width: 32px; text-align: center;">No.</th>
+                  <th style="width: 56px;">Unit</th>
+                  <th>Item Description</th>
+                  <th style="width: 48px; text-align: right;">Qty</th>
+                  <th style="width: 88px; text-align: right;">Unit Cost</th>
+                  <th style="width: 96px; text-align: right;">Total Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${prItemRows}
+                <tr style="background: #F4FAF6; font-weight: 800;">
+                  <td colspan="5" style="text-align: right; color: #0B4F30;">GRAND TOTAL (ABC):</td>
+                  <td style="text-align: right; color: #0B4F30;">${formatCurrency(prTotal || r.abc)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="rfq-doc-section-title">Budget Coding &amp; Purpose (Certified by Budget Officer)</div>
+            <div class="rfq-doc-meta">
+              <div><strong>C.O.B / Trust:</strong> ${escapeHtml(bMeta.cobTrust || '—')}</div>
+              <div><strong>Expense Code:</strong> ${escapeHtml(bMeta.expenseCode || '—')}</div>
+              <div><strong>Charge To:</strong> ${escapeHtml(bMeta.chargeTo || '—')}</div>
+              <div><strong>Budget Limit:</strong> ${bMeta.budgetLimit ? formatCurrency(bMeta.budgetLimit) : '—'}</div>
+            </div>
+            <div style="font-size: 0.76rem; margin-bottom: 10px;">
+              <strong>Official Purpose:</strong> ${escapeHtml(r.purpose || bMeta.purpose || '—')}
+            </div>
+
+            <div class="rfq-doc-sig-grid">
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Prepared By</div>
+                <div style="font-weight: 700; color: #0B4F30; margin-top: 3px;">${escapeHtml(sigs.preparedBy?.name || 'ENGR. MARIA SANTOS')}</div>
+                <div>${escapeHtml(sigs.preparedBy?.role || 'End-User')}</div>
+              </div>
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Recommending Approval</div>
+                <div style="font-weight: 700; color: #0B4F30; margin-top: 3px;">${escapeHtml(sigs.recommendingApproval?.name || (isAbove200k ? 'FLORENCIO R. LUYAO JR.' : 'PILAR T. AIZON'))}</div>
+                <div>${escapeHtml(sigs.recommendingApproval?.role || (isAbove200k ? 'Division Chief, MSD' : 'Admin. Officer III'))}</div>
+              </div>
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Approved By</div>
+                <div style="font-weight: 700; color: #0B4F30; margin-top: 3px;">${escapeHtml(sigs.approvedBy?.name || (isAbove200k ? 'PAOLO JOHANN C. PEREZ' : 'FLORENCIO R. LUYAO JR.'))}</div>
+                <div>${escapeHtml(sigs.approvedBy?.role || (isAbove200k ? 'Regional Vice President' : 'Division Chief, MSD'))}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Tab 3: PR Attachments (6 Required Documents) with View Buttons
+        const atts = r.step2Data?.attachments || {};
+        let attCount = 0;
+        const docsHtml = PR_DOC_LIST.map(doc => {
+          const val = atts[doc.key];
+          const isAttached = !!val;
+          if (isAttached) attCount++;
+          const fileName = typeof val === 'string' && val ? val : (isAttached ? 'Attached File' : 'Missing');
+          const safeLabel = doc.label.replace(/'/g, "\\'");
+          const safeFile = fileName.replace(/'/g, "\\'");
+          return `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FFFFFF;">
+              <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                <span class="badge ${isAttached ? 'badge-success' : 'badge-danger'}">${isAttached ? '✓' : '✕'}</span>
+                <div style="overflow: hidden;">
+                  <div style="font-size: 0.78rem; font-weight: 700; color: var(--color-deep-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(doc.label)}</div>
+                  <div style="font-size: 0.71rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</div>
+                </div>
+              </div>
+              ${isAttached ? `<button type="button" class="btn btn-sm btn-accent" onclick="openGsuAttachedDoc('${r.id}', '${doc.key}', '${safeLabel}', '${safeFile}')" style="flex-shrink: 0; padding: 4px 10px; font-size: 0.72rem;">View</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const attCountEl = document.getElementById('modal7bAttCount');
+        if (attCountEl) attCountEl.textContent = attCount;
+        document.getElementById('gsuTabPrAttachments').innerHTML = `
+          <div style="margin-bottom: 12px; font-size: 0.8rem; color: var(--color-text-muted);">
+            Click <strong>View</strong> on any mandatory Purchase Request supporting document below to inspect its contents before approving the RFQ.
+          </div>
+          <div class="gsu-docs-grid">${docsHtml}</div>
+        `;
+      }
+
+      // Open Attached Document Preview Modal (supports .docx, .xlsx, .pdf, images)
+      window.openGsuAttachedDoc = async function (recordId, docKey, docLabel, fileName) {
+        const r = window.workflowStore.getRecordById(recordId);
+        const modal = document.getElementById('gsuDocPreviewModal');
+        const titleEl = document.getElementById('gsuDocPreviewTitle');
+        const fileEl = document.getElementById('gsuDocPreviewFilename');
+        const bodyEl = document.getElementById('gsuDocPreviewBody');
+        const openBtn = document.getElementById('gsuDocOpenNewTabBtn');
+
+        titleEl.textContent = docLabel;
+        fileEl.textContent = `File: ${fileName} • Case: ${r ? r.id : recordId}`;
+        bodyEl.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--color-text-muted);">Loading document preview...</div>`;
+        openBtn.style.display = 'none';
+        modal.classList.add('active');
+
+        const storedFile = window.workflowStore.getAttachmentFile
+          ? await window.workflowStore.getAttachmentFile(recordId, docKey)
+          : null;
+        const dataUrl = r?.step2Data?.attachmentDataUrls?.[docKey] || '';
+        const ext = (fileName.split('.').pop() || '').toLowerCase();
+
+        let blobUrl = '';
+        if (storedFile && storedFile.buffer) {
+          const blob = new Blob([storedFile.buffer], { type: storedFile.type || 'application/octet-stream' });
+          blobUrl = URL.createObjectURL(blob);
+          openBtn.href = blobUrl;
+          openBtn.download = storedFile.name || fileName;
+          openBtn.style.display = 'inline-flex';
+        } else if (dataUrl) {
+          blobUrl = dataUrl;
+          openBtn.href = dataUrl;
+          openBtn.download = fileName;
+          openBtn.style.display = 'inline-flex';
+        }
+
+        try {
+          if (storedFile && storedFile.buffer && ext === 'docx' && typeof mammoth !== 'undefined') {
+            const result = await mammoth.convertToHtml({ arrayBuffer: storedFile.buffer });
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 20px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.85rem; line-height: 1.55;">${result.value}</div>`;
+            return;
+          }
+          if (storedFile && storedFile.buffer && ['xlsx', 'xls', 'csv'].includes(ext) && typeof XLSX !== 'undefined') {
+            const wb = XLSX.read(storedFile.buffer, { type: 'array' });
+            const html = XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[0]]);
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 14px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.78rem;">${html}</div>`;
+            return;
+          }
+          if (blobUrl && ext === 'pdf') {
+            bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width: 100%; height: 460px; border: 1px solid var(--color-border); border-radius: 8px;"></iframe>`;
+            return;
+          }
+          if (blobUrl && ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+            bodyEl.innerHTML = `<div style="text-align: center;"><img src="${blobUrl}" alt="${escapeHtml(fileName)}" style="max-width: 100%; max-height: 460px; border-radius: 8px;"></div>`;
+            return;
+          }
+          bodyEl.innerHTML = `
+            <div style="padding: 24px; text-align: center; background: #fff; border-radius: 8px; border: 1px solid var(--color-border);">
+              <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 6px;">${escapeHtml(fileName)}</div>
+              <div style="font-size: 0.82rem; color: var(--color-text-muted);">${blobUrl ? 'Click "Open / Download File" below to view this attachment.' : 'Document metadata verified on this PR submission.'}</div>
+            </div>
+          `;
+        } catch (err) {
+          bodyEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--color-text-muted);">Unable to render inline preview. Use "Open / Download File" below.</div>`;
+        }
+      };
+
+      // Open Modal 7.5 (GSU RFQ Review & Approval)
+      window.openStep7bModal = function (recordId) {
+        const r = window.workflowStore.getRecordById(recordId);
+        if (!r) return;
+        document.getElementById('modal7bRecordId').value = r.id;
+        document.getElementById('modal7bRfqRef').value = `${r.rfqNumber || 'RFQ'} • ${r.prNumber || r.id}`;
+        document.getElementById('modal7bTitle').value = `${r.title} (${formatCurrency(r.abc)})`;
+        document.getElementById('modal7bMeta').value = `Delivery: ${r.step7Data?.deliveryPeriod || 'Standard'} | Deadline: ${r.step7Data?.submissionDeadline || '3 Calendar Days'}`;
+        document.getElementById('modal7bCanvasser').value = r.step7Data?.canvasser || 'Mr. Dennis Alcantara';
+        renderGsuRfqReviewDossier(r);
+        switchGsuReviewTab('wholeRfq');
+        document.getElementById('approveRfqModal').classList.add('active');
+      };
+
+      // Open Modal 8 (Print Approved RFQ & Physical Endorsement to Canvasser)
+      window.openPrintEndorseModal = function (recordId, reprintOnly = false) {
+        const r = window.workflowStore.getRecordById(recordId);
+        if (!r) return;
+        activePrintRecordId = r.id;
+
+        const isReadOnly = reprintOnly || !canActOnStep(r, 8);
+        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+        const canvasser = r.step8Data?.canvasserName || r.step7Data?.canvasser || 'Mr. Dennis Alcantara';
+        const endorseDate = (isReadOnly && r.step8Data?.endorsedPhysicallyDate) ? r.step8Data.endorsedPhysicallyDate : nowStr;
+        const retrievalDeadline = (isReadOnly && r.step8Data?.retrievalDeadline) ? r.step8Data.retrievalDeadline : addDaysStr(3);
+
+        document.getElementById('modal8RecordId').value = r.id;
+        document.getElementById('modal8CanvasserName').value = canvasser;
+        document.getElementById('modal8EndorseDate').value = endorseDate;
+        document.getElementById('modal8RetrievalDeadline').value = retrievalDeadline;
+        document.getElementById('modal8Remarks').value = r.step8Data?.remarks || 'Printed GSU-approved RFQ (Annex A & B + TOR/TS) physically endorsed to the Canvasser for 3-day supplier canvassing.';
+
+        const confirmChk = document.getElementById('modal8ConfirmPhysical');
+        const confirmBtn = document.getElementById('btnConfirmPhysicalEndorse');
+        const confirmWrap = document.getElementById('modal8ConfirmCheckWrap');
+        const reprintNotice = document.getElementById('modal8ReprintNotice');
+        const modalTitle = document.getElementById('printEndorseModalTitle');
+
+        ['modal8CanvasserName', 'modal8EndorseDate', 'modal8RetrievalDeadline', 'modal8Remarks'].forEach(fid => {
+          document.getElementById(fid).readOnly = isReadOnly;
+        });
+
+        if (isReadOnly) {
+          modalTitle.textContent = 'Reprint Approved RFQ (Physically Endorsed)';
+          reprintNotice.style.display = 'block';
+          confirmWrap.style.display = 'none';
+          confirmBtn.style.display = 'none';
+          confirmChk.checked = true;
+        } else {
+          modalTitle.textContent = 'Print Approved RFQ & Physical Endorsement to Canvasser';
+          reprintNotice.style.display = 'none';
+          confirmWrap.style.display = 'block';
+          confirmBtn.style.display = 'block';
+          confirmChk.checked = false;
+        }
+
+        syncPrintBadge(r);
+        renderPrintableRfq(r, { canvasserName: canvasser, endorseDate, retrievalDeadline });
+        document.getElementById('printEndorseRfqModal').classList.add('active');
+      };
+
+      // Form 4 Submit -> Advance to Step 5 (ORVP Queue)
+      document.getElementById('step4Form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('modalRecordId').value;
+        const prNum = document.getElementById('modalPrNumber').value;
+        const remarks = document.getElementById('modalGsuRemarks').value;
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 4)) {
+          alert('Action Blocked: This PR is not currently endorsed to GSU PR Number Assignment.');
+          return;
+        }
+
+        record.prNumber = prNum;
+        record.currentStep = 5;
+        record.status = 'Pending ORVP Approval';
+        record.step4Data = {
+          assignedPRNumber: prNum,
+          gsuOfficer: 'Mr. Roberto De Vera (GSU)',
+          recommendDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          gsuRemarks: remarks
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          4,
+          'GSU',
+          `Assigned PR Number ${prNum} & Recommended Approval to ORVP/HoPE`,
+          remarks
+        );
+
+        window.workflowStore.saveRecord(record);
+        e.target.reset();
+        document.getElementById('assignPrModal').classList.remove('active');
+        alert(`PR Number [${prNum}] assigned. Record forwarded to the Office of the Regional Vice President (ORVP) for executive sign-off.`);
+        refreshQueues();
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+
+      // Form 6 Submit -> Advance to Step 7 (End-User RFQ)
+      document.getElementById('step6Form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('modal6RecordId').value;
+        const sheetRef = document.getElementById('modal6SheetRef').value;
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 6)) {
+          alert('Action Blocked: This PR is not currently endorsed to GSU Monitoring.');
+          return;
+        }
+
+        record.currentStep = 7;
+        record.status = 'Pending RFQ Preparation';
+        record.step6Data = {
+          googleSheetRef: sheetRef,
+          recordedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          retainedCopyArchived: true,
+          endorsedToUserDate: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          6,
+          'GSU',
+          `Encoded approved PR in monitoring sheet (${sheetRef}) & retained copy`,
+          'Endorsed to End-User for RFQ preparation.'
+        );
+
+        window.workflowStore.saveRecord(record);
+        e.target.reset();
+        document.getElementById('encodeSheetModal').classList.remove('active');
+        alert(`Approved PR recorded in monitoring sheet. Record endorsed to End-User to prepare Request for Quotation (RFQ).`);
+        refreshQueues();
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+
+      // Form 7.5 Submit -> Approve RFQ & Move to Step 8 (GSU Print & Physical Endorsement)
+      document.getElementById('step7bForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('modal7bRecordId').value;
+        const remarks = 'RFQ reviewed and verified against approved PR. Approved for printing and physical endorsement to the Canvasser.';
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 7.5)) {
+          alert('Action Blocked: This RFQ is not currently endorsed to GSU for approval.');
+          return;
+        }
+
+        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+        record.currentStep = 8;
+        record.status = 'RFQ Approved by GSU – Print & Endorse Physically to Canvasser';
+        record.gsuRfqApproval = {
+          approvedBy: 'Mr. Roberto De Vera (GSU)',
+          approvedDate: nowStr,
+          remarks,
+          printed: false,
+          endorsedPhysically: false
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          7,
+          'GSU',
+          `Approved RFQ ${record.rfqNumber} – Ready for Printing & Physical Endorsement to Canvasser`,
+          remarks
+        );
+
+        window.workflowStore.saveRecord(record);
+        e.target.reset();
+        document.getElementById('approveRfqModal').classList.remove('active');
+        refreshQueues();
+        alert(`RFQ [${record.rfqNumber}] approved by GSU!\n\nNext: Print the approved RFQ and physically endorse it to the Canvasser.`);
+        openPrintEndorseModal(record.id, false);
+      });
+
+      // Form 8 Submit -> Confirm Physical Endorsement to Canvasser & Advance to Step 8.5 (GSU Encode Filled-Out RFQ)
+      document.getElementById('step8PhysicalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('modal8RecordId').value;
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 8)) {
+          alert('Action Blocked: This RFQ is not pending physical endorsement to the Canvasser.');
+          return;
+        }
+
+        const canvasserName = document.getElementById('modal8CanvasserName').value.trim();
+        const endorseDate = document.getElementById('modal8EndorseDate').value.trim();
+        const retrievalDeadline = document.getElementById('modal8RetrievalDeadline').value.trim();
+        const remarks = document.getElementById('modal8Remarks').value.trim();
+        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        if (!record.gsuRfqApproval?.printed) {
+          const proceedWithoutPrint = confirm('You have not clicked "Print Official RFQ" yet.\n\nClick Cancel to print the official RFQ first, or OK if you already have a printed copy ready for physical endorsement.');
+          if (!proceedWithoutPrint) return;
+        }
+
+        record.currentStep = 8.5;
+        record.status = 'With Canvasser / Suppliers (3-Day Compliance) – Pending GSU Encoding of Filled-Out RFQ';
+        record.failedBiddingFlag = false;
+        record.gsuRfqApproval = {
+          ...(record.gsuRfqApproval || { approvedBy: 'Mr. Roberto De Vera (GSU)', approvedDate: nowStr }),
+          printed: true,
+          printedDate: record.gsuRfqApproval?.printedDate || nowStr,
+          endorsedPhysically: true,
+          endorsedPhysicallyDate: endorseDate,
+          endorsedToCanvasser: canvasserName
+        };
+        record.step8Data = {
+          ...(record.step8Data || {}),
+          physicalEndorsement: true,
+          canvasserName,
+          endorsedPhysicallyBy: 'Mr. Roberto De Vera (GSU)',
+          endorsedPhysicallyDate: endorseDate,
+          retrievalDeadline,
+          remarks,
+          rfqPrinted: true,
+          rfqPrintedDate: record.gsuRfqApproval.printedDate,
+          rfqEncoded: false,
+          reCanvassing: false,
+          failedCanvass: false,
+          quotesReceived: (record.step8Data && record.step8Data.quotesReceived) || []
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          8,
+          'GSU',
+          `Printed Approved RFQ ${record.rfqNumber} & Physically Endorsed to Canvasser (${canvasserName})`,
+          `${remarks} Canvasser endorses physically to suppliers (3-day compliance deadline: ${retrievalDeadline || '3 Calendar Days'}). Pending supplier endorsement of filled-out RFQ to GSU for encoding.`
+        );
+
+        window.workflowStore.saveRecord(record);
+        document.getElementById('printEndorseRfqModal').classList.remove('active');
+        refreshQueues();
+        alert(`Physical Endorsement Recorded!\n\nRFQ [${record.rfqNumber}] was printed and physically endorsed to ${canvasserName}.\nThe Canvasser delivers it physically to suppliers (3 days to comply). Once suppliers endorse their filled-out RFQs to GSU, encode them in "Encode Filled-Out RFQ".`);
+        window.location.href = `encode-rfq.html?id=${record.id}`;
+      });
+
+      // Auto-open matching modal when navigated with ?id=<recordId>
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      if (queryId) {
+        const rec = window.workflowStore.getRecordById(queryId);
+        if (rec && !rec.disapproved) {
+          if (Number(rec.currentStep) === 4) openStep4Modal(rec.id);
+          else if (Number(rec.currentStep) === 6) openStep6Modal(rec.id);
+          else if (Number(rec.currentStep) === 7.5) openStep7bModal(rec.id);
+          else if (Number(rec.currentStep) === 8) openPrintEndorseModal(rec.id, false);
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

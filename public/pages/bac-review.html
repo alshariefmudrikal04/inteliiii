@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – PRO IX BAC Review &amp; Winning Bidder Selection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .bac-list-card {
+      margin-bottom: 22px;
+      padding: 20px 24px;
+    }
+
+    .bac-list-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .bac-list-row:hover {
+      background: #F4FAF6;
+    }
+
+    .bac-list-row.active-row {
+      background: #ECFDF5;
+      outline: 1px solid #A7F3D0;
+    }
+
+    .bac-suppliers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .bac-supplier-card {
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bac-supplier-card:hover {
+      border-color: var(--color-brand-green);
+      background: #FAFDFB;
+    }
+
+    .bac-supplier-card.selected-winner {
+      border-color: var(--color-brand-green);
+      background: #F0FDF4;
+      box-shadow: 0 0 0 2px rgba(0, 133, 74, 0.18);
+    }
+
+    .bac-supplier-card.exceeds-abc {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+    }
+
+    .bac-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+
+    .bac-compare-table th {
+      background: #F7FAF8;
+      border: 1px solid var(--color-border);
+      padding: 7px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+      text-align: center;
+    }
+
+    .bac-compare-table td {
+      border: 1px solid var(--color-border-light);
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+
+    .bac-rfq-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .bac-rfq-modal-backdrop.open {
+      display: flex;
+    }
+
+    .bac-rfq-modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Placeholder AI-Assisted Bid Evaluation & Recommendation Comparison Panel */
+    .ai-eval-panel {
+      background: linear-gradient(135deg, #F0FDF9 0%, #EFF6FF 58%, #F8FAFC 100%);
+      border: 1.5px solid #99F6E4;
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .ai-eval-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.14);
+    }
+
+    .ai-eval-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      background: #0F766E;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+
+    .ai-rec-highlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: #FFFFFF;
+      border: 1px solid #A7F3D0;
+      margin-bottom: 14px;
+    }
+
+    .ai-rec-highlight.ai-rec-warn {
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .ai-score-bar-track {
+      width: 64px;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .ai-score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #059669;
+    }
+
+    .ai-insights-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ai-insight-pill {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      color: var(--color-text);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">PRO IX BAC Review</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>PRO IX Bids &amp; Awards Committee
+                  (BAC)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Winning Bidder Selection Stage</span>
+            </div>
+            <h1>PRO IX BAC Review &amp; Winning Bidder Selection</h1>
+            <p>Review the Abstract of Quotation (AOQ) opened and compiled by GSU, evaluate quoting suppliers, select the
+              <strong>Winning Bidder</strong>, and endorse the recommendation for Notice of Award to the BAC Secretariat.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="workflow-tracker.html" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Guidance -->
+        <div class="notification-banner success" style="margin-bottom: 20px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>PRO IX BAC Desk:</strong> Bid opening and AOQ compilation are handled by <strong>GSU</strong>.
+              Select the <strong>Winning Bidder</strong> from the quoting suppliers below and endorse the approved award
+              recommendation exclusively to the <strong>BAC Secretariat</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- List of AOQs Awaiting PRO IX BAC Review -->
+        <div class="card bac-list-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 2px;">
+                List of AOQs Awaiting PRO IX BAC Review &amp; Winning Bidder Selection
+              </h3>
+              <p style="font-size: 0.8rem; color: var(--color-text-muted); margin: 0;">
+                Click any Abstract of Quotation below to inspect quoting suppliers, select the Winning Bidder, and endorse for NOA.
+              </p>
+            </div>
+            <span class="badge badge-info" id="bacPendingCountBadge">0 Pending</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PR / Case No.</th>
+                  <th>AOQ / RFQ No.</th>
+                  <th>Project Title</th>
+                  <th>Mode</th>
+                  <th style="text-align: right;">Approved ABC</th>
+                  <th style="text-align: center;">Suppliers</th>
+                  <th style="text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="bacQueueTbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="upload-card-container">
+          <!-- Left: AOQ Dossier & Winning Bidder Selection -->
+          <div class="card" style="padding: 26px;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 12px;">
+              <div>
+                <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 2px;">
+                  Abstract of Quotation (AOQ) Review &amp; Winning Bidder Selection
+                </h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="bacActiveCaseLabel">
+                  Select an AOQ from the list above to begin deliberation.
+                </div>
+              </div>
+              <span class="badge badge-neutral" id="bacActiveAoqBadge">No Case Selected</span>
+            </div>
+
+            <div id="bacDossierContent">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Committee Sign-off & Recommendation -->
+          <div>
+            <div class="upload-instructions-card">
+              <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                BAC Action &amp; Award Recommendation
+              </h3>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+                Confirming the selected Winning Bidder and recommending award endorses this case to the
+                <strong>BAC Secretariat</strong> to draft the official Notice of Award (NOA).
+              </p>
+
+              <form id="bacResolutionForm">
+                <div class="form-group">
+                  <label class="form-label">Reviewing Committee</label>
+                  <input type="text" class="form-input" value="Bids and Awards Committee (PRO IX)" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Selected Winning Bidder (PRO IX BAC)</label>
+                  <div id="bacSelectedWinnerSidebar"
+                    style="padding: 12px 14px; border-radius: var(--radius-md); border: 1px dashed var(--color-border); background: #FAFDFB; font-size: 0.82rem; color: var(--color-text-muted);">
+                    No winning bidder selected yet. Choose a quoting supplier from the AOQ panel.
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="bacResolutionRemarks">BAC Resolution Remarks &amp; Recommendation *</label>
+                  <textarea id="bacResolutionRemarks" class="form-input"
+                    style="height: 110px; padding: 12px; resize: vertical;"
+                    required>RESOLVED to select the Winning Bidder from the Abstract of Quotation compiled by GSU and endorse exclusively to the BAC Secretariat for preparation and issuance of the Notice of Award (NOA).</textarea>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                  <button type="submit" class="btn btn-primary" id="btnApproveBac" style="padding: 12px;">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Confirm Winning Bidder &amp; Endorse to BAC Sec
+                  </button>
+                  <button type="button" class="btn btn-danger" id="btnDisapproveBac" style="padding: 10px;">
+                    Disapprove / Return to End-User
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Supplier Filled-Out RFQ Image Preview Modal -->
+  <div class="bac-rfq-modal-backdrop" id="bacRfqImageModal">
+    <div class="bac-rfq-modal-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--color-border);">
+        <div>
+          <div style="font-weight: 800; font-size: 0.96rem; color: var(--color-deep-green);" id="bacRfqModalTitle">
+            Supplier Filled-Out RFQ Attachment
+          </div>
+          <div style="font-size: 0.76rem; color: var(--color-text-muted);" id="bacRfqModalSubtitle"></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="btnCloseBacRfqModal">Close ✕</button>
+      </div>
+      <div id="bacRfqModalBody" style="padding: 18px; overflow: auto; flex: 1; text-align: center; background: #F8FAFC;">
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('bac-review');
+      renderTopbar();
+
+      const queueTbody = document.getElementById('bacQueueTbody');
+      const pendingCountBadge = document.getElementById('bacPendingCountBadge');
+      const dossier = document.getElementById('bacDossierContent');
+      const activeCaseLabel = document.getElementById('bacActiveCaseLabel');
+      const activeAoqBadge = document.getElementById('bacActiveAoqBadge');
+      const sidebarWinnerBox = document.getElementById('bacSelectedWinnerSidebar');
+
+      const rfqModal = document.getElementById('bacRfqImageModal');
+      const rfqModalTitle = document.getElementById('bacRfqModalTitle');
+      const rfqModalSubtitle = document.getElementById('bacRfqModalSubtitle');
+      const rfqModalBody = document.getElementById('bacRfqModalBody');
+      let currentPreviewUrl = null;
+
+      function closeRfqModal() {
+        rfqModal.classList.remove('open');
+        rfqModalBody.innerHTML = '';
+        if (currentPreviewUrl) {
+          URL.revokeObjectURL(currentPreviewUrl);
+          currentPreviewUrl = null;
+        }
+      }
+
+      document.getElementById('btnCloseBacRfqModal').addEventListener('click', closeRfqModal);
+      rfqModal.addEventListener('click', (e) => {
+        if (e.target === rfqModal) closeRfqModal();
+      });
+
+      const DEFAULT_REMARKS = 'RESOLVED to select the Winning Bidder from the Abstract of Quotation compiled by GSU and endorse exclusively to the BAC Secretariat for preparation and issuance of the Notice of Award (NOA).';
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      let activeBacId = '';
+      let currentCandidates = [];
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getCandidateSuppliers(r) {
+        const step9 = r.step9Data || {};
+        const step8Quotes = (r.step8Data && Array.isArray(r.step8Data.quotesReceived)) ? r.step8Data.quotesReceived : [];
+        const items = Array.isArray(step9.items) ? step9.items : [];
+
+        // Compute per-supplier totals from step9Data.supplierTotals or items
+        const calcTotal = (idx) => {
+          if (Array.isArray(step9.supplierTotals) && step9.supplierTotals[idx] !== undefined && Number(step9.supplierTotals[idx]) > 0) {
+            return Number(step9.supplierTotals[idx]);
+          }
+          const key = `s${idx + 1}`;
+          return items.reduce((sum, it) => sum + ((Number(it.qty) || 0) * (Number(it[key]) || 0)), 0);
+        };
+
+        let list = [];
+        if (Array.isArray(step9.suppliers) && step9.suppliers.some(s => s && s.name && s.name.trim())) {
+          list = step9.suppliers
+            .map((s, idx) => {
+              if (!s || !s.name || !s.name.trim()) return null;
+              const matchedQuote = step8Quotes.find(q =>
+                q.supplierName && q.supplierName.trim().toLowerCase() === s.name.trim().toLowerCase()
+              );
+              const total = calcTotal(idx) || (matchedQuote ? Number(matchedQuote.quotedPrice) || 0 : 0);
+              return {
+                idx,
+                name: s.name.trim(),
+                address: s.address || matchedQuote?.address || '—',
+                contactPerson: s.contactPerson || matchedQuote?.contactPerson || '—',
+                contactNo: s.contactNo || matchedQuote?.contactNo || '',
+                email: s.email || matchedQuote?.email || '',
+                vatType: s.vatType || matchedQuote?.tin || 'VAT',
+                permitValidUntil: s.permitValidUntil || (matchedQuote?.hasPermit ? 'Verified' : '—'),
+                philgepsNo: s.philgepsNo || (matchedQuote?.hasPhilgeps ? 'Verified' : '—'),
+                docRemarks: s.docRemarks || 'Compliant',
+                rankRemarks: s.rankRemarks || '',
+                total,
+                rfqImageKey: matchedQuote?.rfqImageKey || '',
+                rfqImageName: matchedQuote?.rfqImageName || ''
+              };
+            })
+            .filter(Boolean);
+        } else if (step8Quotes.length > 0) {
+          list = step8Quotes.map((q, idx) => ({
+            idx,
+            name: q.supplierName || `Supplier ${idx + 1}`,
+            address: q.address || '—',
+            contactPerson: q.contactPerson || '—',
+            contactNo: q.contactNo || '',
+            email: q.email || '',
+            vatType: q.tin || 'VAT',
+            permitValidUntil: q.permitValidUntil || (q.hasPermit ? 'Verified' : 'Missing'),
+            philgepsNo: q.philgepsNo || (q.hasPhilgeps ? 'Verified' : 'Missing'),
+            docRemarks: (q.compliance === 'Not Comply' || q.hasPermit === false || q.hasPhilgeps === false) ? 'Non-Compliant' : 'Compliant',
+            rankRemarks: '',
+            total: Number(q.quotedPrice) || 0,
+            rfqImageKey: q.rfqImageKey || '',
+            rfqImageName: q.rfqImageName || ''
+          }));
+        }
+
+        return list;
+      }
+
+      function renderQueueTable(preferredId = '') {
+        const pending = window.workflowStore.getRecords().filter(r => canActOnStep(r, 10));
+        pendingCountBadge.textContent = `${pending.length} Pending`;
+
+        if (pending.length === 0) {
+          activeBacId = '';
+          queueTbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 24px; color: var(--color-text-muted);">
+                No pending Abstracts of Quotation (AOQ) endorsed by GSU for PRO IX BAC review.
+              </td>
+            </tr>
+          `;
+          clearBacForm();
+          return pending;
+        }
+
+        if (preferredId && pending.some(r => r.id === preferredId)) {
+          activeBacId = preferredId;
+        } else if (!activeBacId || !pending.some(r => r.id === activeBacId)) {
+          activeBacId = pending[0].id;
+        }
+
+        queueTbody.innerHTML = pending.map(r => {
+          const isActive = r.id === activeBacId;
+          const prLabel = (r.prNumber && r.prNumber !== 'Pending Assignment') ? r.prNumber : r.id;
+          const aoqNo = r.step9Data?.aoqNumber || '—';
+          const rfqNo = (r.rfqNumber && r.rfqNumber !== 'Unassigned') ? r.rfqNumber : '—';
+          const candidates = getCandidateSuppliers(r);
+          return `
+            <tr class="bac-list-row ${isActive ? 'active-row' : ''}" data-id="${escapeHtml(r.id)}">
+              <td><span class="code-pill">${escapeHtml(prLabel)}</span></td>
+              <td>
+                <div style="font-weight: 700; font-size: 0.82rem; color: var(--color-deep-green);">${escapeHtml(aoqNo)}</div>
+                <div style="font-size: 0.72rem; color: var(--color-text-muted);">${escapeHtml(rfqNo)}</div>
+              </td>
+              <td style="font-weight: 600;">${escapeHtml(r.title)}</td>
+              <td><span class="badge badge-neutral">${escapeHtml(r.procurementMethod || 'SVP')}</span></td>
+              <td style="text-align: right; font-weight: 700;">${formatCurrency(r.abc)}</td>
+              <td style="text-align: center;"><span class="badge badge-info">${candidates.length} Quoted</span></td>
+              <td style="text-align: center;">
+                <button type="button" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'} btn-select-bac-case" data-id="${escapeHtml(r.id)}">
+                  ${isActive ? 'Reviewing' : 'Select & Review'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        queueTbody.querySelectorAll('.bac-list-row').forEach(row => {
+          row.addEventListener('click', () => {
+            const id = row.getAttribute('data-id');
+            if (!id) return;
+            activeBacId = id;
+            renderQueueTable(id);
+            renderBacDossier(id);
+          });
+        });
+
+        return pending;
+      }
+
+      function clearBacForm() {
+        currentCandidates = [];
+        activeCaseLabel.textContent = 'No pending AOQ case currently selected.';
+        activeAoqBadge.textContent = 'No Case Selected';
+        dossier.innerHTML = `<p class="text-muted" style="padding: 28px 0; text-align: center;">No pending Abstract of Quotation (AOQ) endorsed by GSU for PRO IX BAC review.</p>`;
+        sidebarWinnerBox.innerHTML = 'No winning bidder selected yet. Choose a quoting supplier from the AOQ panel.';
+        sidebarWinnerBox.style.background = '#FAFDFB';
+        sidebarWinnerBox.style.borderColor = 'var(--color-border)';
+        const remEl = document.getElementById('bacResolutionRemarks');
+        if (remEl) remEl.value = '';
+        enforceStepGate(null, 10, ['#bacResolutionForm button[type="submit"]', '#btnDisapproveBac']);
+      }
+
+      function updateSelectedWinnerUI(r) {
+        const checkedRadio = dossier.querySelector('input[name="bacWinnerRadio"]:checked');
+        const dossierBox = document.getElementById('bacSelectedWinnerDossierBox');
+
+        dossier.querySelectorAll('.bac-supplier-card').forEach(c => c.classList.remove('selected-winner'));
+
+        if (!checkedRadio) {
+          if (dossierBox) {
+            dossierBox.style.background = '#FFFBEB';
+            dossierBox.style.borderColor = '#FDE68A';
+            dossierBox.innerHTML = `
+              <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #92400E; font-weight: 800; margin-bottom: 3px;">
+                Winning Bidder Selection Required (PRO IX BAC)
+              </div>
+              <div style="font-size: 0.88rem; color: #78350F; font-weight: 600;">
+                Click one of the quoting supplier cards above to designate the Winning Bidder.
+              </div>
+            `;
+          }
+          sidebarWinnerBox.style.background = '#FAFDFB';
+          sidebarWinnerBox.style.borderColor = 'var(--color-border)';
+          sidebarWinnerBox.innerHTML = 'No winning bidder selected yet. Choose a quoting supplier from the AOQ panel.';
+          return;
+        }
+
+        const idx = parseInt(checkedRadio.value, 10);
+        const sup = currentCandidates.find(c => c.idx === idx);
+        const card = checkedRadio.closest('.bac-supplier-card');
+        if (card) card.classList.add('selected-winner');
+
+        if (!sup) return;
+        const abcVal = parseFloat(r.abc) || 0;
+        const savings = abcVal - sup.total;
+        const exceeds = abcVal > 0 && sup.total > abcVal;
+
+        if (dossierBox) {
+          dossierBox.style.background = exceeds ? '#FEF2F2' : '#ECFDF5';
+          dossierBox.style.borderColor = exceeds ? '#FECACA' : '#6EE7B7';
+          dossierBox.innerHTML = `
+            <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: ${exceeds ? '#991B1B' : '#065F46'}; font-weight: 800; margin-bottom: 4px;">
+              ${exceeds ? '⚠ Selected Supplier Exceeds ABC' : '✓ Selected Winning Bidder (PRO IX BAC)'}
+            </div>
+            <div style="font-size: 1.08rem; font-weight: 800; color: var(--color-deep-green);">
+              ${escapeHtml(sup.name)}
+            </div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: ${exceeds ? '#B91C1C' : 'var(--color-brand-green)'}; margin-top: 2px;">
+              Quoted Price: ${formatCurrency(sup.total)}
+              ${exceeds
+                ? `(Exceeds ABC by ${formatCurrency(sup.total - abcVal)})`
+                : `(Savings vs. ABC: ${formatCurrency(Math.max(0, savings))})`}
+            </div>
+          `;
+        }
+
+        sidebarWinnerBox.style.background = exceeds ? '#FEF2F2' : '#ECFDF5';
+        sidebarWinnerBox.style.borderColor = exceeds ? '#FCA5A5' : '#6EE7B7';
+        sidebarWinnerBox.innerHTML = `
+          <div style="font-weight: 800; color: var(--color-deep-green); font-size: 0.9rem;">${escapeHtml(sup.name)}</div>
+          <div style="font-weight: 700; color: ${exceeds ? '#B91C1C' : 'var(--color-brand-green)'}; font-size: 0.84rem; margin-top: 2px;">
+            ${formatCurrency(sup.total)}
+          </div>
+          <div style="font-size: 0.74rem; color: var(--color-text-muted); margin-top: 2px;">
+            Compliance: <strong>${escapeHtml(sup.docRemarks)}</strong>
+          </div>
+        `;
+      }
+
+      async function openSupplierRfqPreview(recordId, sup) {
+        if (!sup.rfqImageKey || !window.workflowStore.getAttachmentFile) {
+          alert('No scanned RFQ attachment found for this supplier.');
+          return;
+        }
+        rfqModalTitle.textContent = `${sup.name} — Filled-Out RFQ`;
+        rfqModalSubtitle.textContent = sup.rfqImageName || 'Supplier Quotation Scan';
+        rfqModalBody.innerHTML = '<p class="text-muted" style="padding: 32px;">Loading supplier RFQ attachment...</p>';
+        rfqModal.classList.add('open');
+
+        try {
+          const entry = await window.workflowStore.getAttachmentFile(recordId, sup.rfqImageKey);
+          if (!entry || !entry.blob) {
+            rfqModalBody.innerHTML = '<p class="text-muted" style="padding: 32px;">Attachment file is no longer available in browser storage.</p>';
+            return;
+          }
+          currentPreviewUrl = URL.createObjectURL(entry.blob);
+          const mime = entry.type || entry.blob.type || '';
+          if (mime.includes('pdf') || (sup.rfqImageName || '').toLowerCase().endsWith('.pdf')) {
+            rfqModalBody.innerHTML = `<iframe src="${currentPreviewUrl}" style="width: 100%; height: 70vh; border: none; border-radius: var(--radius-md);"></iframe>`;
+          } else {
+            rfqModalBody.innerHTML = `<img src="${currentPreviewUrl}" alt="Supplier RFQ" style="max-width: 100%; max-height: 70vh; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">`;
+          }
+        } catch (err) {
+          rfqModalBody.innerHTML = `<p style="color: var(--color-danger); padding: 24px;">Unable to preview attachment: ${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      function buildAiEvaluationPanel(r, candidates, aoqItems, abcVal) {
+        if (!candidates || candidates.length === 0) {
+          return `
+            <div class="ai-eval-panel">
+              <div class="ai-eval-header">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                    <span class="ai-eval-badge">✦ AI-Assisted Evaluation</span>
+                  </div>
+                  <h4 style="font-size: 0.98rem; font-weight: 800; color: #0F172A; margin: 0;">
+                    AI-Assisted Bid Evaluation &amp; Recommendation Comparison
+                  </h4>
+                </div>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--color-text-muted); margin: 0;">
+                Waiting for supplier bid data from GSU Bid Opening to generate automated comparison insights.
+              </p>
+            </div>
+          `;
+        }
+
+        const eligiblePrices = candidates
+          .filter(c => c.total > 0 && (abcVal <= 0 || c.total <= abcVal) && !/non-compliant/i.test(c.docRemarks))
+          .map(c => c.total);
+        const minEligiblePrice = eligiblePrices.length > 0 ? Math.min(...eligiblePrices) : null;
+        const maxEligiblePrice = eligiblePrices.length > 0 ? Math.max(...eligiblePrices) : null;
+
+        const evaluated = candidates.map(c => {
+          const exceedsAbc = abcVal > 0 && c.total > abcVal;
+          const noPrice = c.total <= 0;
+          const isNonCompliant = /non-compliant/i.test(c.docRemarks);
+          const hasPermit = c.permitValidUntil && !/^(—|missing)$/i.test(c.permitValidUntil.trim());
+          const hasPhilgeps = c.philgepsNo && !/^(—|missing)$/i.test(c.philgepsNo.trim());
+          const hasRfqScan = !!c.rfqImageKey;
+
+          // 1. Price Competitiveness Score (max 50)
+          let priceScore = 0;
+          if (!noPrice && !exceedsAbc) {
+            if (minEligiblePrice !== null && minEligiblePrice > 0) {
+              const ratioToLowest = minEligiblePrice / c.total; // 1.0 for lowest eligible
+              const abcSavingsPct = abcVal > 0 ? Math.max(0, (abcVal - c.total) / abcVal) : 0;
+              priceScore = Math.round(Math.min(50, (ratioToLowest * 42) + Math.min(8, abcSavingsPct * 40)));
+            } else {
+              priceScore = 40;
+            }
+          }
+
+          // 2. Documentary Compliance Score (max 35)
+          let complianceScore = 0;
+          if (!isNonCompliant) complianceScore += 18;
+          if (hasPermit) complianceScore += 7;
+          if (hasPhilgeps) complianceScore += 7;
+          if (hasRfqScan) complianceScore += 3;
+
+          // 3. Item Coverage Score (max 15)
+          let coveragePct = 100;
+          if (aoqItems.length > 0) {
+            const quotedCount = aoqItems.filter(it => (Number(it[`s${c.idx + 1}`]) || 0) > 0).length;
+            coveragePct = Math.round((quotedCount / aoqItems.length) * 100);
+          } else if (noPrice) {
+            coveragePct = 0;
+          }
+          const coverageScore = Math.round((coveragePct / 100) * 15);
+
+          const eligible = !noPrice && !exceedsAbc && !isNonCompliant;
+          const totalScore = eligible ? Math.min(100, priceScore + complianceScore + coverageScore) : Math.min(39, complianceScore + coverageScore);
+          const diffPct = (abcVal > 0 && !noPrice) ? (((c.total - abcVal) / abcVal) * 100) : 0;
+
+          let statusLabel = 'Competitive Alternative';
+          let statusClass = 'badge-info';
+          if (noPrice) {
+            statusLabel = 'No Quote';
+            statusClass = 'badge-neutral';
+          } else if (exceedsAbc) {
+            statusLabel = 'Exceeds ABC';
+            statusClass = 'badge-danger';
+          } else if (isNonCompliant) {
+            statusLabel = 'Non-Compliant';
+            statusClass = 'badge-danger';
+          }
+
+          return {
+            ...c,
+            exceedsAbc,
+            noPrice,
+            isNonCompliant,
+            hasPermit,
+            hasPhilgeps,
+            hasRfqScan,
+            eligible,
+            priceScore,
+            complianceScore,
+            coveragePct,
+            coverageScore,
+            totalScore,
+            diffPct,
+            savings: abcVal - c.total,
+            statusLabel,
+            statusClass
+          };
+        });
+
+        // Sort eligible bidders first by score desc, then price asc
+        const ranked = [...evaluated].sort((a, b) => {
+          if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+          if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+          return (a.total || Infinity) - (b.total || Infinity);
+        });
+
+        const topRec = ranked.find(x => x.eligible) || null;
+        const runnerUp = ranked.filter(x => x.eligible)[1] || null;
+        if (topRec) {
+          topRec.statusLabel = 'Top AI Recommendation';
+          topRec.statusClass = 'badge-success';
+        }
+
+        // Build automated bid insights
+        const insights = [];
+        if (topRec) {
+          const savPct = abcVal > 0 ? ((Math.max(0, topRec.savings) / abcVal) * 100).toFixed(1) : '0.0';
+          insights.push(`<strong>Budget Savings:</strong> Top candidate saves <strong>${formatCurrency(Math.max(0, topRec.savings))}</strong> (${savPct}% below ABC).`);
+          if (runnerUp) {
+            const spread = runnerUp.total - topRec.total;
+            insights.push(`<strong>Competitive Spread:</strong> ${formatCurrency(Math.max(0, spread))} lower than 2nd-ranked eligible bid (<strong>${escapeHtml(runnerUp.name)}</strong>).`);
+          }
+          if (abcVal > 0 && topRec.savings / abcVal > 0.30) {
+            insights.push(`<strong>⚠ Unusually Low Bid Check:</strong> Quote is over 30% below ABC — verify technical specifications &amp; delivery capacity.`);
+          }
+        }
+        const overAbcList = evaluated.filter(x => x.exceedsAbc);
+        if (overAbcList.length > 0) {
+          insights.push(`<strong>⚠ ABC Ceiling Alert:</strong> ${overAbcList.length} supplier(s) exceeded ABC and should be disqualified per Annex B Clause 4.`);
+        }
+        const nonCompList = evaluated.filter(x => x.isNonCompliant);
+        if (nonCompList.length > 0) {
+          insights.push(`<strong>⚠ Compliance Flag:</strong> ${nonCompList.length} supplier(s) marked Non-Compliant in documentary review.`);
+        }
+        const incompleteItems = evaluated.filter(x => x.eligible && x.coveragePct < 100);
+        if (incompleteItems.length > 0) {
+          insights.push(`<strong>Item Coverage Note:</strong> ${incompleteItems.length} eligible supplier(s) have partial item pricing (${incompleteItems.map(x => x.coveragePct + '%').join(', ')}).`);
+        }
+        if (insights.length === 0) {
+          insights.push(`<strong>Eligibility Check:</strong> All quoting suppliers have complete compliance metadata ready for BAC deliberation.`);
+        }
+
+        const recBlockHtml = topRec
+          ? `
+            <div class="ai-rec-highlight">
+              <div style="flex: 1; min-width: 220px;">
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 800; color: #0F766E; margin-bottom: 3px;">
+                  ✦ AI Suggested Winning Bidder • Composite Score: ${topRec.totalScore} / 100
+                </div>
+                <div style="font-size: 1.02rem; font-weight: 800; color: var(--color-deep-green);">
+                  ${escapeHtml(topRec.name)}
+                </div>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 3px; line-height: 1.45;">
+                  Quoted <strong>${formatCurrency(topRec.total)}</strong> (${abcVal > 0 ? `${Math.abs(topRec.diffPct).toFixed(1)}% below ABC` : 'within budget'}) with
+                  <strong>${escapeHtml(topRec.docRemarks)}</strong> status and <strong>${topRec.coveragePct}%</strong> item coverage.
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm btn-primary" id="btnApplyAiRecommendation" data-sup-idx="${topRec.idx}">
+                  Apply AI Recommendation
+                </button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="ai-rec-highlight ai-rec-warn">
+              <div>
+                <div style="font-size: 0.74rem; text-transform: uppercase; font-weight: 800; color: #991B1B; margin-bottom: 3px;">
+                  ⚠ AI Evaluation Alert — No Eligible Winning Bidder Detected
+                </div>
+                <div style="font-size: 0.8rem; color: #7F1D1D;">
+                  No quoting supplier currently meets both the ABC ceiling and documentary compliance criteria. Review the comparison table below or return/disapprove the AOQ.
+                </div>
+              </div>
+            </div>
+          `;
+
+        return `
+          <div class="ai-eval-panel">
+            <div class="ai-eval-header">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                  <span class="ai-eval-badge">✦ AI-Assisted Bid Evaluation</span>
+                </div>
+                <h4 style="font-size: 0.98rem; font-weight: 800; color: #0F172A; margin: 0;">
+                  AI Recommendation &amp; Bidder Comparison Matrix
+                </h4>
+                <div style="font-size: 0.74rem; color: var(--color-text-muted); margin-top: 2px;">
+                  Auto-computed from GSU bid data (Price vs. ABC 50%, Compliance 35%, Item Coverage 15%). Advisory only — final Winning Bidder selection remains with PRO IX BAC.
+                </div>
+              </div>
+              ${maxEligiblePrice !== null && minEligiblePrice !== null && eligiblePrices.length > 1
+                ? `<span class="badge badge-info" style="font-size: 0.72rem;">Bid Spread: ${formatCurrency(maxEligiblePrice - minEligiblePrice)}</span>`
+                : `<span class="badge badge-info" style="font-size: 0.72rem;">${candidates.length} Bid${candidates.length === 1 ? '' : 's'} Analyzed</span>`}
+            </div>
+
+            ${recBlockHtml}
+
+            <div class="table-responsive">
+              <table class="bac-compare-table" style="background: #FFFFFF; margin-top: 0;">
+                <thead>
+                  <tr>
+                    <th style="width: 54px;">AI Rank</th>
+                    <th style="text-align: left;">Supplier</th>
+                    <th style="width: 112px;">Quoted Total</th>
+                    <th style="width: 90px;">vs. ABC</th>
+                    <th style="width: 82px;">Price (50)</th>
+                    <th style="width: 96px;">Compliance (35)</th>
+                    <th style="width: 88px;">Items (15)</th>
+                    <th style="width: 120px;">AI Score</th>
+                    <th style="width: 132px;">Assessment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ranked.map((item, rankIdx) => {
+                    const barColor = item.eligible ? (rankIdx === 0 ? '#059669' : '#0284C7') : '#DC2626';
+                    const vsAbcText = item.noPrice
+                      ? '—'
+                      : (item.diffPct > 0
+                        ? `<span style="color:#B91C1C; font-weight:700;">+${item.diffPct.toFixed(1)}%</span>`
+                        : `<span style="color:#047857; font-weight:700;">${item.diffPct.toFixed(1)}%</span>`);
+                    return `
+                      <tr style="${rankIdx === 0 && item.eligible ? 'background:#F0FDF4;' : ''}">
+                        <td style="text-align: center; font-weight: 800; color: ${item.eligible ? 'var(--color-deep-green)' : '#B91C1C'};">
+                          ${item.eligible ? `#${rankIdx + 1}` : 'DQ'}
+                        </td>
+                        <td style="font-weight: 700; color: var(--color-deep-green);">${escapeHtml(item.name)}</td>
+                        <td style="text-align: right; font-weight: 700;">${item.noPrice ? '—' : formatCurrency(item.total)}</td>
+                        <td style="text-align: center;">${vsAbcText}</td>
+                        <td style="text-align: center;">${item.priceScore} / 50</td>
+                        <td style="text-align: center;">${item.complianceScore} / 35</td>
+                        <td style="text-align: center;">${item.coverageScore} / 15 <span style="font-size:0.66rem; color:var(--color-text-muted);">(${item.coveragePct}%)</span></td>
+                        <td style="text-align: center; white-space: nowrap;">
+                          <span class="ai-score-bar-track"><span class="ai-score-bar-fill" style="width:${item.totalScore}%; background:${barColor};"></span></span>
+                          <strong>${item.totalScore}</strong>
+                        </td>
+                        <td style="text-align: center;">
+                          <span class="badge ${item.statusClass}" style="font-size: 0.68rem;">${item.statusLabel}</span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="ai-insights-list">
+              ${insights.map(txt => `<div class="ai-insight-pill">${txt}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBacDossier(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        const step9 = r.step9Data || {};
+        const prLabel = (r.prNumber && r.prNumber !== 'Pending Assignment') ? r.prNumber : r.id;
+        const aoqNum = step9.aoqNumber || 'AOQ-Pending';
+        const rfqNum = (r.rfqNumber && r.rfqNumber !== 'Unassigned') ? r.rfqNumber : '—';
+        const abcVal = parseFloat(r.abc) || 0;
+
+        activeCaseLabel.textContent = `${prLabel} • ${r.title}`;
+        activeAoqBadge.textContent = aoqNum;
+
+        const remEl = document.getElementById('bacResolutionRemarks');
+        if (remEl && !remEl.value.trim()) remEl.value = DEFAULT_REMARKS;
+
+        const candidates = getCandidateSuppliers(r);
+        currentCandidates = candidates;
+
+        // Determine lowest compliant quote within ABC for informational badge only
+        const eligibleTotals = candidates
+          .filter(c => c.total > 0 && (abcVal <= 0 || c.total <= abcVal) && !/non-compliant/i.test(c.docRemarks))
+          .map(c => c.total);
+        const lowestEligiblePrice = eligibleTotals.length > 0 ? Math.min(...eligibleTotals) : null;
+
+        const preselectedIdx = (step9.selectedByBac && step9.winnerIndex !== null && step9.winnerIndex !== undefined)
+          ? Number(step9.winnerIndex)
+          : null;
+
+        const supplierCardsHtml = candidates.length > 0
+          ? candidates.map(c => {
+            const exceeds = abcVal > 0 && c.total > abcVal;
+            const isLowest = lowestEligiblePrice !== null && c.total === lowestEligiblePrice && !exceeds && !/non-compliant/i.test(c.docRemarks);
+            const isNonCompliant = /non-compliant/i.test(c.docRemarks);
+            const isChecked = preselectedIdx !== null && preselectedIdx === c.idx;
+            const savings = abcVal - c.total;
+            return `
+              <div class="bac-supplier-card ${exceeds ? 'exceeds-abc' : ''} ${isChecked ? 'selected-winner' : ''}" data-sup-idx="${c.idx}">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border-light);">
+                  <label class="checkbox-container" style="font-size: 0.8rem; font-weight: 800; color: var(--color-deep-green); gap: 7px; cursor: pointer;">
+                    <input type="radio" name="bacWinnerRadio" value="${c.idx}" ${isChecked ? 'checked' : ''}>
+                    <span>Select as Winning Bidder</span>
+                  </label>
+                  ${isLowest ? '<span class="badge badge-success" style="font-size: 0.68rem;">Lowest Bid</span>' : ''}
+                  ${exceeds ? '<span class="badge badge-danger" style="font-size: 0.68rem;">Exceeds ABC</span>' : ''}
+                </div>
+
+                <div>
+                  <div style="font-size: 0.96rem; font-weight: 800; color: var(--color-deep-green);">${escapeHtml(c.name)}</div>
+                  <div style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 2px;">${escapeHtml(c.address)}</div>
+                </div>
+
+                <div style="padding: 10px 12px; border-radius: var(--radius-md); background: #F8FBF9; border: 1px solid var(--color-border-light);">
+                  <div style="font-size: 0.7rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Total Quoted Price</div>
+                  <div style="font-size: 1.08rem; font-weight: 800; color: ${exceeds ? '#B91C1C' : 'var(--color-brand-green)'};">
+                    ${formatCurrency(c.total)}
+                  </div>
+                  <div style="font-size: 0.72rem; color: ${exceeds ? '#B91C1C' : 'var(--color-text-muted)'};">
+                    ${exceeds
+                      ? `Exceeds ABC by ${formatCurrency(c.total - abcVal)}`
+                      : `Savings vs. ABC: ${formatCurrency(Math.max(0, savings))}`}
+                  </div>
+                </div>
+
+                <div style="font-size: 0.74rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; color: var(--color-text);">
+                  <div><span class="text-muted">Contact:</span><br><strong>${escapeHtml(c.contactPerson)}</strong></div>
+                  <div><span class="text-muted">VAT Type:</span><br><strong>${escapeHtml(c.vatType)}</strong></div>
+                  <div><span class="text-muted">Permit:</span><br><strong>${escapeHtml(c.permitValidUntil)}</strong></div>
+                  <div><span class="text-muted">PhilGEPS:</span><br><strong>${escapeHtml(c.philgepsNo)}</strong></div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--color-border);">
+                  <span class="badge ${isNonCompliant ? 'badge-danger' : 'badge-success'}" style="font-size: 0.7rem;">
+                    ${escapeHtml(c.docRemarks)}
+                  </span>
+                  ${c.rfqImageKey
+                    ? `<button type="button" class="btn btn-sm btn-secondary btn-view-sup-rfq" data-sup-idx="${c.idx}" style="font-size: 0.72rem; padding: 4px 8px;">View Scanned RFQ</button>`
+                    : `<span style="font-size: 0.7rem; color: var(--color-text-muted);">${escapeHtml(c.rankRemarks || 'GSU Verified')}</span>`}
+                </div>
+              </div>
+            `;
+          }).join('')
+          : `<div style="padding: 18px; border-radius: var(--radius-md); background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 0.85rem;">
+               No quoting suppliers were found on this AOQ. Please disapprove/return this transaction to GSU.
+             </div>`;
+
+        // Comparative ABC vs Quoted Prices table
+        const aoqItems = Array.isArray(step9.items) ? step9.items : [];
+        let compareTableHtml = '';
+        if (aoqItems.length > 0 && candidates.length > 0) {
+          const totalAbcSum = aoqItems.reduce((sum, it) => sum + ((Number(it.qty) || 0) * (Number(it.abcUnit) || 0)), 0);
+          compareTableHtml = `
+            <div style="margin-bottom: 20px;">
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                Comparative ABC vs. Supplier Quoted Prices (Compiled by GSU)
+              </h4>
+              <div class="table-responsive">
+                <table class="bac-compare-table">
+                  <thead>
+                    <tr>
+                      <th rowspan="2" style="width: 36px;">#</th>
+                      <th rowspan="2" style="text-align: left;">Item Description</th>
+                      <th rowspan="2" style="width: 52px;">Qty</th>
+                      <th rowspan="2" style="width: 58px;">Unit</th>
+                      <th rowspan="2" style="width: 96px;">Total ABC</th>
+                      ${candidates.map(c => `<th>${escapeHtml(c.name.substring(0, 22))}</th>`).join('')}
+                    </tr>
+                    <tr>
+                      ${candidates.map(() => `<th style="font-size: 0.66rem;">Unit / Total</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${aoqItems.map((it, idx) => {
+                      const q = Number(it.qty) || 0;
+                      const rAbc = q * (Number(it.abcUnit) || 0);
+                      return `
+                        <tr>
+                          <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
+                          <td>${escapeHtml(it.desc)}</td>
+                          <td style="text-align: right;">${q}</td>
+                          <td style="text-align: center;">${escapeHtml(it.unit)}</td>
+                          <td style="text-align: right; font-weight: 700;">${formatCurrency(rAbc)}</td>
+                          ${candidates.map(c => {
+                            const uPrice = Number(it[`s${c.idx + 1}`]) || 0;
+                            const rowTot = q * uPrice;
+                            return `<td style="text-align: right;">
+                              <div style="font-size: 0.7rem; color: var(--color-text-muted);">${formatCurrency(uPrice)}</div>
+                              <div style="font-weight: 700; color: var(--color-deep-green);">${formatCurrency(rowTot)}</div>
+                            </td>`;
+                          }).join('')}
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr style="background: #F4FAF6; font-weight: 800;">
+                      <td colspan="4" style="text-align: right; color: var(--color-deep-green);">Totals:</td>
+                      <td style="text-align: right; color: var(--color-deep-green);">${formatCurrency(totalAbcSum)}</td>
+                      ${candidates.map(c => `<td style="text-align: right; color: var(--color-brand-green);">${formatCurrency(c.total)}</td>`).join('')}
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        dossier.innerHTML = `
+          <!-- AOQ Header Summary -->
+          <div style="background: var(--color-canvas); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="code-pill" style="font-size: 0.85rem; font-weight: 800;">${escapeHtml(prLabel)}</span>
+                <span class="badge badge-info">${escapeHtml(aoqNum)}</span>
+                <span class="badge badge-neutral">RFQ: ${escapeHtml(rfqNum)}</span>
+                <span class="badge badge-success">${escapeHtml(r.procurementMethod || 'SVP')}</span>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.7rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Approved ABC</div>
+                <div class="amount-cell text-deep" style="font-size: 1.25rem;">${formatCurrency(abcVal)}</div>
+              </div>
+            </div>
+
+            <h4 style="font-size: 1.04rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+              ${escapeHtml(r.title)}
+            </h4>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 0.78rem; padding-top: 8px; border-top: 1px solid var(--color-border-light);">
+              <div><span class="text-muted">Opened &amp; Prepared by (GSU):</span><br><strong>${escapeHtml(step9.preparedBy || 'GSU Representative')}</strong></div>
+              <div><span class="text-muted">Noted by:</span><br><strong>${escapeHtml(step9.notedBy || '—')}</strong></div>
+              <div><span class="text-muted">AOQ Date:</span><br><strong>${escapeHtml(step9.aoqDate || '—')}</strong></div>
+            </div>
+
+            ${step9.justification ? `
+              <div style="margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: #FFFFFF; border: 1px solid var(--color-border-light); font-size: 0.8rem;">
+                <strong style="color: var(--color-deep-green);">GSU Bid Opening Notes:</strong> ${escapeHtml(step9.justification)}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Placeholder AI-Assisted Bid Evaluation & Recommendation Comparison Panel -->
+          ${buildAiEvaluationPanel(r, candidates, aoqItems, abcVal)}
+
+          <!-- Quoting Suppliers & PRO IX BAC Winning Bidder Selection -->
+          <div style="margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--color-deep-green); margin: 0;">
+                Select Winning Bidder (${candidates.length} Quoting Supplier${candidates.length === 1 ? '' : 's'})
+              </h4>
+              <span class="badge badge-warning" style="font-size: 0.72rem;">PRO IX BAC Decision Required</span>
+            </div>
+
+            <div class="bac-suppliers-grid">
+              ${supplierCardsHtml}
+            </div>
+
+            <div id="bacSelectedWinnerDossierBox"
+              style="padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid #FDE68A; background: #FFFBEB;">
+            </div>
+          </div>
+
+          ${compareTableHtml}
+
+          <!-- Document Compliance Checklist for BAC -->
+          <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 10px;">
+            BAC Verification Checklist
+          </h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #FFFFFF; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+              <span style="font-size: 0.84rem; font-weight: 600;">1. Bid Opening &amp; Abstract of Quotation (AOQ) Compiled by GSU</span>
+              <span class="badge badge-success">Verified</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #FFFFFF; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+              <span style="font-size: 0.84rem; font-weight: 600;">2. Supplier Business Permit &amp; PhilGEPS Certification</span>
+              <span class="badge badge-success">Verified</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #FFFFFF; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+              <span style="font-size: 0.84rem; font-weight: 600;">3. Omnibus Sworn Statement (if ABC &gt; ₱50,000)</span>
+              <span class="badge ${abcVal > 50000 ? (step9.ossVerified !== false ? 'badge-success' : 'badge-warning') : 'badge-neutral'}">
+                ${abcVal > 50000 ? (step9.ossVerified !== false ? 'Complied' : 'Pending') : 'Not Required'}
+              </span>
+            </div>
+          </div>
+        `;
+
+        // Card click selects radio button
+        dossier.querySelectorAll('.bac-supplier-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-view-sup-rfq')) return;
+            const radio = card.querySelector('input[name="bacWinnerRadio"]');
+            if (radio) {
+              radio.checked = true;
+              updateSelectedWinnerUI(r);
+            }
+          });
+        });
+
+        dossier.querySelectorAll('input[name="bacWinnerRadio"]').forEach(rad => {
+          rad.addEventListener('change', () => updateSelectedWinnerUI(r));
+        });
+
+        dossier.querySelectorAll('.btn-view-sup-rfq').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const sIdx = parseInt(btn.getAttribute('data-sup-idx'), 10);
+            const sup = currentCandidates.find(c => c.idx === sIdx);
+            if (sup) openSupplierRfqPreview(r.id, sup);
+          });
+        });
+
+        const applyAiBtn = dossier.querySelector('#btnApplyAiRecommendation');
+        if (applyAiBtn) {
+          applyAiBtn.addEventListener('click', () => {
+            const targetIdx = applyAiBtn.getAttribute('data-sup-idx');
+            const targetRadio = dossier.querySelector(`input[name="bacWinnerRadio"][value="${targetIdx}"]`);
+            if (targetRadio) {
+              targetRadio.checked = true;
+              updateSelectedWinnerUI(r);
+              targetRadio.closest('.bac-supplier-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
+        }
+
+        updateSelectedWinnerUI(r);
+        enforceStepGate(r, 10, ['#bacResolutionForm button[type="submit"]', '#btnDisapproveBac']);
+      }
+
+      const initialPending = renderQueueTable(queryId || '');
+      if (initialPending.length > 0 && activeBacId) {
+        renderBacDossier(activeBacId);
+      } else {
+        clearBacForm();
+      }
+
+      // Submit Resolution -> Saves BAC-selected Winning Bidder & Moves to Step 11 (BAC Secretariat)
+      document.getElementById('bacResolutionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = window.workflowStore.getRecordById(activeBacId);
+        if (!canActOnStep(r, 10)) {
+          alert('Action Blocked: This AOQ has not been endorsed to PRO IX BAC Review yet.');
+          return;
+        }
+
+        const checkedRadio = dossier.querySelector('input[name="bacWinnerRadio"]:checked');
+        if (!checkedRadio) {
+          alert('Validation Error: Please select the Winning Bidder from the quoting suppliers before confirming the BAC Resolution.');
+          return;
+        }
+
+        const winnerIdx = parseInt(checkedRadio.value, 10);
+        const winnerSup = currentCandidates.find(c => c.idx === winnerIdx);
+        if (!winnerSup) {
+          alert('Validation Error: Selected winning bidder could not be found.');
+          return;
+        }
+
+        const abcVal = parseFloat(r.abc) || 0;
+        if (winnerSup.total <= 0) {
+          alert('Validation Error: The selected winning bidder has no valid quoted price.');
+          return;
+        }
+        if (abcVal > 0 && winnerSup.total > abcVal) {
+          alert(`Rejected per RFQ Annex B Clause 4: Selected winning bidder's quoted price (${formatCurrency(winnerSup.total)}) exceeds the Approved Budget for the Contract (${formatCurrency(abcVal)}).`);
+          return;
+        }
+        if (/non-compliant/i.test(winnerSup.docRemarks)) {
+          const proceed = confirm(`Warning: "${winnerSup.name}" is marked as "${winnerSup.docRemarks}". Are you sure PRO IX BAC wants to select this supplier as Winning Bidder?`);
+          if (!proceed) return;
+        }
+
+        const remarks = document.getElementById('bacResolutionRemarks').value.trim();
+
+        // Persist BAC-selected winning bidder onto step9Data (for downstream NOA/PO/NTP) and step10Data
+        r.step9Data = {
+          ...(r.step9Data || {}),
+          winnerIndex: winnerSup.idx,
+          winningSupplier: winnerSup.name,
+          winningPrice: winnerSup.total,
+          selectedByBac: true
+        };
+
+        r.step10Data = {
+          bacRecommended: true,
+          winnerIndex: winnerSup.idx,
+          winningSupplier: winnerSup.name,
+          winningPrice: winnerSup.total,
+          bacChairperson: 'Dr. Fernando Gomez (BAC Chair)',
+          resolutionDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          remarks: remarks
+        };
+
+        r.currentStep = 11; // Moves to Step 11: BAC Secretariat NOA
+        r.status = 'Pending Notice of Award (NOA) Preparation';
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          10,
+          'PRO IX BAC',
+          `Selected Winning Bidder (${winnerSup.name} – ${formatCurrency(winnerSup.total)}) & Approved Award Recommendation`,
+          remarks
+        );
+
+        window.workflowStore.saveRecord(r);
+        const savedWinner = winnerSup.name;
+        const savedPrice = formatCurrency(winnerSup.total);
+        renderQueueTable();
+        if (activeBacId) renderBacDossier(activeBacId);
+        alert(`Winning Bidder Selected & BAC Resolution Approved!\n\nWinning Bidder: ${savedWinner}\nAward Amount: ${savedPrice}\n\nEndorsed to BAC Secretariat to prepare the official Notice of Award (NOA).`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+
+      document.getElementById('btnDisapproveBac').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(activeBacId);
+        if (!canActOnStep(r, 10)) {
+          alert('Action Blocked: This AOQ has not been endorsed to PRO IX BAC Review yet.');
+          return;
+        }
+        const remarks = prompt('Enter specific reason for committee disapproval:', 'Disapproved due to unresolved pricing discrepancy in canvass.');
+        if (!remarks) return;
+        r.status = 'Disapproved by BAC';
+        r.disapproved = true;
+        r.disapprovalRemarks = remarks;
+        window.workflowStore.addAuditHistory(r.id, 10, 'PRO IX BAC', 'Disapproved Recommendation', remarks);
+        window.workflowStore.saveRecord(r);
+        renderQueueTable();
+        if (activeBacId) renderBacDossier(activeBacId);
+        alert('Transaction marked as Disapproved by BAC.');
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

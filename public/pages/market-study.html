@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Pre-Procurement Planning & Market Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Breadcrumb & Step Info -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">Pre-Procurement Planning</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>End-Users</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">CO No. 2018-050 Annex B</span>
+            </div>
+            <h1>Pre-Procurement Planning & Market Study</h1>
+            <p>Conduct market sounding, analyze supplier unit costs, and prepare the official Matrix of Canvass.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              Workflow Tracker
+            </a>
+            <button type="submit" form="step1Form" class="btn btn-primary" id="saveAndProceedBtn">
+              <span>Save &amp; Proceed to Purchase Request</span>
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <form id="step1Form">
+          <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+            <!-- Planning & Market Study Form -->
+            <div class="card" style="padding: 30px;">
+              <h3
+                style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 10px;">
+                1. Project Definition & PPMP Alignment
+              </h3>
+
+              <div class="form-group"
+                style="background: #FAFDFB; padding: 14px 18px; border-radius: var(--radius-md); border: 1px dashed var(--color-brand-green); margin-bottom: 20px;">
+                <label class="form-label" for="appProjectSelector"
+                  style="color: var(--color-brand-green); display: flex; align-items: center; justify-content: space-between;">
+                  <span>Auto-Populate from Approved FY 2026 APP Lines:</span>
+                  <span id="appProjectCountLabel"
+                    style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted);">Loading APP
+                    Projects...</span>
+                </label>
+                <select id="appProjectSelector" class="form-input">
+                  <option value="">-- Choose an official APP Project Line to auto-fill --</option>
+                </select>
+                <div id="selectedAppDetailsBox"
+                  style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: #FFFFFF; border: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-muted);">
+                  <!-- Auto-populated APP metadata -->
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="projectTitle">Project or Procurement Title *</label>
+                <input type="text" id="projectTitle" class="form-input" style="padding-left: 14px;"
+                  placeholder="Enter project or procurement title..." required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="requestingDept">Requesting Office / Unit *</label>
+                  <input type="text" id="requestingDept" class="form-input" style="padding-left: 14px;"
+                    placeholder="e.g. ITM Section" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="procurementCategory">Procurement Category *</label>
+                  <select id="procurementCategory" class="form-input" style="padding-left: 14px;" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="ICT Equipment">Information and Communication Technology Equipment</option>
+                    <option value="IT Supplies">IT Supplies & Consumables</option>
+                    <option value="General Requirements">General Requirements (Fuel, POL, etc.)</option>
+                    <option value="Janitorial Services">Janitorial & Sanitation Services</option>
+                    <option value="Office Equipment">Office Equipment (Aircon, Appliances)</option>
+                    <option value="Furniture & Fixtures">Furniture and Fixtures</option>
+                    <option value="Medical Equipment">Medical Equipment</option>
+                    <option value="Machinery & Equipment">Machinery and Equipment</option>
+                    <option value="Marketing & Promotion">Marketing & Promotional Expenses</option>
+                    <option value="Postage & Courier">Postage and Courier Services</option>
+                    <option value="Utilities">Utilities</option>
+                    <option value="Accountable Forms">Accountable Forms</option>
+                    <option value="Vehicle Maintenance">Vehicle Maintenance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="procurementMode">Mode of Procurement</label>
+                  <input type="text" id="procurementMode" list="procurementModesList" class="form-input" placeholder="Auto-filled from selected APP Project (editable)" style="padding-left: 14px; font-weight: 700; color: var(--color-deep-green);" required>
+                  <datalist id="procurementModesList">
+                    <option value="Small Value Procurement">
+                    <option value="Public Bidding">
+                    <option value="Direct Acquisition">
+                    <option value="Direct Retail Purchase">
+                    <option value="Direct Contracting">
+                    <option value="Agency-to-Agency">
+                    <option value="Lease of Real Property and Venue">
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proposedAbc">Approved Budget for the Contract (ABC) *</label>
+                  <input type="number" id="proposedAbc" class="form-input"
+                    style="padding-left: 14px; font-weight: 700; color: var(--color-deep-green);" placeholder="0.00"
+                    step="0.01" required>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/interactions.js?v=4"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('step1');
+      renderTopbar();
+
+      const abcInput = document.getElementById('proposedAbc');
+      const methodSelect = document.getElementById('procurementMode');
+      const step1Form = document.getElementById('step1Form');
+
+      function updateRules() {
+        // Checklist removed per user request
+      }
+
+      // Auto-population from APP Project Selector (all official FY 2026 APP lines)
+      const appSelector = document.getElementById('appProjectSelector');
+      const appDetailsBox = document.getElementById('selectedAppDetailsBox');
+      let currentSelectedApp = null;
+
+      if (appSelector && typeof appData !== 'undefined') {
+        const countLabel = document.getElementById('appProjectCountLabel');
+        if (countLabel) countLabel.textContent = `${appData.length} Projects Available`;
+
+        appSelector.innerHTML = `<option value="">-- Choose an official APP Project Line to auto-fill --</option>` +
+          appData.map(item => `
+            <option value="${item.id}">${item.code} — ${item.item} (${item.office} • ${item.fundSource}: ₱${item.budget.toLocaleString('en-PH', { minimumFractionDigits: 2 })})</option>
+          `).join('');
+
+        appSelector.addEventListener('change', () => {
+          const val = appSelector.value;
+          if (!val) {
+            currentSelectedApp = null;
+            document.getElementById('projectTitle').value = '';
+            document.getElementById('requestingDept').value = '';
+            document.getElementById('procurementCategory').value = '';
+            document.getElementById('procurementMode').value = '';
+            document.getElementById('proposedAbc').value = '';
+            if (appDetailsBox) appDetailsBox.style.display = 'none';
+            return;
+          }
+          const selectedApp = appData.find(item => item.id === parseInt(val, 10));
+          if (selectedApp) {
+            currentSelectedApp = selectedApp;
+            const fullDesc = selectedApp.item.toLowerCase().includes(selectedApp.projectTitle.toLowerCase())
+              ? selectedApp.item
+              : `${selectedApp.projectTitle}: ${selectedApp.item}`;
+
+            const availableBudget = (selectedApp.remaining !== undefined && selectedApp.remaining > 0)
+              ? selectedApp.remaining
+              : selectedApp.budget;
+
+            document.getElementById('projectTitle').value = fullDesc;
+            document.getElementById('requestingDept').value = selectedApp.office;
+            document.getElementById('proposedAbc').value = availableBudget;
+
+            // Match category
+            const catSelect = document.getElementById('procurementCategory');
+            for (let i = 0; i < catSelect.options.length; i++) {
+              if (catSelect.options[i].value === selectedApp.category || catSelect.options[i].text.includes(selectedApp.category)) {
+                catSelect.selectedIndex = i;
+                break;
+              }
+            }
+
+            // Auto-fill procurement method directly from APP
+            methodSelect.value = selectedApp.procurementMode || '';
+
+            if (appDetailsBox) {
+              appDetailsBox.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 6px;">
+                  <div><span style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Code / Ref</span><br><strong style="color: var(--color-deep-green);">${selectedApp.code}</strong></div>
+                  <div><span style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Mode</span><br><strong>${selectedApp.procurementMode}</strong></div>
+                  <div><span style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Total Budget</span><br><strong style="color: var(--color-deep-green);">₱${selectedApp.budget.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</strong></div>
+                  <div><span style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Requested</span><br><strong>₱${(selectedApp.requested || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</strong></div>
+                  <div><span style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Remaining</span><br><strong style="color: var(--color-brand-green);">₱${availableBudget.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</strong></div>
+                </div>
+                <div>Fund Source: <strong>${selectedApp.fundSource} FY 2026</strong> &bull; Timeline: <strong>${selectedApp.timeline}</strong> &bull; Criteria: <strong>${selectedApp.criteria}</strong></div>
+                ${selectedApp.remarks ? `<div style="margin-top: 4px;"><strong>APP Description / Remarks:</strong> ${selectedApp.remarks}</div>` : ''}
+              `;
+              appDetailsBox.style.display = 'block';
+            }
+            updateRules();
+          }
+        });
+      }
+
+      step1Form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newRecordId = window.workflowStore.generateNextPrNumber
+          ? window.workflowStore.generateNextPrNumber()
+          : ('PRO IX-' + new Date().getFullYear() + '-' + String(Math.floor(100 + Math.random() * 900)).padStart(4, '0'));
+        const title = document.getElementById('projectTitle').value.trim();
+        const abc = parseFloat(abcInput.value) || 0;
+        const method = methodSelect.value.trim();
+        if (!method) {
+          alert('Please select an approved FY 2026 APP Project Line so the Mode of Procurement is automatically populated.');
+          return;
+        }
+        const category = document.getElementById('procurementCategory').value;
+        const dept = document.getElementById('requestingDept').value.trim();
+
+        const derivedDivision = dept.includes('Public Affairs')
+          ? 'Office of the Regional Vice President (ORVP)'
+          : dept.includes('Service Office')
+            ? 'Field Operations Division (FOD)'
+            : (dept.includes('Collection') || dept.includes('Fund Management'))
+              ? 'Fund Management & Collection Division'
+              : 'Management Services Division (MSD)';
+
+        const itemDesc = currentSelectedApp && currentSelectedApp.remarks
+          ? `${title} (${currentSelectedApp.remarks})`
+          : title;
+
+        // Store new procurement transaction with auto-filled APP details for Step 2 & Step 3
+        const newRecord = {
+          id: newRecordId,
+          appItemId: currentSelectedApp ? currentSelectedApp.id : null,
+          appCode: currentSelectedApp ? currentSelectedApp.code : '',
+          prNumber: 'Pending Assignment',
+          rfqNumber: 'Unassigned',
+          noaNumber: 'Unassigned',
+          poNumber: 'Unassigned',
+          title: title,
+          purpose: currentSelectedApp
+            ? `Requisition for ${title} under authorized FY 2026 APP (${currentSelectedApp.code}) for ${dept}.${currentSelectedApp.remarks ? ' ' + currentSelectedApp.remarks : ''}`
+            : `Procurement of ${title} for ${dept}`,
+          requestingOffice: `PRO IX / ${dept}`,
+          procurementMethod: method,
+          category: category,
+          abc: abc,
+          currentStep: 2, // Advanced to Step 2
+          status: 'PR Preparation',
+          disapproved: false,
+          disapprovalRemarks: '',
+          createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          step1Data: {
+            marketStudyCompleted: true,
+            appCode: currentSelectedApp ? currentSelectedApp.code : '',
+            fundSource: currentSelectedApp ? currentSelectedApp.fundSource : 'COB'
+          },
+          step2Data: {
+            division: derivedDivision,
+            date: new Date().toISOString().split('T')[0],
+            attachments: {
+              appAmendment: '',
+              abcCertified: '',
+              matrixOfCanvass: '',
+              torTechnicalSpecs: '',
+              cafNoAmount: '',
+              marketScoping: ''
+            },
+            lineItems: [
+              {
+                unit: 'Lot / Unit',
+                item: itemDesc,
+                qty: 1,
+                unitCost: abc,
+                totalCost: abc
+              }
+            ],
+            suggestedBudgetMeta: {
+              cobTrust: `${currentSelectedApp ? currentSelectedApp.fundSource : 'COB'} FY 2026`,
+              chargeTo: `PRO IX - ${dept}`,
+              budgetLimit: abc,
+              purpose: currentSelectedApp
+                ? `Requisition for ${title} under authorized FY 2026 APP (${currentSelectedApp.code}) for ${dept}.`
+                : `Procurement of ${title} for ${dept}`
+            },
+            allAttachmentsPresent: false
+          },
+          history: [
+            {
+              step: 1,
+              office: 'End-Users',
+              action: 'Pre-Procurement Planning & Market Study Completed (Annex B)',
+              date: new Date().toISOString().replace('T', ' ').substring(0, 16),
+              remarks: `${currentSelectedApp ? '[' + currentSelectedApp.code + '] ' : ''}ABC evaluated at ₱${abc.toLocaleString()} under ${method}.`
+            }
+          ]
+        };
+
+        window.workflowStore.saveRecord(newRecord);
+        currentSelectedApp = null;
+        if (appDetailsBox) appDetailsBox.style.display = 'none';
+        step1Form.reset();
+        alert(`Pre-Procurement Planning complete! Project record [${newRecordId}] created. Now proceeding to prepare the Purchase Request with auto-filled APP details.`);
+        window.location.href = `procurement-request.html?id=${newRecordId}`;
+      });
+    });
+  </script>
+</body>
+
+</html>

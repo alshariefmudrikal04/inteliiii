@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Purchase Request (PR) | System UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .pr-ui-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pr-section-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .pr-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .pr-section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pr-section-num {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pr-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pr-items-ui-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .pr-items-ui-table th {
+      background: #F8FAF7;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    .pr-items-ui-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--color-border-light);
+      vertical-align: middle;
+    }
+
+    .pr-items-ui-table .form-input {
+      height: 40px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .pr-items-ui-table select.form-input {
+      padding-right: 34px;
+      text-overflow: ellipsis;
+    }
+
+    .pr-section-card.pr-full-width {
+      padding: 28px 30px;
+    }
+
+    .pr-grand-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.2);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+    }
+
+    .pr-cert-banner {
+      background: #FAFDFB;
+      border-left: 4px solid var(--color-brand-green);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    .signatory-role-card {
+      background: #FCFDFC;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: var(--transition);
+    }
+
+    .signatory-role-card.highlight-approver {
+      background: #F4FAF6;
+      border-color: rgba(0, 133, 74, 0.35);
+    }
+
+    .signatory-role-card.highlight-rvp {
+      background: #FFFBEB;
+      border-color: rgba(246, 184, 0, 0.6);
+    }
+
+    .signatory-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .signatory-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .signatory-designation {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 1100px) {
+      .pr-ui-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pr-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Purchase Request</span>
+              <span class="badge badge-neutral">ANNEX "B" • Purchase Request</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>End-Users</strong></span>
+            </div>
+            <h1>Create &amp; Endorse Purchase Request</h1>
+            <p>Prepare your department's Purchase Request with automatic signatory routing and statutory document
+              checks, then endorse for recommending approval (Below ₱200k → Admin Officer III; ₱200k &amp; Above →
+              Division Chief).</p>
+          </div>
+
+          <div class="header-action-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Print PR
+            </button>
+            <button type="submit" form="prSystemForm" class="btn btn-primary" id="endorsePrBtn">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              <span id="endorsePrBtnLabel">Save &amp; Endorse to Admin Officer III</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Case Selector & Live Threshold Bar -->
+        <div class="card"
+          style="padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="procurementSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 340px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="approvalThresholdBanner">
+            <!-- Dynamically updated -->
+          </div>
+        </div>
+
+        <!-- ORVP Rejection / Return Remarks Banner (Shown when PR is returned by ORVP) -->
+        <div id="orvpReturnBanner"
+          style="display: none; margin-bottom: 20px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: #991B1B;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+              style="flex-shrink: 0; margin-top: 2px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div style="flex: 1;">
+              <div style="font-weight: 800; font-size: 0.94rem; margin-bottom: 4px;">Purchase Request Rejected /
+                Returned for Revision</div>
+              <div style="font-size: 0.85rem; line-height: 1.45;"><strong>Rejection Remarks:</strong> <span
+                  id="orvpReturnRemarksText"></span></div>
+              <div style="font-size: 0.76rem; margin-top: 4px; opacity: 0.85;" id="orvpReturnMeta"></div>
+
+              <!-- Full Snapshot of Submitted Descriptions & 6 Requirements Before Endorsement -->
+              <div id="orvpReturnSummaryBox"
+                style="margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: #FFFFFF; border: 1px solid var(--color-danger-border); color: var(--color-text); font-size: 0.8rem;">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN SYSTEM UI FORM -->
+        <form id="prSystemForm">
+
+          <!-- 1. Department & PR Metadata (Full Width) -->
+          <div class="pr-section-card pr-full-width">
+            <div class="pr-section-header">
+              <div class="pr-section-title">
+                <span class="pr-section-num">1</span>
+                Office &amp; Request Details
+              </div>
+              <span class="badge badge-info" id="prStatusBadge">Draft / Preparation</span>
+            </div>
+
+            <!-- APP Project Auto-Fill Selector -->
+            <div class="form-group"
+              style="background: #FAFDFB; padding: 14px 18px; border-radius: var(--radius-md); border: 1px dashed var(--color-brand-green); margin-bottom: 18px;">
+              <label class="form-label" for="prAppProjectSelector"
+                style="color: var(--color-brand-green); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span>Auto-Fill from FY 2026 APP Project:</span>
+                <span id="prAppCountLabel"
+                  style="font-size: 0.72rem; font-weight: 500; color: var(--color-text-muted);">Select an APP
+                  line</span>
+              </label>
+              <select id="prAppProjectSelector" class="form-input">
+                <option value="">-- Choose an APP Project to auto-fill descriptions &amp; details --</option>
+              </select>
+              <div id="prSelectedAppSummary"
+                style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: #FFFFFF; border: 1px solid var(--color-border); font-size: 0.76rem;">
+                <!-- Populated dynamically with APP Code, Mode, Total Budget, Requested, Remaining -->
+              </div>
+            </div>
+
+            <div class="pr-two-col">
+              <div class="form-group">
+                <label class="form-label" for="prDepartment">Department / Office *</label>
+                <input type="text" id="prDepartment" class="form-input"
+                  placeholder="e.g. PRO IX / Administrative Services Section" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prDivision">Division *</label>
+                <input type="text" id="prDivision" class="form-input"
+                  placeholder="e.g. Management Services Division (MSD)" required>
+              </div>
+            </div>
+
+            <div class="pr-two-col">
+              <div class="form-group">
+                <label class="form-label" for="prNumberInput">PR No.</label>
+                <input type="text" id="prNumberInput" class="form-input"
+                  placeholder="Auto-generated (e.g. PRO IX-2026-0001)"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prDateInput">Date *</label>
+                <input type="date" id="prDateInput" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="prModeOfProcurement">Mode of Procurement</label>
+              <input type="text" id="prModeOfProcurement" list="prProcurementModesList" class="form-input"
+                placeholder="Auto-filled from selected APP Project (editable)"
+                style="font-weight: 700; color: var(--color-deep-green);" required>
+              <datalist id="prProcurementModesList">
+                <option value="Small Value Procurement">
+                <option value="Public Bidding">
+                <option value="Direct Acquisition">
+                <option value="Direct Retail Purchase">
+                <option value="Direct Contracting">
+                <option value="Agency-to-Agency">
+                <option value="Lease of Real Property and Venue">
+              </datalist>
+            </div>
+          </div>
+
+          <!-- 2. Line Items & Estimated Cost (Full Width - matches Project Definition card width) -->
+          <div class="pr-section-card pr-full-width">
+            <div class="pr-section-header">
+              <div class="pr-section-title">
+                <span class="pr-section-num">2</span>
+                Requested Items &amp; Cost Breakdown
+                <span class="badge badge-success" id="prAppModeFilterBadge" style="font-size: 0.7rem; margin-left: 6px;">APP Items Only</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-accent" id="btnAddRowBtn">+ Add APP Item</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="pr-items-ui-table">
+                <thead>
+                  <tr>
+                    <th style="width: 50px; text-align: center;">No.</th>
+                    <th style="width: 120px;">Unit</th>
+                    <th style="min-width: 340px;">Item Description (FY 2026 APP Only) *</th>
+                    <th style="width: 90px;">Qty.</th>
+                    <th style="width: 155px;">Est. Unit Cost</th>
+                    <th style="width: 150px; text-align: right;">Est. Total Cost</th>
+                    <th style="width: 42px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="prItemsTbody">
+                  <!-- Populated dynamically with FY 2026 APP item selectors -->
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 0.78rem; color: var(--color-text-muted);">
+              <span><em>Note: Please see attached Terms of Reference / Technical Specifications</em></span>
+              <span style="letter-spacing: 1px; font-weight: 600;">x-x-x-NOTHING FOLLOWS-x-x-x</span>
+            </div>
+
+            <div class="pr-grand-total-bar">
+              <div>
+                <div
+                  style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">
+                  Grand Total (ABC)</div>
+                <div style="font-size: 0.8rem; color: var(--color-text-muted); font-weight: 600;"
+                  id="budgetLimitCheckText">Enter a valid Budget Limit</div>
+              </div>
+              <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-deep-green);"
+                id="prGrandTotalDisplay">
+                ₱0.00
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-ui-grid">
+
+            <!-- LEFT COLUMN: BUDGET CODING & PURPOSE -->
+            <div>
+
+              <!-- 3. Budget Coding & Purpose -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">3</span>
+                    Budget Coding &amp; Purpose
+                  </div>
+                  <span class="badge badge-neutral" id="prBudgetStateBadge">Budget Coding: Budget Officer Only</span>
+                </div>
+
+                <div
+                  style="margin-bottom: 14px; padding: 10px 14px; border-radius: var(--radius-md); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 0.78rem; font-weight: 600;">
+                  🔒 <strong>Budget Officer Use Only:</strong> Budget Coding fields below are locked for End-Users and
+                  will be filled by the Budget Officer after you endorse this PR.
+                </div>
+
+                <div class="pr-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="prCobTrust">C.O.B / Trust <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prCobTrust" class="form-input" placeholder="To be filled by Budget Officer"
+                      disabled style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="prExpenseCode">Expense Code <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prExpenseCode" class="form-input"
+                      placeholder="To be filled by Budget Officer" disabled
+                      style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                </div>
+
+                <div class="pr-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="prChargeTo">Charge To <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prChargeTo" class="form-input" placeholder="To be filled by Budget Officer"
+                      disabled style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="prBudgetLimit">Budget Limit (₱) <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="number" id="prBudgetLimit" class="form-input"
+                      placeholder="To be filled by Budget Officer" step="0.01" min="0" disabled
+                      style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                </div>
+
+                <div
+                  style="margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-md); background: #F8FAFC; border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem;">
+                  <span style="color: var(--color-text-muted); font-weight: 600;">Budget Availability Check:</span>
+                  <span id="prLimitCheckText" style="font-weight: 700; color: var(--color-text-muted);">Pending Budget
+                    Officer coding</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prOfficialPurpose">Purpose *</label>
+                  <textarea id="prOfficialPurpose" class="form-input" rows="3" required
+                    placeholder="Enter official procurement purpose and APP alignment..."></textarea>
+                </div>
+
+                <div class="pr-cert-banner">
+                  <strong>CY 2026 Certification (Budget Officer):</strong> We certify that the items and the
+                  corresponding amount listed above are based on the CY 2026 COB and within the approved 2026 APP. All
+                  items requested under this PR SHALL NOT, hereinafter, be available for realignment, unless cancelled
+                  within the prescribed period.
+                </div>
+
+                <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+                  <label class="checkbox-container" style="opacity: 0.65; cursor: not-allowed;">
+                    <input type="checkbox" id="prBudgetCertConfirmed" disabled>
+                    <span style="font-size: 0.82rem;">Budget Officer certification of budget coding accuracy &amp; CY
+                      2026 COB / APP fund availability (locked for End-User).</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: SIGNATORIES, ATTACHMENTS & ENDORSEMENT -->
+            <div>
+
+              <!-- 4. Dynamic Signatory Routing Card -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">4</span>
+                    Approval Signatories
+                  </div>
+                  <span class="badge badge-neutral">₱200k Rule</span>
+                </div>
+
+                <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 14px;">
+                  Signatories update automatically based on the <strong>Grand Total</strong> (Below ₱200,000.00 vs.
+                  ₱200,000.00 Above).
+                </p>
+
+                <!-- Prepared By -->
+                <div class="signatory-role-card">
+                  <div class="signatory-label">Prepared by</div>
+                  <div class="signatory-name" id="sigPreparedByName">ENGR. MARIA SANTOS</div>
+                  <div class="signatory-designation">End-User / IT Officer • <span id="sigPreparedDateDisplay">Nov 20,
+                      2026</span></div>
+                </div>
+
+                <!-- Recommending Approval -->
+                <div class="signatory-role-card">
+                  <div class="signatory-label">Recommending Approval</div>
+                  <div class="signatory-name" id="sigRecommendingName">FLORENCIO R. LUYAO JR.</div>
+                  <div class="signatory-designation" id="sigRecommendingRole">Division Chief, MSD</div>
+                </div>
+
+                <!-- Approved By -->
+                <div class="signatory-role-card highlight-rvp" id="approvedByCard">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <span class="signatory-label" style="margin-bottom: 0;">Approved By</span>
+                    <span class="badge badge-warning" id="sigThresholdPill">₱200,000.00 Above</span>
+                  </div>
+                  <div class="signatory-name" id="sigApprovedByName">PAOLO JOHANN C. PEREZ</div>
+                  <div class="signatory-designation" id="sigApprovedByRole">Regional Vice President</div>
+                </div>
+              </div>
+
+              <!-- 5. Statutory Supporting Documents & Endorsement -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">5</span>
+                    Required Attachments &amp; Notes
+                  </div>
+                  <span class="badge badge-warning" id="attachmentsProgressBadge">0 / 6 Uploaded</span>
+                </div>
+
+                <p style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 14px;">
+                  Upload all 6 mandatory supporting documents before endorsing this PR for recommending approval.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"
+                  id="requiredDocsList">
+                  <!-- Doc 1 -->
+                  <div class="doc-upload-item" data-doc-key="appAmendment"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">1. PPMP *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileAppAmendment"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 2 -->
+                  <div class="doc-upload-item" data-doc-key="abcCertified"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">2. Approved
+                        Budget for the Contract (ABC) *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileAbc"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 3 -->
+                  <div class="doc-upload-item" data-doc-key="matrixOfCanvass"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">3. Matrix of
+                        Canvass *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileMatrix"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 4 -->
+                  <div class="doc-upload-item" data-doc-key="torTechnicalSpecs"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">4. Terms of
+                        Reference / Technical Specs (TOR/TS) *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileTor"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 5 -->
+                  <div class="doc-upload-item" data-doc-key="cafNoAmount"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">5. CAF *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileCaf"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 6 -->
+                  <div class="doc-upload-item" data-doc-key="marketScoping"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">6. Market
+                        Scoping *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileMarketScoping"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label class="form-label" for="prAdditionalNotes">PR Notes / Remarks for Approvers (Optional)</label>
+                  <textarea id="prAdditionalNotes" class="form-input" rows="3"
+                    placeholder="Add supporting notes, justification, or special instructions for Admin Officer III, Budget Officer, Division Chief, and ORVP..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="endorsePrBottomBtn"
+                  style="width: 100%; height: 46px;">
+                  Save &amp; Endorse PR to Admin Officer III
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/procurement-request.js?v=1"></script>
+</body>
+
+</html>

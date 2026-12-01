@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Budget Officer Desk (Full PR Review & Budget Coding)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .bo-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .bo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bo-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .bo-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+    }
+
+    .bo-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .bo-section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .bo-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .bo-three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+
+      .bo-two-col,
+      .bo-three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bo-meta-box {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      background: #FAFDFB;
+    }
+
+    .bo-meta-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--color-text-muted);
+      margin-bottom: 3px;
+    }
+
+    .bo-meta-value {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-deep-green);
+    }
+
+    .bo-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .bo-items-table th {
+      background: #F4FAF6;
+      border: 1px solid var(--color-border);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+    }
+
+    .bo-items-table td {
+      border: 1px solid var(--color-border-light);
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    .pr-cert-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.25);
+      font-size: 0.78rem;
+      color: var(--color-deep-green);
+      line-height: 1.5;
+    }
+
+    .bo-doc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .bo-doc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bo-sticky-form {
+      position: sticky;
+      top: 84px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Budget Coding &amp; Purpose</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Budget Officer (Budget &amp;
+                  Finance Unit)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">CY 2026 COB / APP</span>
+            </div>
+            <h1>Budget Officer Desk — Full PR Review &amp; Budget Coding</h1>
+            <p>Review the complete endorsed Purchase Request (items, signatories, and 6 required attachments), fill out
+              Budget Coding and Purpose, then endorse to the Division Chief.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Incoming Queue Table -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Incoming Queue: Endorsed PRs Awaiting Budget Coding &amp; Purpose</h3>
+              <p>Recommended by Admin Officer III (&lt; ₱200k) or Division Chief (≥ ₱200k). Select a PR below to review
+                the whole Purchase Request and complete Budget Coding.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Project / Requested Items</th>
+                  <th>Requesting Office</th>
+                  <th>Grand Total (ABC)</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="boQueueTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MAIN WORKSPACE: LEFT = FULL PR REVIEW, RIGHT = BUDGET CODING & PURPOSE FORM -->
+        <div class="bo-grid">
+
+          <!-- LEFT: COMPLETE PURCHASE REQUEST REVIEW (READ-ONLY) -->
+          <div>
+            <!-- 1. Office & PR Header Details -->
+            <div class="bo-section-card">
+              <div class="bo-section-header">
+                <div class="bo-section-title">
+                  <span class="bo-section-num">1</span>
+                  Purchase Request Details (Full Review)
+                </div>
+                <span class="badge badge-neutral" id="boSignatoryRulePill">₱200k Rule</span>
+              </div>
+
+              <div class="bo-three-col" style="margin-bottom: 12px;">
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Case / PR Reference</div>
+                  <div class="bo-meta-value" id="sumCaseId">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">PR Date</div>
+                  <div class="bo-meta-value" id="sumPrDate">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">APP Code / Ref</div>
+                  <div class="bo-meta-value" id="sumAppCode">—</div>
+                </div>
+              </div>
+
+              <div class="bo-three-col">
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Department / Office</div>
+                  <div class="bo-meta-value" id="sumOffice">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Division</div>
+                  <div class="bo-meta-value" id="sumDivision">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Mode of Procurement</div>
+                  <div class="bo-meta-value" id="sumMethod">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Requested Items & Cost Breakdown -->
+            <div class="bo-section-card">
+              <div class="bo-section-header">
+                <div class="bo-section-title">
+                  <span class="bo-section-num">2</span>
+                  Requested Items &amp; Cost Breakdown
+                </div>
+                <span class="badge badge-info" id="sumItemCountPill">0 Items</span>
+              </div>
+
+              <div class="table-responsive">
+                <table class="bo-items-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 45px; text-align: center;">No.</th>
+                      <th style="width: 80px;">Unit</th>
+                      <th>Item Description</th>
+                      <th style="width: 65px; text-align: right;">Qty</th>
+                      <th style="width: 115px; text-align: right;">Est. Unit Cost</th>
+                      <th style="width: 125px; text-align: right;">Est. Total Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sumItemsTableBody">
+                    <tr>
+                      <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 18px;">No
+                        pending PR loaded.</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background: #F4FAF6; font-weight: 800;">
+                      <td colspan="5" style="text-align: right; color: var(--color-deep-green);">Grand Total (ABC):</td>
+                      <td style="text-align: right; color: var(--color-deep-green); font-size: 0.96rem;" id="sumAbc">
+                        ₱0.00</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. Approval Signatories -->
+            <div class="bo-section-card">
+              <div class="bo-section-header">
+                <div class="bo-section-title">
+                  <span class="bo-section-num">3</span>
+                  PR Approval Signatories
+                </div>
+                <span class="badge badge-neutral" id="sumRouting">—</span>
+              </div>
+
+              <div class="bo-three-col">
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Prepared by</div>
+                  <div class="bo-meta-value" id="sumSigPrepared">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Recommending Approval</div>
+                  <div class="bo-meta-value" id="sumSigRecommending">—</div>
+                </div>
+                <div class="bo-meta-box">
+                  <div class="bo-meta-label">Approved By</div>
+                  <div class="bo-meta-value" id="sumSigApproved">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Attached Required Documents (6 Mandatory Files) -->
+            <div class="bo-section-card" style="margin-bottom: 0;">
+              <div class="bo-section-header">
+                <div class="bo-section-title">
+                  <span class="bo-section-num">4</span>
+                  Submitted Supporting Requirements (6 Documents)
+                </div>
+                <span class="badge badge-neutral" id="sumDocsCountPill">0 / 6 Attached</span>
+              </div>
+
+              <div class="bo-doc-grid" id="sumAttachmentsGrid">
+                <div style="font-size: 0.82rem; color: var(--color-text-muted);">No pending PR loaded.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: BUDGET CODING & PURPOSE FORM (BUDGET OFFICER ONLY) -->
+          <div class="bo-sticky-form">
+            <div class="bo-section-card" style="margin-bottom: 0;">
+              <div class="bo-section-header">
+                <div class="bo-section-title">
+                  <span class="bo-section-num">₱</span>
+                  Budget Coding &amp; Purpose
+                </div>
+                <span class="badge badge-info" id="boFormStateBadge">Ready for Coding</span>
+              </div>
+
+              <form id="budgetCodingForm">
+                <div class="bo-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="boCobTrust">C.O.B / Trust *</label>
+                    <input type="text" id="boCobTrust" class="form-input" placeholder="e.g. COB FY 2026" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="boExpenseCode">Expense Code *</label>
+                    <input type="text" id="boExpenseCode" class="form-input"
+                      placeholder="e.g. 5-02-03-010 (ICT Machinery)" required>
+                  </div>
+                </div>
+
+                <div class="bo-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="boChargeTo">Charge To *</label>
+                    <input type="text" id="boChargeTo" class="form-input" placeholder="e.g. PRO IX - ITM Section"
+                      required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="boBudgetLimit">Budget Limit (₱) *</label>
+                    <input type="number" id="boBudgetLimit" class="form-input" placeholder="0.00" step="0.01" min="0"
+                      required>
+                  </div>
+                </div>
+
+                <div id="boLimitStatusBar"
+                  style="margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-md); background: #F8FAFC; border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem;">
+                  <span style="color: var(--color-text-muted); font-weight: 600;">Budget Availability Check:</span>
+                  <span id="boLimitCheckText" style="font-weight: 700; color: var(--color-text-muted);">Enter a valid
+                    Budget Limit</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="boOfficialPurpose">Purpose *</label>
+                  <textarea id="boOfficialPurpose" class="form-input" rows="4" required
+                    placeholder="Enter official procurement purpose and APP alignment..."></textarea>
+                </div>
+
+                <div class="pr-cert-banner">
+                  <strong>CY 2026 Certification:</strong> We certify that the items and the corresponding amount listed
+                  above are based on the CY 2026 COB and within the approved 2026 APP. All items requested under this PR
+                  SHALL NOT, hereinafter, be available for realignment, unless cancelled within the prescribed period.
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="boCertConfirmed" checked required>
+                    <span style="font-size: 0.82rem;">I confirm budget coding accuracy and CY 2026 COB / APP fund
+                      availability.</span>
+                  </label>
+                </div>
+
+                <button type="submit" id="boSubmitBtn" class="btn btn-primary" style="width: 100%; height: 46px;">
+                  Save Budget Coding &amp; Endorse
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Document Preview Modal -->
+        <div class="modal-overlay" id="boDocPreviewModal">
+          <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="boDocPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="boDocPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('boDocPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="boDocPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="boDocOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open /
+                Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('boDocPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('budget-officer');
+      renderTopbar();
+
+      const cobInput = document.getElementById('boCobTrust');
+      const expenseInput = document.getElementById('boExpenseCode');
+      const chargeToInput = document.getElementById('boChargeTo');
+      const budgetLimitInput = document.getElementById('boBudgetLimit');
+      const purposeInput = document.getElementById('boOfficialPurpose');
+      const limitCheckText = document.getElementById('boLimitCheckText');
+
+      let activeRecordId = '';
+      let currentAbc = 0;
+
+      const DOC_LIST = [
+        { key: 'appAmendment', label: '1. PPMP' },
+        { key: 'abcCertified', label: '2. Approved Budget for the Contract (ABC)' },
+        { key: 'matrixOfCanvass', label: '3. Matrix of Canvass' },
+        { key: 'torTechnicalSpecs', label: '4. Terms of Reference / Technical Specs (TOR/TS)' },
+        { key: 'cafNoAmount', label: '5. CAF' },
+        { key: 'marketScoping', label: '6. Market Scoping' }
+      ];
+
+      function updateLimitCheck() {
+        const limitVal = parseFloat(budgetLimitInput.value) || 0;
+        if (limitVal > 0 && currentAbc > limitVal) {
+          limitCheckText.textContent = `Exceeds Budget Limit by ${formatCurrency(currentAbc - limitVal)}!`;
+          limitCheckText.style.color = 'var(--color-danger)';
+        } else if (limitVal > 0) {
+          limitCheckText.textContent = `Within authorized budget limit (${formatCurrency(limitVal - currentAbc)} remaining)`;
+          limitCheckText.style.color = 'var(--color-brand-green)';
+        } else {
+          limitCheckText.textContent = 'Enter a valid Budget Limit';
+          limitCheckText.style.color = 'var(--color-text-muted)';
+        }
+      }
+
+      function refreshQueueAndSelector() {
+        const records = window.workflowStore.getRecords();
+        const queue = records.filter(r => r.currentStep === 3 && !r.disapproved);
+        const tbody = document.getElementById('boQueueTableBody');
+
+        if (queue.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">No endorsed PRs currently awaiting Budget Coding &amp; Purpose.</td></tr>`;
+        } else {
+          tbody.innerHTML = queue.map(r => `
+            <tr>
+              <td><span class="code-pill">${r.id}</span></td>
+              <td>
+                <div class="item-name">${r.title}</div>
+                <div class="item-category">${r.step2Data?.division || r.requestingOffice}</div>
+              </td>
+              <td>${r.requestingOffice}</td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td><span class="badge badge-neutral">${r.procurementMethod}</span></td>
+              <td style="text-align: right;">
+                <button type="button" class="btn btn-sm btn-primary" onclick="selectBudgetCase('${r.id}')">
+                  Review PR &amp; Code Budget
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        return queue;
+      }
+
+      function clearBudgetForm() {
+        activeRecordId = '';
+        document.getElementById('budgetCodingForm').reset();
+        cobInput.value = '';
+        expenseInput.value = '';
+        chargeToInput.value = '';
+        budgetLimitInput.value = '';
+        purposeInput.value = '';
+        document.getElementById('boCertConfirmed').checked = false;
+        currentAbc = 0;
+
+        ['sumCaseId', 'sumPrDate', 'sumAppCode', 'sumOffice', 'sumDivision', 'sumMethod', 'sumRouting', 'sumSigPrepared', 'sumSigRecommending', 'sumSigApproved'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+        document.getElementById('sumAbc').textContent = '₱0.00';
+        document.getElementById('sumItemCountPill').textContent = '0 Items';
+        document.getElementById('sumItemsTableBody').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 18px;">No pending PR loaded.</td></tr>`;
+        document.getElementById('sumDocsCountPill').textContent = '0 / 6 Attached';
+        document.getElementById('sumDocsCountPill').className = 'badge badge-neutral';
+        document.getElementById('sumAttachmentsGrid').innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">No pending PR loaded.</div>`;
+        document.getElementById('boFormStateBadge').textContent = 'No Pending Case';
+        updateLimitCheck();
+        enforceStepGate(null, 3, ['#budgetCodingForm button[type="submit"]']);
+      }
+
+      function loadBudgetCase(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        activeRecordId = id;
+        currentAbc = parseFloat(r.abc) || 0;
+        const isAbove200k = currentAbc >= 200000;
+        const boSubmitBtn = document.getElementById('boSubmitBtn');
+        if (boSubmitBtn) {
+          boSubmitBtn.textContent = isAbove200k
+            ? 'Save Budget Coding & Endorse to ORVP'
+            : 'Save Budget Coding & Endorse to Division Chief';
+        }
+
+        // 1. PR Metadata
+        document.getElementById('sumCaseId').textContent = `${r.id}${r.prNumber && r.prNumber !== 'Pending Assignment' ? ' / ' + r.prNumber : ''}`;
+        document.getElementById('sumPrDate').textContent = r.step2Data?.date || r.createdAt || '—';
+        document.getElementById('sumAppCode').textContent = r.appCode || r.step1Data?.appCode || r.step2Data?.suggestedBudgetMeta?.appCode || '—';
+        document.getElementById('sumOffice').textContent = r.requestingOffice || '—';
+        document.getElementById('sumDivision').textContent = r.step2Data?.division || 'Management Services Division (MSD)';
+        document.getElementById('sumMethod').textContent = r.procurementMethod || '—';
+        document.getElementById('sumAbc').textContent = formatCurrency(currentAbc);
+        document.getElementById('sumRouting').textContent = r.step2Data?.approvalRouting || (isAbove200k ? 'Regional Vice President (> ₱200k)' : 'Division Chief (≤ ₱200k)');
+
+        const rulePill = document.getElementById('boSignatoryRulePill');
+        rulePill.className = isAbove200k ? 'badge badge-warning' : 'badge badge-success';
+        rulePill.textContent = isAbove200k ? '₱200,000.00 Above' : 'Below ₱200,000.00';
+
+        document.getElementById('boFormStateBadge').textContent = r.currentStep === 3 ? 'Pending Budget Coding' : r.status;
+
+        // 2. Full Line Items Table
+        const items = (r.step2Data?.lineItems && r.step2Data.lineItems.length > 0)
+          ? r.step2Data.lineItems
+          : [{ unit: 'Lot / Unit', item: r.title || '—', qty: 1, unitCost: currentAbc, totalCost: currentAbc }];
+
+        document.getElementById('sumItemCountPill').textContent = `${items.length} Item${items.length !== 1 ? 's' : ''}`;
+        document.getElementById('sumItemsTableBody').innerHTML = items.map((it, idx) => `
+          <tr>
+            <td style="text-align: center; font-weight: 700; color: var(--color-deep-green);">${idx + 1}</td>
+            <td>${it.unit || 'Unit'}</td>
+            <td style="font-weight: 600; color: var(--color-deep-green);">${it.item || '—'}</td>
+            <td style="text-align: right;">${it.qty || 1}</td>
+            <td style="text-align: right;">${formatCurrency(it.unitCost || 0)}</td>
+            <td style="text-align: right; font-weight: 700; color: var(--color-deep-green);">${formatCurrency(it.totalCost || ((it.qty || 1) * (it.unitCost || 0)))}</td>
+          </tr>
+        `).join('');
+
+        // 3. Signatories
+        const sigs = r.step2Data?.signatories;
+        document.getElementById('sumSigPrepared').textContent = sigs?.preparedBy ? `${sigs.preparedBy.name} (${sigs.preparedBy.role})` : 'ENGR. MARIA SANTOS (End-User)';
+        document.getElementById('sumSigRecommending').textContent = sigs?.recommendingApproval ? `${sigs.recommendingApproval.name} (${sigs.recommendingApproval.role})` : (isAbove200k ? 'FLORENCIO R. LUYAO JR. (Division Chief, MSD)' : 'PILAR T. AIZON (Admin. Officer III)');
+        document.getElementById('sumSigApproved').textContent = sigs?.approvedBy ? `${sigs.approvedBy.name} (${sigs.approvedBy.role})` : (isAbove200k ? 'PAOLO JOHANN C. PEREZ (Regional Vice President)' : 'FLORENCIO R. LUYAO JR. (Division Chief, MSD)');
+
+        // 4. All 6 Supporting Requirements with Preview buttons
+        const atts = r.step2Data?.attachments || {};
+        let attachedCount = 0;
+        document.getElementById('sumAttachmentsGrid').innerHTML = DOC_LIST.map(doc => {
+          const val = atts[doc.key];
+          const isAttached = !!val;
+          if (isAttached) attachedCount++;
+          const fileName = typeof val === 'string' && val ? val : (isAttached ? 'Attached File' : 'Missing');
+          return `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FFFFFF;">
+              <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                <span class="badge ${isAttached ? 'badge-success' : 'badge-danger'}">${isAttached ? '✓' : '✕'}</span>
+                <div style="overflow: hidden;">
+                  <div style="font-size: 0.78rem; font-weight: 700; color: var(--color-deep-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${doc.label}</div>
+                  <div style="font-size: 0.71rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">${fileName}</div>
+                </div>
+              </div>
+              ${isAttached ? `<button type="button" class="btn btn-sm btn-accent" onclick="openBoAttachedDoc('${r.id}', '${doc.key}', '${doc.label.replace(/'/g, "\\'")}', '${fileName.replace(/'/g, "\\'")}')" style="flex-shrink: 0; padding: 4px 10px; font-size: 0.72rem;">View</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const docsPill = document.getElementById('sumDocsCountPill');
+        docsPill.textContent = `${attachedCount} / 6 Attached`;
+        docsPill.className = attachedCount === 6 ? 'badge badge-success' : 'badge badge-warning';
+
+        // Populate Budget Coding & Purpose inputs from saved step3Data, suggested APP meta, or clean defaults
+        const coded = r.step3Data || {};
+        const sug = r.step2Data?.suggestedBudgetMeta || {};
+        cobInput.value = coded.cobTrust || sug.cobTrust || 'COB FY 2026';
+        expenseInput.value = coded.expenseCode || sug.expenseCode || (r.category ? `5-02-03-010 (${r.category})` : '');
+        chargeToInput.value = coded.chargeTo || sug.chargeTo || (r.requestingOffice ? `PRO IX - ${r.requestingOffice.replace(/^PRO IX\s*\/\s*/, '')}` : '');
+        budgetLimitInput.value = coded.budgetLimit || sug.remaining || sug.budgetLimit || currentAbc || '';
+        purposeInput.value = r.purpose || coded.purpose || r.step2Data?.purpose || sug.purpose || '';
+        document.getElementById('boCertConfirmed').checked = true;
+
+        updateLimitCheck();
+        enforceStepGate(r, 3, ['#budgetCodingForm button[type="submit"]']);
+      }
+
+      // Open Attached Document Preview Modal (supports .docx, .xlsx, .pdf, images)
+      window.openBoAttachedDoc = async function (recordId, docKey, docLabel, fileName) {
+        const r = window.workflowStore.getRecordById(recordId);
+        const modal = document.getElementById('boDocPreviewModal');
+        const titleEl = document.getElementById('boDocPreviewTitle');
+        const fileEl = document.getElementById('boDocPreviewFilename');
+        const bodyEl = document.getElementById('boDocPreviewBody');
+        const openBtn = document.getElementById('boDocOpenNewTabBtn');
+
+        titleEl.textContent = docLabel;
+        fileEl.textContent = `File: ${fileName} • Case: ${r ? r.id : recordId}`;
+        bodyEl.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--color-text-muted);">Loading document preview...</div>`;
+        openBtn.style.display = 'none';
+        modal.classList.add('active');
+
+        const storedFile = window.workflowStore.getAttachmentFile
+          ? await window.workflowStore.getAttachmentFile(recordId, docKey)
+          : null;
+        const dataUrl = r?.step2Data?.attachmentDataUrls?.[docKey] || '';
+        const ext = (fileName.split('.').pop() || '').toLowerCase();
+
+        let blobUrl = '';
+        if (storedFile && storedFile.buffer) {
+          const blob = new Blob([storedFile.buffer], { type: storedFile.type || 'application/octet-stream' });
+          blobUrl = URL.createObjectURL(blob);
+          openBtn.href = blobUrl;
+          openBtn.download = storedFile.name || fileName;
+          openBtn.style.display = 'inline-flex';
+        } else if (dataUrl) {
+          blobUrl = dataUrl;
+          openBtn.href = dataUrl;
+          openBtn.download = fileName;
+          openBtn.style.display = 'inline-flex';
+        }
+
+        try {
+          if (storedFile && storedFile.buffer && ext === 'docx' && typeof mammoth !== 'undefined') {
+            const result = await mammoth.convertToHtml({ arrayBuffer: storedFile.buffer });
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 20px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.85rem; line-height: 1.55;">${result.value}</div>`;
+            return;
+          }
+          if (storedFile && storedFile.buffer && ['xlsx', 'xls', 'csv'].includes(ext) && typeof XLSX !== 'undefined') {
+            const wb = XLSX.read(storedFile.buffer, { type: 'array' });
+            const html = XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[0]]);
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 14px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.78rem;">${html}</div>`;
+            return;
+          }
+          if (blobUrl && ext === 'pdf') {
+            bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width: 100%; height: 460px; border: 1px solid var(--color-border); border-radius: 8px;"></iframe>`;
+            return;
+          }
+          if (blobUrl && ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+            bodyEl.innerHTML = `<div style="text-align: center;"><img src="${blobUrl}" alt="${fileName}" style="max-width: 100%; max-height: 460px; border-radius: 8px;"></div>`;
+            return;
+          }
+          bodyEl.innerHTML = `
+            <div style="padding: 24px; text-align: center; background: #fff; border-radius: 8px; border: 1px solid var(--color-border);">
+              <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 6px;">${fileName}</div>
+              <div style="font-size: 0.82rem; color: var(--color-text-muted);">${blobUrl ? 'Click "Open / Download File" below to view this attachment.' : 'Document metadata verified on this PR submission.'}</div>
+            </div>
+          `;
+        } catch (err) {
+          bodyEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--color-text-muted);">Unable to render inline preview. Use "Open / Download File" below.</div>`;
+        }
+      };
+
+      window.selectBudgetCase = function (id) {
+        loadBudgetCase(id);
+        document.getElementById('budgetCodingForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      budgetLimitInput.addEventListener('input', updateLimitCheck);
+
+      const pendingStep3 = refreshQueueAndSelector();
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      const initialId = (queryId && pendingStep3.some(r => r.id === queryId))
+        ? queryId
+        : (pendingStep3[0]?.id || '');
+
+      if (initialId) {
+        loadBudgetCase(initialId);
+      } else {
+        clearBudgetForm();
+      }
+
+      document.getElementById('budgetCodingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const r = window.workflowStore.getRecordById(activeRecordId);
+        if (!canActOnStep(r, 3)) {
+          alert(`Action Blocked: This PR has not been endorsed to the Budget Officer yet.`);
+          return;
+        }
+
+        const cobTrust = cobInput.value.trim();
+        const expenseCode = expenseInput.value.trim();
+        const chargeTo = chargeToInput.value.trim();
+        const budgetLimit = parseFloat(budgetLimitInput.value) || 0;
+        const purpose = purposeInput.value.trim();
+
+        const isAbove200k = (parseFloat(r.abc) || 0) >= 200000;
+        const nextDeskLabel = isAbove200k ? 'Office of the Regional Vice President (ORVP)' : 'Division Chief';
+
+        r.purpose = purpose;
+        r.currentStep = isAbove200k ? 5 : 3.5;
+        r.status = isAbove200k ? 'Pending ORVP Approval' : 'Pending Division Chief Approval';
+
+        r.step2Data = {
+          ...(r.step2Data || {}),
+          cobTrust,
+          expenseCode,
+          chargeTo,
+          budgetLimit
+        };
+
+        r.step3Data = {
+          budgetOfficer: 'Ms. Elena Villanueva (Budget Officer)',
+          cobTrust,
+          expenseCode,
+          chargeTo,
+          budgetLimit,
+          purpose,
+          certifiedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          remarks: `Budget coding completed (${cobTrust} | ${expenseCode} | Charge to: ${chargeTo}) and endorsed to ${nextDeskLabel} for approval.`
+        };
+
+        window.workflowStore.saveRecord(r);
+        window.workflowStore.addAuditHistory(
+          r.id,
+          3,
+          'Budget Officer',
+          `Completed Budget Coding & Purpose (${cobTrust} • ${expenseCode})`,
+          `Charged to ${chargeTo} (Limit: ${formatCurrency(budgetLimit)}). Endorsed to ${nextDeskLabel} for approval.`
+        );
+        refreshQueueAndSelector();
+        clearBudgetForm();
+
+        alert(`Budget Coding & Purpose saved for ${r.prNumber || r.id}!\nC.O.B/Trust: ${cobTrust}\nExpense Code: ${expenseCode}\nCharge To: ${chargeTo}\nBudget Limit: ${formatCurrency(budgetLimit)}\n\nNow endorsed to ${nextDeskLabel} for approval.`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

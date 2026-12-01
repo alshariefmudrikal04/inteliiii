@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Procurement Workflow Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .tracker-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .step-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      margin-top: 24px;
+    }
+
+    .step-timeline::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      bottom: 20px;
+      left: 27px;
+      width: 2px;
+      background: #E2E8F0;
+      z-index: 1;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-marker {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 3px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .step-row.completed .step-marker {
+      background: var(--color-brand-green);
+      border-color: var(--color-brand-green);
+      color: #FFFFFF;
+    }
+
+    .step-row.active .step-marker {
+      background: var(--color-gold);
+      border-color: #D97706;
+      color: #14231B;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(246, 184, 0, 0.3);
+    }
+
+    .step-content-box {
+      flex: 1;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition);
+    }
+
+    .step-row.active .step-content-box {
+      border-color: var(--color-gold);
+      box-shadow: var(--shadow-md);
+      background: #FFFEFA;
+    }
+
+    .step-header-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-office-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <h1>Procurement Workflow Tracker</h1>
+            <p>Interactive simulation tracking every statutory phase from Pre-Procurement Planning to Final Payment
+              Monitoring.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="market-study.html" class="btn btn-primary">+ New Procurement Workflow</a>
+          </div>
+        </div>
+
+        <!-- Case Selector & Progress Meter -->
+        <div class="tracker-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+            <div>
+              <label
+                style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">Select
+                Active Procurement Case:</label>
+              <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+                <select id="trackerSelector" class="form-input"
+                  style="width: 380px; font-weight: 700; color: var(--color-deep-green); height: 42px;">
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+            </div>
+            <div id="trackerSummaryMetrics" style="text-align: right;">
+              <!-- Metrics -->
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div style="margin-top: 10px;">
+            <div
+              style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px;">
+              <span id="trackerProgressText">Current Stage</span>
+              <span id="trackerPercentText">57% Completed</span>
+            </div>
+            <div class="step-progress-bar-container" style="height: 12px;">
+              <div class="step-progress-bar-fill" id="trackerProgressBar" style="width: 57%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- All 14 Steps Interactive Timeline -->
+        <div class="step-timeline" id="stepTimelineContainer">
+          <!-- Dynamically populated by JavaScript for all 14 steps -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/workflow-tracker.js?v=1"></script>
+</body>
+
+</html>

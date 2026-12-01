@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Purchase Request (PR) | System UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .pr-ui-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pr-section-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .pr-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .pr-section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pr-section-num {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pr-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pr-items-ui-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .pr-items-ui-table th {
+      background: #F8FAF7;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    .pr-items-ui-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--color-border-light);
+      vertical-align: middle;
+    }
+
+    .pr-items-ui-table .form-input {
+      height: 40px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .pr-items-ui-table select.form-input {
+      padding-right: 34px;
+      text-overflow: ellipsis;
+    }
+
+    .pr-section-card.pr-full-width {
+      padding: 28px 30px;
+    }
+
+    .pr-grand-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.2);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+    }
+
+    .pr-cert-banner {
+      background: #FAFDFB;
+      border-left: 4px solid var(--color-brand-green);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    .signatory-role-card {
+      background: #FCFDFC;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: var(--transition);
+    }
+
+    .signatory-role-card.highlight-approver {
+      background: #F4FAF6;
+      border-color: rgba(0, 133, 74, 0.35);
+    }
+
+    .signatory-role-card.highlight-rvp {
+      background: #FFFBEB;
+      border-color: rgba(246, 184, 0, 0.6);
+    }
+
+    .signatory-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .signatory-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .signatory-designation {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 1100px) {
+      .pr-ui-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pr-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Purchase Request</span>
+              <span class="badge badge-neutral">ANNEX "B" • Purchase Request</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>End-Users</strong></span>
+            </div>
+            <h1>Create &amp; Endorse Purchase Request</h1>
+            <p>Prepare your department's Purchase Request with automatic signatory routing and statutory document
+              checks, then endorse for recommending approval (Below ₱200k → Admin Officer III; ₱200k &amp; Above →
+              Division Chief).</p>
+          </div>
+
+          <div class="header-action-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Print PR
+            </button>
+            <button type="submit" form="prSystemForm" class="btn btn-primary" id="endorsePrBtn">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              <span id="endorsePrBtnLabel">Save &amp; Endorse to Admin Officer III</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Case Selector & Live Threshold Bar -->
+        <div class="card"
+          style="padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="procurementSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 340px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="approvalThresholdBanner">
+            <!-- Dynamically updated -->
+          </div>
+        </div>
+
+        <!-- ORVP Rejection / Return Remarks Banner (Shown when PR is returned by ORVP) -->
+        <div id="orvpReturnBanner"
+          style="display: none; margin-bottom: 20px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: #991B1B;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+              style="flex-shrink: 0; margin-top: 2px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div style="flex: 1;">
+              <div style="font-weight: 800; font-size: 0.94rem; margin-bottom: 4px;">Purchase Request Rejected /
+                Returned for Revision</div>
+              <div style="font-size: 0.85rem; line-height: 1.45;"><strong>Rejection Remarks:</strong> <span
+                  id="orvpReturnRemarksText"></span></div>
+              <div style="font-size: 0.76rem; margin-top: 4px; opacity: 0.85;" id="orvpReturnMeta"></div>
+
+              <!-- Full Snapshot of Submitted Descriptions & 6 Requirements Before Endorsement -->
+              <div id="orvpReturnSummaryBox"
+                style="margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: #FFFFFF; border: 1px solid var(--color-danger-border); color: var(--color-text); font-size: 0.8rem;">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN SYSTEM UI FORM -->
+        <form id="prSystemForm">
+
+          <!-- 1. Department & PR Metadata (Full Width) -->
+          <div class="pr-section-card pr-full-width">
+            <div class="pr-section-header">
+              <div class="pr-section-title">
+                <span class="pr-section-num">1</span>
+                Office &amp; Request Details
+              </div>
+              <span class="badge badge-info" id="prStatusBadge">Draft / Preparation</span>
+            </div>
+
+            <!-- APP Project Auto-Fill Selector -->
+            <div class="form-group"
+              style="background: #FAFDFB; padding: 14px 18px; border-radius: var(--radius-md); border: 1px dashed var(--color-brand-green); margin-bottom: 18px;">
+              <label class="form-label" for="prAppProjectSelector"
+                style="color: var(--color-brand-green); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span>Auto-Fill from FY 2026 APP Project:</span>
+                <span id="prAppCountLabel"
+                  style="font-size: 0.72rem; font-weight: 500; color: var(--color-text-muted);">Select an APP
+                  line</span>
+              </label>
+              <select id="prAppProjectSelector" class="form-input">
+                <option value="">-- Choose an APP Project to auto-fill descriptions &amp; details --</option>
+              </select>
+              <div id="prSelectedAppSummary"
+                style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: #FFFFFF; border: 1px solid var(--color-border); font-size: 0.76rem;">
+                <!-- Populated dynamically with APP Code, Mode, Total Budget, Requested, Remaining -->
+              </div>
+            </div>
+
+            <div class="pr-two-col">
+              <div class="form-group">
+                <label class="form-label" for="prDepartment">Department / Office *</label>
+                <input type="text" id="prDepartment" class="form-input"
+                  placeholder="e.g. PRO IX / Administrative Services Section" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prDivision">Division *</label>
+                <input type="text" id="prDivision" class="form-input"
+                  placeholder="e.g. Management Services Division (MSD)" required>
+              </div>
+            </div>
+
+            <div class="pr-two-col">
+              <div class="form-group">
+                <label class="form-label" for="prNumberInput">PR No.</label>
+                <input type="text" id="prNumberInput" class="form-input"
+                  placeholder="Auto-generated (e.g. PRO IX-2026-0001)"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prDateInput">Date *</label>
+                <input type="date" id="prDateInput" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="prModeOfProcurement">Mode of Procurement</label>
+              <input type="text" id="prModeOfProcurement" list="prProcurementModesList" class="form-input"
+                placeholder="Auto-filled from selected APP Project (editable)"
+                style="font-weight: 700; color: var(--color-deep-green);" required>
+              <datalist id="prProcurementModesList">
+                <option value="Small Value Procurement">
+                <option value="Public Bidding">
+                <option value="Direct Acquisition">
+                <option value="Direct Retail Purchase">
+                <option value="Direct Contracting">
+                <option value="Agency-to-Agency">
+                <option value="Lease of Real Property and Venue">
+              </datalist>
+            </div>
+          </div>
+
+          <!-- 2. Line Items & Estimated Cost (Full Width - matches Project Definition card width) -->
+          <div class="pr-section-card pr-full-width">
+            <div class="pr-section-header">
+              <div class="pr-section-title">
+                <span class="pr-section-num">2</span>
+                Requested Items &amp; Cost Breakdown
+                <span class="badge badge-success" id="prAppModeFilterBadge" style="font-size: 0.7rem; margin-left: 6px;">APP Items Only</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-accent" id="btnAddRowBtn">+ Add APP Item</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="pr-items-ui-table">
+                <thead>
+                  <tr>
+                    <th style="width: 50px; text-align: center;">No.</th>
+                    <th style="width: 120px;">Unit</th>
+                    <th style="min-width: 340px;">Item Description (FY 2026 APP Only) *</th>
+                    <th style="width: 90px;">Qty.</th>
+                    <th style="width: 155px;">Est. Unit Cost</th>
+                    <th style="width: 150px; text-align: right;">Est. Total Cost</th>
+                    <th style="width: 42px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="prItemsTbody">
+                  <!-- Populated dynamically with FY 2026 APP item selectors -->
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 0.78rem; color: var(--color-text-muted);">
+              <span><em>Note: Please see attached Terms of Reference / Technical Specifications</em></span>
+              <span style="letter-spacing: 1px; font-weight: 600;">x-x-x-NOTHING FOLLOWS-x-x-x</span>
+            </div>
+
+            <div class="pr-grand-total-bar">
+              <div>
+                <div
+                  style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">
+                  Grand Total (ABC)</div>
+                <div style="font-size: 0.8rem; color: var(--color-text-muted); font-weight: 600;"
+                  id="budgetLimitCheckText">Enter a valid Budget Limit</div>
+              </div>
+              <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-deep-green);"
+                id="prGrandTotalDisplay">
+                ₱0.00
+              </div>
+            </div>
+          </div>
+
+          <div class="pr-ui-grid">
+
+            <!-- LEFT COLUMN: BUDGET CODING & PURPOSE -->
+            <div>
+
+              <!-- 3. Budget Coding & Purpose -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">3</span>
+                    Budget Coding &amp; Purpose
+                  </div>
+                  <span class="badge badge-neutral" id="prBudgetStateBadge">Budget Coding: Budget Officer Only</span>
+                </div>
+
+                <div
+                  style="margin-bottom: 14px; padding: 10px 14px; border-radius: var(--radius-md); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 0.78rem; font-weight: 600;">
+                  🔒 <strong>Budget Officer Use Only:</strong> Budget Coding fields below are locked for End-Users and
+                  will be filled by the Budget Officer after you endorse this PR.
+                </div>
+
+                <div class="pr-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="prCobTrust">C.O.B / Trust <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prCobTrust" class="form-input" placeholder="To be filled by Budget Officer"
+                      disabled style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="prExpenseCode">Expense Code <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prExpenseCode" class="form-input"
+                      placeholder="To be filled by Budget Officer" disabled
+                      style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                </div>
+
+                <div class="pr-two-col">
+                  <div class="form-group">
+                    <label class="form-label" for="prChargeTo">Charge To <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="text" id="prChargeTo" class="form-input" placeholder="To be filled by Budget Officer"
+                      disabled style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="prBudgetLimit">Budget Limit (₱) <span
+                        style="font-size: 0.7rem; color: var(--color-text-muted);">(Budget Officer)</span></label>
+                    <input type="number" id="prBudgetLimit" class="form-input"
+                      placeholder="To be filled by Budget Officer" step="0.01" min="0" disabled
+                      style="background: #F1F5F9; cursor: not-allowed;">
+                  </div>
+                </div>
+
+                <div
+                  style="margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-md); background: #F8FAFC; border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem;">
+                  <span style="color: var(--color-text-muted); font-weight: 600;">Budget Availability Check:</span>
+                  <span id="prLimitCheckText" style="font-weight: 700; color: var(--color-text-muted);">Pending Budget
+                    Officer coding</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prOfficialPurpose">Purpose *</label>
+                  <textarea id="prOfficialPurpose" class="form-input" rows="3" required
+                    placeholder="Enter official procurement purpose and APP alignment..."></textarea>
+                </div>
+
+                <div class="pr-cert-banner">
+                  <strong>CY 2026 Certification (Budget Officer):</strong> We certify that the items and the
+                  corresponding amount listed above are based on the CY 2026 COB and within the approved 2026 APP. All
+                  items requested under this PR SHALL NOT, hereinafter, be available for realignment, unless cancelled
+                  within the prescribed period.
+                </div>
+
+                <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+                  <label class="checkbox-container" style="opacity: 0.65; cursor: not-allowed;">
+                    <input type="checkbox" id="prBudgetCertConfirmed" disabled>
+                    <span style="font-size: 0.82rem;">Budget Officer certification of budget coding accuracy &amp; CY
+                      2026 COB / APP fund availability (locked for End-User).</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: SIGNATORIES, ATTACHMENTS & ENDORSEMENT -->
+            <div>
+
+              <!-- 4. Dynamic Signatory Routing Card -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">4</span>
+                    Approval Signatories
+                  </div>
+                  <span class="badge badge-neutral">₱200k Rule</span>
+                </div>
+
+                <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 14px;">
+                  Signatories update automatically based on the <strong>Grand Total</strong> (Below ₱200,000.00 vs.
+                  ₱200,000.00 Above).
+                </p>
+
+                <!-- Prepared By -->
+                <div class="signatory-role-card">
+                  <div class="signatory-label">Prepared by</div>
+                  <div class="signatory-name" id="sigPreparedByName">ENGR. MARIA SANTOS</div>
+                  <div class="signatory-designation">End-User / IT Officer • <span id="sigPreparedDateDisplay">Nov 20,
+                      2026</span></div>
+                </div>
+
+                <!-- Recommending Approval -->
+                <div class="signatory-role-card">
+                  <div class="signatory-label">Recommending Approval</div>
+                  <div class="signatory-name" id="sigRecommendingName">FLORENCIO R. LUYAO JR.</div>
+                  <div class="signatory-designation" id="sigRecommendingRole">Division Chief, MSD</div>
+                </div>
+
+                <!-- Approved By -->
+                <div class="signatory-role-card highlight-rvp" id="approvedByCard">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <span class="signatory-label" style="margin-bottom: 0;">Approved By</span>
+                    <span class="badge badge-warning" id="sigThresholdPill">₱200,000.00 Above</span>
+                  </div>
+                  <div class="signatory-name" id="sigApprovedByName">PAOLO JOHANN C. PEREZ</div>
+                  <div class="signatory-designation" id="sigApprovedByRole">Regional Vice President</div>
+                </div>
+              </div>
+
+              <!-- 5. Statutory Supporting Documents & Endorsement -->
+              <div class="pr-section-card">
+                <div class="pr-section-header">
+                  <div class="pr-section-title">
+                    <span class="pr-section-num">5</span>
+                    Required Attachments &amp; Notes
+                  </div>
+                  <span class="badge badge-warning" id="attachmentsProgressBadge">0 / 6 Uploaded</span>
+                </div>
+
+                <p style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 14px;">
+                  Upload all 6 mandatory supporting documents before endorsing this PR for recommending approval.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"
+                  id="requiredDocsList">
+                  <!-- Doc 1 -->
+                  <div class="doc-upload-item" data-doc-key="appAmendment"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">1. PPMP *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileAppAmendment"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 2 -->
+                  <div class="doc-upload-item" data-doc-key="abcCertified"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">2. Approved
+                        Budget for the Contract (ABC) *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileAbc"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 3 -->
+                  <div class="doc-upload-item" data-doc-key="matrixOfCanvass"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">3. Matrix of
+                        Canvass *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileMatrix"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 4 -->
+                  <div class="doc-upload-item" data-doc-key="torTechnicalSpecs"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">4. Terms of
+                        Reference / Technical Specs (TOR/TS) *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileTor"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 5 -->
+                  <div class="doc-upload-item" data-doc-key="cafNoAmount"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">5. CAF *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileCaf"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Doc 6 -->
+                  <div class="doc-upload-item" data-doc-key="marketScoping"
+                    style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: #FCFDFC;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">6. Market
+                        Scoping *</div>
+                      <span class="badge badge-neutral doc-status-badge">Required</span>
+                    </div>
+                    <div
+                      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+                      <span class="doc-filename-text"
+                        style="font-size: 0.75rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No
+                        file selected</span>
+                      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                        <input type="file" class="doc-file-input" id="fileMarketScoping"
+                          accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.png" style="display: none;">
+                        <button type="button" class="btn btn-sm btn-accent btn-upload-doc">Upload File</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label class="form-label" for="prAdditionalNotes">PR Notes / Remarks for Approvers (Optional)</label>
+                  <textarea id="prAdditionalNotes" class="form-input" rows="3"
+                    placeholder="Add supporting notes, justification, or special instructions for Admin Officer III, Budget Officer, Division Chief, and ORVP..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="endorsePrBottomBtn"
+                  style="width: 100%; height: 46px;">
+                  Save &amp; Endorse PR to Admin Officer III
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/interactions.js?v=3"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('procurement-request');
+      renderTopbar();
+
+      const selector = document.getElementById('procurementSelector');
+      const prDateInput = document.getElementById('prDateInput');
+      const grandTotalDisplay = document.getElementById('prGrandTotalDisplay');
+      const thresholdBanner = document.getElementById('approvalThresholdBanner');
+      const budgetLimitCheckText = document.getElementById('budgetLimitCheckText');
+
+      // Signatory elements
+      const sigRecommendingName = document.getElementById('sigRecommendingName');
+      const sigRecommendingRole = document.getElementById('sigRecommendingRole');
+      const sigApprovedByName = document.getElementById('sigApprovedByName');
+      const sigApprovedByRole = document.getElementById('sigApprovedByRole');
+      const sigThresholdPill = document.getElementById('sigThresholdPill');
+      const approvedByCard = document.getElementById('approvedByCard');
+
+      document.getElementById('sigPreparedDateDisplay').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      const appIdParam = urlParams.get('app_id');
+
+      function populatePrSelector(preferredId = '') {
+        const pendingRecords = window.workflowStore.getRecords().filter(r => canActOnStep(r, 2));
+        if (pendingRecords.length === 0) {
+          selector.innerHTML = `<option value="">-- No Pending Purchase Requests --</option>`;
+          selector.value = '';
+          return pendingRecords;
+        }
+        selector.innerHTML = pendingRecords.map(r => `
+          <option value="${r.id}">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title.substring(0, 32)}...</option>
+        `).join('');
+        if (preferredId && pendingRecords.some(r => r.id === preferredId)) {
+          selector.value = preferredId;
+        }
+        return pendingRecords;
+      }
+
+      const pendingPrRecords = populatePrSelector(queryId || '');
+
+      function recalculatePR() {
+        const rows = document.querySelectorAll('#prItemsTbody tr');
+        let grandTotal = 0;
+
+        rows.forEach((row, idx) => {
+          row.cells[0].textContent = idx + 1;
+          const qtyInput = row.querySelector('.item-qty');
+          const costInput = row.querySelector('.item-unitcost');
+          const totalCell = row.querySelector('.item-row-total');
+
+          if (qtyInput && costInput && totalCell) {
+            const q = parseFloat(qtyInput.value) || 0;
+            const c = parseFloat(costInput.value) || 0;
+            const subtotal = q * c;
+            grandTotal += subtotal;
+            totalCell.textContent = subtotal > 0 ? formatCurrency(subtotal) : '₱0.00';
+          }
+        });
+
+        grandTotalDisplay.textContent = formatCurrency(grandTotal);
+
+        // Budget Limit validation indicator (from PR Budget Limit input, APP Remaining Budget, or Step 3 Budget Officer)
+        const activeRecord = window.workflowStore.getRecordById(selector.value);
+        const inputLimitVal = parseFloat(document.getElementById('prBudgetLimit')?.value) || 0;
+        const limitVal = inputLimitVal || parseFloat(
+          activeRecord?.step3Data?.budgetLimit ||
+          activeRecord?.step2Data?.budgetLimit ||
+          appPrefillMeta?.remaining ||
+          appPrefillMeta?.budgetLimit ||
+          activeRecord?.step2Data?.suggestedBudgetMeta?.remaining ||
+          activeRecord?.step2Data?.suggestedBudgetMeta?.budgetLimit
+        ) || 0;
+        const limitSourceLabel = inputLimitVal > 0
+          ? 'budget limit'
+          : (activeRecord?.step3Data?.budgetLimit
+            ? 'authorized budget limit'
+            : (appPrefillMeta?.appCode ? `${appPrefillMeta.appCode} APP remaining budget` : 'APP budget limit'));
+
+        const prLimitCheckEl = document.getElementById('prLimitCheckText');
+        if (limitVal > 0 && grandTotal > limitVal) {
+          const msg = `Exceeds ${limitSourceLabel} (${formatCurrency(limitVal)}) by ${formatCurrency(grandTotal - limitVal)}!`;
+          budgetLimitCheckText.textContent = msg;
+          budgetLimitCheckText.style.color = 'var(--color-danger)';
+          if (prLimitCheckEl) {
+            prLimitCheckEl.textContent = msg;
+            prLimitCheckEl.style.color = 'var(--color-danger)';
+          }
+        } else if (limitVal > 0) {
+          const remMsg = `Within ${limitSourceLabel} (${formatCurrency(limitVal - grandTotal)} remaining)`;
+          budgetLimitCheckText.textContent = remMsg;
+          budgetLimitCheckText.style.color = 'var(--color-brand-green)';
+          if (prLimitCheckEl) {
+            prLimitCheckEl.textContent = remMsg;
+            prLimitCheckEl.style.color = 'var(--color-brand-green)';
+          }
+        } else {
+          budgetLimitCheckText.textContent = 'Enter a valid Budget Limit';
+          budgetLimitCheckText.style.color = 'var(--color-text-muted)';
+          if (prLimitCheckEl) {
+            prLimitCheckEl.textContent = 'Enter a valid Budget Limit';
+            prLimitCheckEl.style.color = 'var(--color-text-muted)';
+          }
+        }
+
+        // Dynamic Signatory Rule (< ₱200k vs >= ₱200k)
+        const isAbove200k = grandTotal >= 200000;
+        const topBtnLabel = document.getElementById('endorsePrBtnLabel');
+        const bottomBtn = document.getElementById('endorsePrBottomBtn');
+
+        if (isAbove200k) {
+          sigRecommendingName.textContent = "FLORENCIO R. LUYAO JR.";
+          sigRecommendingRole.textContent = "Division Chief, MSD";
+          sigApprovedByName.textContent = "PAOLO JOHANN C. PEREZ";
+          sigApprovedByRole.textContent = "Regional Vice President";
+
+          sigThresholdPill.className = "badge badge-warning";
+          sigThresholdPill.textContent = "₱200,000.00 Above";
+          approvedByCard.className = "signatory-role-card highlight-rvp";
+
+          if (topBtnLabel) topBtnLabel.textContent = "Save & Endorse to Division Chief";
+          if (bottomBtn) bottomBtn.textContent = "Save & Endorse PR to Division Chief (Recommending Approval)";
+
+          thresholdBanner.innerHTML = `
+            <span class="badge badge-warning" style="font-size: 0.82rem; padding: 6px 12px;">
+              <strong>${formatCurrency(grandTotal)} (≥ ₱200k)</strong> → Endorsed to <strong>Division Chief (Recommending)</strong> → Budget Officer → <strong>ORVP</strong>
+            </span>
+          `;
+        } else {
+          sigRecommendingName.textContent = "PILAR T. AIZON";
+          sigRecommendingRole.textContent = "Admin. Officer III";
+          sigApprovedByName.textContent = "FLORENCIO R. LUYAO JR.";
+          sigApprovedByRole.textContent = "Division Chief, MSD";
+
+          sigThresholdPill.className = "badge badge-success";
+          sigThresholdPill.textContent = "Below ₱200,000.00";
+          approvedByCard.className = "signatory-role-card highlight-approver";
+
+          if (topBtnLabel) topBtnLabel.textContent = "Save & Endorse to Admin Officer III";
+          if (bottomBtn) bottomBtn.textContent = "Save & Endorse PR to Admin Officer III (Recommending Approval)";
+
+          thresholdBanner.innerHTML = `
+            <span class="badge badge-success" style="font-size: 0.82rem; padding: 6px 12px;">
+              <strong>${formatCurrency(grandTotal)} (&lt; ₱200k)</strong> → Endorsed to <strong>Admin Officer III (Recommending)</strong> → Budget Officer → <strong>Division Chief</strong>
+            </span>
+          `;
+        }
+
+        return grandTotal;
+      }
+
+      // APP-Only Line Item Helpers (End-Users can only select items present in FY 2026 APP)
+      function formatAppItemLabel(appItem) {
+        if (!appItem) return '';
+        const fullDesc = appItem.item.toLowerCase().includes(appItem.projectTitle.toLowerCase())
+          ? appItem.item
+          : `${appItem.projectTitle}: ${appItem.item}`;
+        return appItem.remarks ? `${fullDesc} (${appItem.remarks})` : fullDesc;
+      }
+
+      function findMatchingAppItem(appId, itemText = '') {
+        if (typeof appData === 'undefined') return null;
+        if (appId) {
+          const byId = appData.find(a => String(a.id) === String(appId));
+          if (byId) return byId;
+        }
+        const needle = (itemText || '').toLowerCase().trim();
+        if (!needle) return null;
+        return appData.find(a =>
+          formatAppItemLabel(a).toLowerCase() === needle ||
+          a.item.toLowerCase() === needle ||
+          needle.includes(a.item.toLowerCase()) ||
+          needle.includes(a.code.toLowerCase())
+        ) || null;
+      }
+
+      function normalizeMode(m = '') {
+        return String(m || '').trim().toLowerCase();
+      }
+
+      function getActivePrProcurementMode() {
+        const modeInputVal = (document.getElementById('prModeOfProcurement')?.value || '').trim();
+        if (modeInputVal) return modeInputVal;
+        if (typeof appData !== 'undefined') {
+          const firstSel = Array.from(document.querySelectorAll('.item-app-select'))
+            .map(s => s.value)
+            .find(Boolean);
+          if (firstSel) {
+            const found = appData.find(a => String(a.id) === String(firstSel));
+            if (found && found.procurementMode) return found.procurementMode;
+          }
+        }
+        return appPrefillMeta?.procurementMode || '';
+      }
+
+      function updateAppModeBadge(modeStr = '') {
+        const badge = document.getElementById('prAppModeFilterBadge');
+        if (!badge) return;
+        badge.textContent = modeStr
+          ? `APP Items Only • Same Mode (${modeStr})`
+          : 'APP Items Only • Same Procurement Method';
+      }
+
+      function buildAppItemOptionsHtml(selectedAppId = '', filterMode = '') {
+        const list = (typeof appData !== 'undefined' && Array.isArray(appData)) ? appData : [];
+        const normFilter = normalizeMode(filterMode);
+        const filteredList = normFilter
+          ? list.filter(a => normalizeMode(a.procurementMode) === normFilter)
+          : list;
+
+        const placeholder = normFilter
+          ? (filteredList.length > 0
+            ? `-- Select FY 2026 APP item (${filterMode} only) --`
+            : `-- No FY 2026 APP items match "${filterMode}" --`)
+          : '-- Select item from FY 2026 APP --';
+
+        const options = filteredList.map(a => {
+          const avail = (a.remaining !== undefined && a.remaining > 0) ? a.remaining : a.budget;
+          const isSel = String(a.id) === String(selectedAppId) ? 'selected' : '';
+          return `<option value="${a.id}" ${isSel}>${a.code} — ${a.item} [${a.procurementMode}] (₱${Number(avail).toLocaleString('en-PH', { minimumFractionDigits: 2 })})</option>`;
+        }).join('');
+
+        return `<option value="">${placeholder}</option>${options}`;
+      }
+
+      function buildAppItemSelectHtml(selectedAppId = '', filterMode = '') {
+        return `
+          <select class="form-input item-desc item-app-select" required>
+            ${buildAppItemOptionsHtml(selectedAppId, filterMode)}
+          </select>
+        `;
+      }
+
+      function refreshAppItemSelectsForMode(clearMismatched = false) {
+        const activeMode = getActivePrProcurementMode();
+        const normActive = normalizeMode(activeMode);
+        updateAppModeBadge(activeMode);
+
+        let clearedCount = 0;
+        document.querySelectorAll('#prItemsTbody tr').forEach(row => {
+          const sel = row.querySelector('.item-app-select');
+          if (!sel) return;
+          const currentVal = sel.value;
+          let keepVal = currentVal;
+          if (currentVal && normActive && typeof appData !== 'undefined') {
+            const matched = appData.find(a => String(a.id) === String(currentVal));
+            if (matched && normalizeMode(matched.procurementMode) !== normActive) {
+              if (clearMismatched) {
+                keepVal = '';
+                clearedCount++;
+                const costInput = row.querySelector('.item-unitcost');
+                if (costInput) costInput.value = '';
+              }
+            }
+          }
+          sel.innerHTML = buildAppItemOptionsHtml(keepVal, activeMode);
+          sel.value = keepVal;
+        });
+
+        if (clearedCount > 0) {
+          recalculatePR();
+        }
+      }
+
+      function buildPrItemRowHtml(rowNum, opts = {}) {
+        const matched = findMatchingAppItem(opts.appId, opts.item);
+        const selId = matched ? matched.id : (opts.appId || '');
+        const filterMode = opts.filterMode !== undefined ? opts.filterMode : (matched?.procurementMode || getActivePrProcurementMode());
+        const unitVal = (opts.unit || 'Lot / Unit').replace(/"/g, '&quot;');
+        const qtyVal = opts.qty !== undefined && opts.qty !== '' ? opts.qty : 1;
+        const costVal = opts.unitCost !== undefined && opts.unitCost !== '' ? opts.unitCost : '';
+        return `
+          <tr>
+            <td style="text-align: center; font-weight: 700; color: var(--color-deep-green);">${rowNum}</td>
+            <td><input type="text" class="form-input item-unit" value="${unitVal}" placeholder="Unit" required></td>
+            <td>${buildAppItemSelectHtml(selId, filterMode)}</td>
+            <td><input type="number" class="form-input item-qty" value="${qtyVal}" placeholder="1" min="1" required></td>
+            <td><input type="number" class="form-input item-unitcost" value="${costVal}" placeholder="0.00" step="any" min="0" required></td>
+            <td class="amount-cell text-deep item-row-total" style="text-align: right;">₱0.00</td>
+            <td style="text-align: center;"><button type="button" class="btn-remove-row" style="color: var(--color-danger); font-weight: 700;" title="Remove">✕</button></td>
+          </tr>
+        `;
+      }
+
+      // Add APP item row (strictly filtered to the PR's active Mode of Procurement)
+      document.getElementById('btnAddRowBtn').addEventListener('click', () => {
+        const tbody = document.getElementById('prItemsTbody');
+        const activeMode = getActivePrProcurementMode();
+
+        if (activeMode && typeof appData !== 'undefined') {
+          const matchingItems = appData.filter(a => normalizeMode(a.procurementMode) === normalizeMode(activeMode));
+          if (matchingItems.length === 0) {
+            alert(`No FY 2026 APP items are listed under "${activeMode}". Added items must share the same Mode of Procurement.`);
+            return;
+          }
+        }
+
+        const nextNum = tbody.querySelectorAll('tr').length + 1;
+        const temp = document.createElement('tbody');
+        temp.innerHTML = buildPrItemRowHtml(nextNum, { unit: 'Lot / Unit', qty: 1, unitCost: '', filterMode: activeMode });
+        tbody.appendChild(temp.firstElementChild);
+        attachRowEvents();
+        updateAppModeBadge(activeMode);
+        recalculatePR();
+      });
+
+      function onAppItemRowChange(e) {
+        const select = e.target;
+        const row = select.closest('tr');
+        if (!row || typeof appData === 'undefined') return;
+        const found = appData.find(a => String(a.id) === String(select.value));
+        const unitInput = row.querySelector('.item-unit');
+        const costInput = row.querySelector('.item-unitcost');
+
+        if (found) {
+          const modeEl = document.getElementById('prModeOfProcurement');
+          const existingMode = (modeEl?.value || '').trim();
+          if (existingMode && normalizeMode(existingMode) !== normalizeMode(found.procurementMode)) {
+            alert(`Mode Mismatch: "${found.code} — ${found.item}" uses "${found.procurementMode}", which does not match this PR's Mode of Procurement ("${existingMode}"). All items in a PR must share the same procurement method.`);
+            select.value = '';
+            if (costInput) costInput.value = '';
+            recalculatePR();
+            return;
+          }
+
+          const avail = (found.remaining !== undefined && found.remaining > 0) ? found.remaining : found.budget;
+          if (unitInput && !unitInput.value.trim()) unitInput.value = 'Lot / Unit';
+          if (costInput) costInput.value = avail;
+
+          // Auto-fill header fields if still empty (e.g. user picked APP item directly in table)
+          const deptEl = document.getElementById('prDepartment');
+          const divEl = document.getElementById('prDivision');
+          const purEl = document.getElementById('prOfficialPurpose');
+          if (deptEl && !deptEl.value.trim()) deptEl.value = `PRO IX / ${found.office}`;
+          if (divEl && !divEl.value.trim()) divEl.value = deriveDivisionFromOffice(found.office);
+          if (modeEl && !modeEl.value.trim()) modeEl.value = found.procurementMode || '';
+          if (purEl && !purEl.value.trim()) {
+            const label = formatAppItemLabel(found);
+            purEl.value = `Requisition for ${label} under authorized FY 2026 APP (${found.code}) for ${found.office}.`;
+          }
+          if (!appPrefillMeta) {
+            appPrefillMeta = {
+              appId: found.id,
+              appCode: found.code,
+              title: formatAppItemLabel(found),
+              category: found.category,
+              office: found.office,
+              procurementMode: found.procurementMode,
+              cobTrust: `${found.fundSource} FY 2026`,
+              chargeTo: `PRO IX - ${found.office}`,
+              budgetLimit: found.budget,
+              requested: found.requested || 0,
+              remaining: avail,
+              purpose: purEl ? purEl.value : ''
+            };
+            if (prAppSelector && !prAppSelector.value) prAppSelector.value = String(found.id);
+            renderSelectedAppSummary(found);
+          }
+          // Lock other item dropdowns to this same procurement method
+          refreshAppItemSelectsForMode(false);
+        } else if (costInput) {
+          costInput.value = '';
+        }
+        recalculatePR();
+      }
+
+      document.getElementById('prModeOfProcurement')?.addEventListener('change', () => {
+        refreshAppItemSelectsForMode(true);
+      });
+
+      function attachRowEvents() {
+        document.querySelectorAll('.item-qty, .item-unitcost').forEach(input => {
+          input.removeEventListener('input', recalculatePR);
+          input.addEventListener('input', recalculatePR);
+        });
+
+        document.querySelectorAll('.item-app-select').forEach(sel => {
+          sel.removeEventListener('change', onAppItemRowChange);
+          sel.addEventListener('change', onAppItemRowChange);
+        });
+
+        document.querySelectorAll('.btn-remove-row').forEach(btn => {
+          btn.onclick = function () {
+            const tbody = document.getElementById('prItemsTbody');
+            if (tbody.querySelectorAll('tr').length <= 1) {
+              alert("At least one APP item row is required.");
+              return;
+            }
+            this.closest('tr').remove();
+            recalculatePR();
+          };
+        });
+      }
+
+      attachRowEvents();
+
+      // Auto-generate sequential PR Number (e.g. PRO IX-2026-0001, PRO IX-2026-0002, ...)
+      function generateNextPrNumber() {
+        if (window.workflowStore && typeof window.workflowStore.generateNextPrNumber === 'function') {
+          return window.workflowStore.generateNextPrNumber();
+        }
+        const year = new Date().getFullYear();
+        return `PRO IX-${year}-0001`;
+      }
+
+      // APP Project Auto-Fill (both from Dashboard ?app_id= and from PR page APP selector)
+      let appPrefillMeta = null;
+      const prAppSelector = document.getElementById('prAppProjectSelector');
+
+      function deriveDivisionFromOffice(office = '') {
+        if (office.includes('Public Affairs')) return 'Office of the Regional Vice President (ORVP)';
+        if (office.includes('Service Office')) return 'Field Operations Division (FOD)';
+        if (office.includes('Collection') || office.includes('Fund Management')) return 'Fund Management & Collection Division';
+        return 'Management Services Division (MSD)';
+      }
+
+      function renderSelectedAppSummary(foundApp) {
+        const box = document.getElementById('prSelectedAppSummary');
+        if (!box) return;
+        if (!foundApp) {
+          box.style.display = 'none';
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Code / Ref</div>
+              <div style="font-weight: 800; color: var(--color-deep-green);">${foundApp.code}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Mode</div>
+              <div style="font-weight: 700; color: var(--color-text);">${foundApp.procurementMode}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Total Budget</div>
+              <div style="font-weight: 700; color: var(--color-deep-green);">${formatCurrency(foundApp.budget)}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Requested</div>
+              <div style="font-weight: 700; color: #64748B;">${formatCurrency(foundApp.requested || 0)}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700;">Remaining</div>
+              <div style="font-weight: 800; color: ${(foundApp.remaining || 0) > 0 ? 'var(--color-brand-green)' : 'var(--color-danger)'};">${formatCurrency(foundApp.remaining ?? foundApp.budget)}</div>
+            </div>
+          </div>
+        `;
+        box.style.display = 'block';
+      }
+
+      function applyAppProjectToPr(foundApp) {
+        if (!foundApp) return;
+
+        const fullDesc = foundApp.item.toLowerCase().includes(foundApp.projectTitle.toLowerCase())
+          ? foundApp.item
+          : `${foundApp.projectTitle}: ${foundApp.item}`;
+        const itemDescription = foundApp.remarks ? `${fullDesc} (${foundApp.remarks})` : fullDesc;
+        const availableAmount = (foundApp.remaining !== undefined && foundApp.remaining > 0)
+          ? foundApp.remaining
+          : foundApp.budget;
+
+        const prNumEl = document.getElementById('prNumberInput');
+        if (prNumEl && !prNumEl.value.trim()) {
+          prNumEl.value = generateNextPrNumber();
+        }
+        document.getElementById('prDepartment').value = `PRO IX / ${foundApp.office}`;
+        document.getElementById('prDivision').value = deriveDivisionFromOffice(foundApp.office);
+        if (!prDateInput.value) prDateInput.valueAsDate = new Date();
+
+        document.getElementById('prModeOfProcurement').value = foundApp.procurementMode || '';
+
+        appPrefillMeta = {
+          appId: foundApp.id,
+          appCode: foundApp.code,
+          title: fullDesc,
+          category: foundApp.category,
+          office: foundApp.office,
+          procurementMode: foundApp.procurementMode,
+          cobTrust: `${foundApp.fundSource} FY 2026`,
+          chargeTo: `PRO IX - ${foundApp.office}`,
+          budgetLimit: foundApp.budget,
+          requested: foundApp.requested || 0,
+          remaining: availableAmount,
+          purpose: `Requisition for ${fullDesc} under authorized FY 2026 APP (${foundApp.code}) for ${foundApp.office}.${foundApp.remarks ? ' ' + foundApp.remarks : ''}`
+        };
+
+        renderSelectedAppSummary(foundApp);
+
+        // Auto-fill Purpose only (Budget Coding fields stay locked for Budget Officer)
+        const purEl = document.getElementById('prOfficialPurpose');
+        const budBadge = document.getElementById('prBudgetStateBadge');
+        if (purEl) purEl.value = appPrefillMeta.purpose;
+        if (budBadge) budBadge.textContent = 'Budget Officer Only';
+
+        const tbody = document.getElementById('prItemsTbody');
+        tbody.innerHTML = buildPrItemRowHtml(1, {
+          unit: 'Lot / Unit',
+          appId: foundApp.id,
+          item: itemDescription,
+          qty: 1,
+          unitCost: availableAmount,
+          filterMode: foundApp.procurementMode
+        });
+        attachRowEvents();
+        updateAppModeBadge(foundApp.procurementMode);
+        document.getElementById('prStatusBadge').textContent = `APP Auto-Filled (${foundApp.code})`;
+
+        // Unlock submit buttons when an APP Project is chosen by End-User to initiate a PR
+        if (!selector.value) {
+          ['#endorsePrBtn', '#prSystemForm button[type="submit"]'].forEach(sel => {
+            document.querySelectorAll(sel).forEach(btn => {
+              btn.disabled = false;
+              btn.style.opacity = '';
+              btn.style.cursor = '';
+              btn.title = '';
+            });
+          });
+          const gateBanner = document.getElementById('stepGateNoticeBanner');
+          if (gateBanner) gateBanner.style.display = 'none';
+        }
+
+        recalculatePR();
+      }
+
+      if (prAppSelector && typeof appData !== 'undefined') {
+        const countLabel = document.getElementById('prAppCountLabel');
+        if (countLabel) countLabel.textContent = `${appData.length} APP Projects`;
+
+        prAppSelector.innerHTML = `<option value="">-- Choose an APP Project to auto-fill descriptions &amp; details --</option>` +
+          appData.map(item => `
+            <option value="${item.id}">${item.code} — ${item.item} (${item.office} • ₱${item.budget.toLocaleString('en-PH', { minimumFractionDigits: 2 })})</option>
+          `).join('');
+
+        prAppSelector.addEventListener('change', () => {
+          const val = prAppSelector.value;
+          if (!val) {
+            appPrefillMeta = null;
+            if (!selector.value) clearPrForm();
+            return;
+          }
+          const found = appData.find(a => a.id === parseInt(val, 10));
+          if (found) applyAppProjectToPr(found);
+        });
+      }
+
+      function loadCase(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        if (prAppSelector) prAppSelector.value = r.appItemId ? String(r.appItemId) : '';
+        let matchedAppForMode = null;
+        if (r.appItemId && typeof appData !== 'undefined') {
+          matchedAppForMode = appData.find(a => a.id === parseInt(r.appItemId, 10));
+          renderSelectedAppSummary(matchedAppForMode || null);
+        } else {
+          renderSelectedAppSummary(null);
+        }
+        document.getElementById('prNumberInput').value = (r.prNumber && r.prNumber !== 'Pending Assignment')
+          ? r.prNumber
+          : generateNextPrNumber();
+        document.getElementById('prDepartment').value = r.requestingOffice || 'PRO IX / Administrative Services Section';
+        if (r.step2Data && r.step2Data.division) {
+          document.getElementById('prDivision').value = r.step2Data.division;
+        }
+        if (r.step2Data && r.step2Data.date) {
+          document.getElementById('prDateInput').value = r.step2Data.date;
+        }
+        document.getElementById('prModeOfProcurement').value = matchedAppForMode?.procurementMode || r.procurementMethod || '';
+        document.getElementById('prStatusBadge').textContent = r.status;
+
+        // Display Budget Coding read-only ONLY if already coded by Budget Officer (Step 3); otherwise keep blank & locked
+        const codedByBo = r.step3Data || null;
+        const sugMeta = r.step2Data?.suggestedBudgetMeta || {};
+        document.getElementById('prCobTrust').value = codedByBo?.cobTrust || '';
+        document.getElementById('prExpenseCode').value = codedByBo?.expenseCode || '';
+        document.getElementById('prChargeTo').value = codedByBo?.chargeTo || '';
+        document.getElementById('prBudgetLimit').value = codedByBo?.budgetLimit || '';
+        document.getElementById('prOfficialPurpose').value = r.purpose || r.step2Data?.purpose || sugMeta.purpose || '';
+        const notesEl = document.getElementById('prAdditionalNotes');
+        if (notesEl) notesEl.value = r.step2Data?.notes || '';
+        document.getElementById('prBudgetCertConfirmed').checked = !!codedByBo;
+        const budBadge = document.getElementById('prBudgetStateBadge');
+        if (budBadge) budBadge.textContent = codedByBo ? 'Coded by Budget Officer (Read-Only)' : 'Budget Officer Only';
+
+        if (r.step2Data && r.step2Data.lineItems && r.step2Data.lineItems.length > 0) {
+          const tbody = document.getElementById('prItemsTbody');
+          tbody.innerHTML = r.step2Data.lineItems.map((it, idx) => buildPrItemRowHtml(idx + 1, {
+            unit: it.unit || 'Lot / Unit',
+            appId: it.appId || (idx === 0 ? r.appItemId : ''),
+            item: it.item || '',
+            qty: it.qty || 1,
+            unitCost: it.unitCost || 0
+          })).join('');
+          attachRowEvents();
+        } else if (r.title) {
+          const tbody = document.getElementById('prItemsTbody');
+          tbody.innerHTML = buildPrItemRowHtml(1, {
+            unit: 'Lot / Unit',
+            appId: r.appItemId || '',
+            item: r.title,
+            qty: 1,
+            unitCost: r.abc || 0
+          });
+          attachRowEvents();
+        }
+        updateAppModeBadge(getActivePrProcurementMode());
+
+        // Restore previously uploaded attachments if revising a returned PR
+        Object.keys(uploadedDocs).forEach(k => setUploadedDoc(k, ''));
+        if (r.step2Data && r.step2Data.attachments) {
+          Object.entries(r.step2Data.attachments).forEach(([k, val]) => {
+            if (typeof val === 'string' && val) {
+              setUploadedDoc(k, val, r.step2Data.attachmentDataUrls?.[k] || '');
+            }
+          });
+        }
+
+        // Pre-populate Matrix of Canvass if uploaded in Step 1
+        if (!uploadedDocs.matrixOfCanvass && r.step1Data && r.step1Data.matrixFileName) {
+          setUploadedDoc('matrixOfCanvass', r.step1Data.matrixFileName);
+        }
+
+        // Show ORVP / Division Chief Rejection Banner + Full Prior Submitted Requirements & Descriptions
+        const returnBanner = document.getElementById('orvpReturnBanner');
+        const summaryBox = document.getElementById('orvpReturnSummaryBox');
+        if (returnBanner) {
+          if ((r.returnedByOrvp || r.disapproved) && r.disapprovalRemarks) {
+            const rejectedBy = r.step5Data?.approvedBy || r.divisionChiefApproval?.approvedBy || 'ORVP';
+            const rejectedDate = r.step5Data?.approvalDate || r.divisionChiefApproval?.approvedDate || '';
+            document.getElementById('orvpReturnRemarksText').textContent = r.disapprovalRemarks;
+            document.getElementById('orvpReturnMeta').textContent = `Returned by ${rejectedBy}${rejectedDate ? ' on ' + rejectedDate : ''}. All previously submitted item descriptions and attached requirements are loaded below for your review and revision.`;
+
+            const priorItems = (r.step2Data && r.step2Data.lineItems && r.step2Data.lineItems.length > 0)
+              ? r.step2Data.lineItems
+              : [{ unit: 'Lot / Unit', item: r.title || '—', qty: 1, unitCost: r.abc || 0, totalCost: r.abc || 0 }];
+
+            const docLabels = [
+              { key: 'appAmendment', label: '1. PPMP' },
+              { key: 'abcCertified', label: '2. Approved Budget for the Contract (ABC)' },
+              { key: 'matrixOfCanvass', label: '3. Matrix of Canvass' },
+              { key: 'torTechnicalSpecs', label: '4. Terms of Reference / Technical Specs (TOR/TS)' },
+              { key: 'cafNoAmount', label: '5. CAF' },
+              { key: 'marketScoping', label: '6. Market Scoping' }
+            ];
+
+            if (summaryBox) {
+              summaryBox.innerHTML = `
+                <div style="font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.4px;">
+                  Submitted PR Details &amp; Requirements Before Rejection
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--color-border);">
+                  <div><span class="text-muted">Department:</span><br><strong>${r.requestingOffice || '—'}</strong></div>
+                  <div><span class="text-muted">Division / Mode:</span><br><strong>${r.step2Data?.division || '—'} • ${r.procurementMethod || '—'}</strong></div>
+                  <div><span class="text-muted">Submitted Grand Total:</span><br><strong style="color: var(--color-deep-green);">${formatCurrency(r.abc)}</strong></div>
+                </div>
+                ${r.purpose ? `<div style="margin-bottom: 10px;"><span class="text-muted">Purpose:</span> <strong>${r.purpose}</strong></div>` : ''}
+                <div style="margin-bottom: 10px;">
+                  <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 4px;">Item Descriptions Submitted:</div>
+                  <ul style="margin: 0 0 0 18px; line-height: 1.5;">
+                    ${priorItems.map((it, idx) => `
+                      <li><strong>#${idx + 1}:</strong> ${it.item} — ${it.qty} ${it.unit} × ${formatCurrency(it.unitCost)} = <strong>${formatCurrency(it.totalCost || (it.qty * it.unitCost))}</strong></li>
+                    `).join('')}
+                  </ul>
+                </div>
+                <div>
+                  <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 6px;">Supporting Requirements Submitted (6 Mandatory Documents):</div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    ${docLabels.map(d => {
+                const f = r.step2Data?.attachments?.[d.key] || uploadedDocs[d.key] || '';
+                return `
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #FAFDFB;">
+                          <span style="font-weight: 600;">${d.label}</span>
+                          <span class="badge ${f ? 'badge-success' : 'badge-danger'}" style="max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${f || 'Missing'}">${f ? '✓ ' + f : 'Missing'}</span>
+                        </div>
+                      `;
+              }).join('')}
+                  </div>
+                </div>
+              `;
+            }
+
+            returnBanner.style.display = 'block';
+          } else {
+            returnBanner.style.display = 'none';
+          }
+        }
+        enforceStepGate(r, 2, ['#endorsePrBtn', '#prSystemForm button[type="submit"]']);
+        recalculatePR();
+      }
+
+      // Required Document Upload Handlers
+      const uploadedDocs = {
+        appAmendment: '',
+        abcCertified: '',
+        matrixOfCanvass: '',
+        torTechnicalSpecs: '',
+        cafNoAmount: '',
+        marketScoping: ''
+      };
+      const uploadedDocDataUrls = {};
+      const pendingUploadFiles = {};
+
+      function setUploadedDoc(key, filename, dataUrl = '') {
+        uploadedDocs[key] = filename;
+        if (dataUrl) uploadedDocDataUrls[key] = dataUrl;
+        const container = document.querySelector(`.doc-upload-item[data-doc-key="${key}"]`);
+        if (!container) return;
+        const badge = container.querySelector('.doc-status-badge');
+        const text = container.querySelector('.doc-filename-text');
+        const btn = container.querySelector('.btn-upload-doc');
+        const btnGroup = btn.parentElement;
+
+        let viewBtn = btnGroup.querySelector('.btn-view-doc');
+        if (filename) {
+          badge.className = 'badge badge-success doc-status-badge';
+          badge.textContent = '✓ Attached';
+          text.textContent = filename;
+          text.style.color = 'var(--color-deep-green)';
+          text.style.fontWeight = '600';
+          btn.textContent = 'Replace';
+          container.style.borderColor = 'rgba(0, 133, 74, 0.35)';
+          container.style.background = '#F4FAF6';
+
+          if (!viewBtn) {
+            viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'btn btn-sm btn-secondary btn-view-doc';
+            viewBtn.textContent = 'View';
+            viewBtn.addEventListener('click', () => openUploadedRequirement(key));
+            btnGroup.insertBefore(viewBtn, btn);
+          }
+        } else {
+          badge.className = 'badge badge-neutral doc-status-badge';
+          badge.textContent = 'Required';
+          text.textContent = 'No file selected';
+          text.style.color = 'var(--color-text-muted)';
+          text.style.fontWeight = '400';
+          btn.textContent = 'Upload File';
+          container.style.borderColor = 'var(--color-border)';
+          container.style.background = '#FCFDFC';
+          if (viewBtn) viewBtn.remove();
+        }
+
+        const count = Object.values(uploadedDocs).filter(Boolean).length;
+        const progressBadge = document.getElementById('attachmentsProgressBadge');
+        if (progressBadge) {
+          progressBadge.textContent = `${count} / 6 Uploaded`;
+          progressBadge.className = count === 6 ? 'badge badge-success' : 'badge badge-warning';
+        }
+      }
+
+      async function openUploadedRequirement(key) {
+        const activeId = selector.value;
+        const filename = uploadedDocs[key];
+        if (activeId && window.workflowStore.getAttachmentFile) {
+          const stored = await window.workflowStore.getAttachmentFile(activeId, key);
+          if (stored && stored.buffer) {
+            const blob = new Blob([stored.buffer], { type: stored.type || 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.download = stored.name || filename || 'requirement';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+          }
+        }
+        if (uploadedDocDataUrls[key]) {
+          const a = document.createElement('a');
+          a.href = uploadedDocDataUrls[key];
+          a.target = '_blank';
+          a.download = filename || 'requirement';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          return;
+        }
+        alert(`Attached Requirement File: ${filename || 'Not found'}`);
+      }
+
+      document.querySelectorAll('.doc-upload-item').forEach(item => {
+        const key = item.getAttribute('data-doc-key');
+        const fileInput = item.querySelector('.doc-file-input');
+        const uploadBtn = item.querySelector('.btn-upload-doc');
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async () => {
+          if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            pendingUploadFiles[key] = file;
+            const activeId = selector.value;
+            if (activeId && window.workflowStore.saveAttachmentFile) {
+              await window.workflowStore.saveAttachmentFile(activeId, key, file);
+            }
+            if (file.size <= 400 * 1024) {
+              const reader = new FileReader();
+              reader.onload = (ev) => setUploadedDoc(key, file.name, ev.target.result);
+              reader.readAsDataURL(file);
+            } else {
+              setUploadedDoc(key, file.name);
+            }
+          }
+        });
+      });
+
+      function unlockPrSubmitButtons() {
+        ['#endorsePrBtn', '#endorsePrBottomBtn', '#prSystemForm button[type="submit"]'].forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            btn.disabled = false;
+            btn.style.opacity = '';
+            btn.style.cursor = '';
+            btn.title = '';
+          });
+        });
+        const gateBanner = document.getElementById('stepGateNoticeBanner');
+        if (gateBanner) gateBanner.style.display = 'none';
+      }
+
+      function clearPrForm() {
+        document.getElementById('prSystemForm').reset();
+        appPrefillMeta = null;
+        if (prAppSelector) prAppSelector.value = '';
+        renderSelectedAppSummary(null);
+        document.getElementById('prNumberInput').value = generateNextPrNumber();
+        document.getElementById('prDepartment').value = '';
+        document.getElementById('prDivision').value = '';
+        prDateInput.valueAsDate = new Date();
+        document.getElementById('prModeOfProcurement').value = '';
+        document.getElementById('prCobTrust').value = '';
+        document.getElementById('prExpenseCode').value = '';
+        document.getElementById('prChargeTo').value = '';
+        document.getElementById('prBudgetLimit').value = '';
+        document.getElementById('prOfficialPurpose').value = '';
+        document.getElementById('prBudgetCertConfirmed').checked = false;
+        const budBadge = document.getElementById('prBudgetStateBadge');
+        if (budBadge) budBadge.textContent = 'Budget Officer Only';
+        document.getElementById('prStatusBadge').textContent = 'New Purchase Request';
+        const tbody = document.getElementById('prItemsTbody');
+        tbody.innerHTML = buildPrItemRowHtml(1, { unit: 'Lot / Unit', appId: '', qty: 1, unitCost: '', filterMode: '' });
+        attachRowEvents();
+        updateAppModeBadge('');
+        Object.keys(uploadedDocs).forEach(k => {
+          delete uploadedDocDataUrls[k];
+          delete pendingUploadFiles[k];
+          setUploadedDoc(k, '');
+        });
+        document.querySelectorAll('.doc-file-input').forEach(inp => { inp.value = ''; });
+        const returnBanner = document.getElementById('orvpReturnBanner');
+        if (returnBanner) returnBanner.style.display = 'none';
+        unlockPrSubmitButtons();
+        recalculatePR();
+      }
+
+      document.getElementById('prBudgetLimit')?.addEventListener('input', recalculatePR);
+
+      selector.addEventListener('change', () => {
+        if (!selector.value) clearPrForm();
+        else loadCase(selector.value);
+      });
+      if (appIdParam && typeof appData !== 'undefined') {
+        const foundApp = appData.find(a => a.id === parseInt(appIdParam, 10));
+        if (foundApp) {
+          if (prAppSelector) prAppSelector.value = String(foundApp.id);
+          applyAppProjectToPr(foundApp);
+        } else if (pendingPrRecords.length > 0) {
+          prDateInput.valueAsDate = new Date();
+          loadCase(selector.value);
+        } else {
+          clearPrForm();
+        }
+      } else if (pendingPrRecords.length > 0) {
+        prDateInput.valueAsDate = new Date();
+        loadCase(selector.value);
+      } else {
+        clearPrForm();
+      }
+
+      // Submit Form (Below ₱200k -> Admin Officer III [2.5] | ≥ ₱200k -> Division Chief [2.75])
+      document.getElementById('prSystemForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const totalCost = recalculatePR();
+        if (totalCost <= 0) {
+          alert('Validation Error: Please enter a valid item quantity and unit cost so the Grand Total is greater than ₱0.00.');
+          return;
+        }
+
+        // Validate all 6 required documents are uploaded
+        const missingKeys = Object.keys(uploadedDocs).filter(k => !uploadedDocs[k]);
+        if (missingKeys.length > 0) {
+          missingKeys.forEach(k => {
+            const el = document.querySelector(`.doc-upload-item[data-doc-key="${k}"]`);
+            if (el) el.style.borderColor = 'var(--color-danger)';
+          });
+          alert(`Validation Error: Please upload all 6 required supporting documents (${missingKeys.length} missing) before endorsing this Purchase Request.`);
+          return;
+        }
+
+        // Collect & strictly validate all line items against FY 2026 APP & same Mode of Procurement
+        const prModeVal = (document.getElementById('prModeOfProcurement').value || '').trim();
+        const rows = Array.from(document.querySelectorAll('#prItemsTbody tr'));
+        const lineItems = [];
+        let expectedMode = prModeVal;
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          const unit = row.querySelector('.item-unit')?.value?.trim() || 'Lot / Unit';
+          const appSelVal = row.querySelector('.item-app-select')?.value || '';
+          const matchedApp = (typeof appData !== 'undefined')
+            ? appData.find(a => String(a.id) === String(appSelVal))
+            : null;
+          if (!matchedApp) {
+            alert(`Validation Error: Only items listed in the FY 2026 APP can be requested. Please select a valid APP item for Row #${i + 1}.`);
+            return;
+          }
+          if (!expectedMode) expectedMode = matchedApp.procurementMode || '';
+          if (expectedMode && normalizeMode(matchedApp.procurementMode) !== normalizeMode(expectedMode)) {
+            alert(`Validation Error: Row #${i + 1} (${matchedApp.code} — ${matchedApp.item}) has Mode of Procurement "${matchedApp.procurementMode}", which does not match "${expectedMode}". All items in a Purchase Request must use the same procurement method.`);
+            return;
+          }
+          const qty = parseFloat(row.querySelector('.item-qty')?.value) || 0;
+          const unitCost = parseFloat(row.querySelector('.item-unitcost')?.value) || 0;
+          lineItems.push({
+            appId: matchedApp.id,
+            appCode: matchedApp.code,
+            procurementMode: matchedApp.procurementMode,
+            unit,
+            item: formatAppItemLabel(matchedApp),
+            qty,
+            unitCost,
+            totalCost: qty * unitCost
+          });
+        }
+
+        const officialPurpose = document.getElementById('prOfficialPurpose').value.trim();
+        const autoPrNum = document.getElementById('prNumberInput').value.trim() || generateNextPrNumber();
+
+        let record = selector.value ? window.workflowStore.getRecordById(selector.value) : null;
+
+        // Create a new procurement case automatically if End-User initiated directly (via APP auto-fill or manual entry)
+        if (!record) {
+          const newId = autoPrNum;
+          const derivedTitle = appPrefillMeta?.title || lineItems[0]?.item || officialPurpose.substring(0, 60) || 'Purchase Request';
+          record = {
+            id: newId,
+            appItemId: appPrefillMeta ? appPrefillMeta.appId : null,
+            appCode: appPrefillMeta ? appPrefillMeta.appCode : '',
+            prNumber: autoPrNum,
+            rfqNumber: 'Unassigned',
+            noaNumber: 'Unassigned',
+            poNumber: 'Unassigned',
+            title: derivedTitle,
+            purpose: officialPurpose || appPrefillMeta?.purpose || '',
+            requestingOffice: document.getElementById('prDepartment').value,
+            procurementMethod: document.getElementById('prModeOfProcurement').value,
+            category: appPrefillMeta?.category || 'General Requirements',
+            abc: totalCost,
+            currentStep: 2,
+            status: 'PR Preparation',
+            disapproved: false,
+            disapprovalRemarks: '',
+            createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            step1Data: { marketStudyCompleted: true, appCode: appPrefillMeta?.appCode || '' },
+            step2Data: {},
+            history: [
+              {
+                step: 1,
+                office: 'End-Users',
+                action: appPrefillMeta ? `Initiated from FY 2026 APP (${appPrefillMeta.appCode})` : 'Initiated Purchase Request directly',
+                date: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                remarks: officialPurpose || appPrefillMeta?.purpose || derivedTitle
+              }
+            ]
+          };
+        }
+
+        if (!canActOnStep(record, 2)) {
+          alert(`Action Blocked: This PR is currently at ${formatStepLabel(record.currentStep)} and cannot be endorsed until it is at PR Preparation.`);
+          return;
+        }
+
+        // Persist uploaded files to IndexedDB under the final record ID
+        if (window.workflowStore.saveAttachmentFile) {
+          for (const [k, f] of Object.entries(pendingUploadFiles)) {
+            if (f) await window.workflowStore.saveAttachmentFile(record.id, k, f);
+          }
+        }
+
+        const isAbove200k = totalCost >= 200000;
+
+        record.prNumber = autoPrNum;
+        record.requestingOffice = document.getElementById('prDepartment').value;
+        record.procurementMethod = document.getElementById('prModeOfProcurement').value;
+        record.purpose = officialPurpose;
+        record.abc = totalCost;
+        record.currentStep = isAbove200k ? 2.75 : 2.5;
+        record.status = isAbove200k
+          ? 'Pending Division Chief Recommending Approval'
+          : 'Pending Admin Officer III Recommending Approval';
+        record.disapproved = false;
+        record.returnedByOrvp = false;
+        record.disapprovalRemarks = '';
+
+        const prevStep2 = record.step2Data || {};
+        record.step2Data = {
+          ...prevStep2,
+          officialFormUsed: true,
+          division: document.getElementById('prDivision').value,
+          date: prDateInput.value,
+          purpose: officialPurpose,
+          notes: (document.getElementById('prAdditionalNotes')?.value || '').trim(),
+          lineItems,
+          grandTotal: totalCost,
+          approvalRouting: isAbove200k ? 'Regional Vice President (Paolo Johann C. Perez)' : 'Division Chief (Florencio R. Luyao Jr.)',
+          signatories: {
+            preparedBy: { name: 'ENGR. MARIA SANTOS', role: 'End-User / IT Officer' },
+            recommendingApproval: {
+              name: isAbove200k ? 'FLORENCIO R. LUYAO JR.' : 'PILAR T. AIZON',
+              role: isAbove200k ? 'Division Chief, MSD' : 'Admin. Officer III'
+            },
+            approvedBy: {
+              name: isAbove200k ? 'PAOLO JOHANN C. PEREZ' : 'FLORENCIO R. LUYAO JR.',
+              role: isAbove200k ? 'Regional Vice President' : 'Division Chief, MSD',
+              threshold: isAbove200k ? '₱200,000.00 Above' : 'Below ₱200,000.00'
+            }
+          },
+          attachments: {
+            appAmendment: uploadedDocs.appAmendment,
+            abcCertified: uploadedDocs.abcCertified,
+            matrixOfCanvass: uploadedDocs.matrixOfCanvass,
+            torTechnicalSpecs: uploadedDocs.torTechnicalSpecs,
+            cafNoAmount: uploadedDocs.cafNoAmount,
+            marketScoping: uploadedDocs.marketScoping
+          },
+          allAttachmentsPresent: true
+        };
+        delete record.step2Data.attachmentDataUrls;
+
+        if (appPrefillMeta) {
+          record.step2Data.suggestedBudgetMeta = appPrefillMeta;
+        }
+
+        window.workflowStore.saveRecord(record);
+        window.workflowStore.addAuditHistory(
+          record.id,
+          2,
+          'End-Users',
+          `Prepared & Endorsed PR (${formatCurrency(totalCost)}) – Routing: ${isAbove200k ? 'RVP (≥ ₱200k)' : 'Division Chief (< ₱200k)'}`,
+          isAbove200k
+            ? 'Endorsed directly to Division Chief (Florencio R. Luyao Jr.) for recommending approval (≥ ₱200,000).'
+            : 'Endorsed to Admin Officer III (Pilar T. Aizon) for recommending approval (Below ₱200,000).'
+        );
+
+        populatePrSelector();
+        clearPrForm();
+
+        const targetDeskMsg = isAbove200k
+          ? 'Division Chief (Florencio R. Luyao Jr.) for Recommending Approval (≥ ₱200,000)'
+          : 'Admin Officer III (Pilar T. Aizon) for Recommending Approval (Below ₱200,000)';
+
+        alert(`Purchase Request saved & endorsed to ${targetDeskMsg}! Total: ${formatCurrency(totalCost)}.\nRouting Rule Applied:\n${isAbove200k ? '★ ₱200,000.00 Above: Division Chief (Recommending) → Budget Officer → Regional Vice President (Paolo Johann C. Perez)' : '★ Below ₱200,000.00: Admin Officer III (Recommending) → Budget Officer → Division Chief (Florencio R. Luyao Jr.)'}`);
+
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

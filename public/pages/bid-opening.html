@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Bid Opening & Abstract of Quotation (AOQ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .aoq-ui-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .aoq-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .aoq-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .aoq-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .aoq-section-num {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .aoq-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .aoq-three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .supplier-bid-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: #FAFDFB;
+    }
+
+    .aoq-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .aoq-compare-table th {
+      background: #F7FAF8;
+      border: 1px solid var(--color-border);
+      padding: 8px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+      text-align: center;
+    }
+
+    .aoq-compare-table td {
+      border: 1px solid var(--color-border-light);
+      padding: 6px;
+      vertical-align: middle;
+    }
+
+    .aoq-mini-input {
+      width: 100%;
+      height: 32px;
+      padding: 4px 7px;
+      font-size: 0.78rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--color-text);
+    }
+
+    .aoq-mini-input:focus {
+      outline: none;
+      border-color: var(--color-brand-green);
+    }
+
+    @media (max-width: 1180px) {
+
+      .aoq-ui-grid,
+      .aoq-three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .aoq-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+
+      .sidebar,
+      .topbar,
+      .aoq-no-print,
+      #stepGateNoticeBanner {
+        display: none !important;
+      }
+
+      .main-wrapper {
+        margin-left: 0 !important;
+      }
+
+      .aoq-ui-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row aoq-no-print">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Bid Opening &amp; AOQ</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>GSU</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Abstract of Quotation (AOQ)</span>
+            </div>
+            <h1>Bid Opening &amp; Abstract of Quotation (AOQ)</h1>
+            <p>Conduct bid opening, encode comparative supplier quotations against the Approved Budget for the Contract (ABC), verify
+              documentary requirements, and endorse the compiled AOQ to <strong>PRO IX BAC for winning bidder selection</strong> (or declare Failed Bidding).</p>
+          </div>
+          <div class="header-action-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Print AOQ</button>
+            <button type="button" class="btn btn-danger" id="btnDeclareFailedBidding">
+              Announce Failed Bidding (AOQ No Price → BAC Head Sec)
+            </button>
+            <button type="submit" form="aoqForm" class="btn btn-primary" id="btnEndorseToBac">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              Endorse AOQ to PRO IX BAC
+            </button>
+          </div>
+        </div>
+
+        <!-- Case Selector Bar -->
+        <div class="card aoq-no-print"
+          style="padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="bidRecordSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="aoqAbcBanner"></div>
+        </div>
+
+        <!-- Physical Canvassing Endorsement Banner -->
+        <div id="physicalCanvassBanner" class="aoq-no-print"
+          style="display: none; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--radius-lg); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 3px;">✓ Approved RFQ Printed &amp;
+                Physically Endorsed to Canvasser</div>
+              <div style="font-size: 0.81rem; line-height: 1.45;" id="physicalCanvassBannerText">Encode the physically
+                retrieved supplier quotations below, or announce Failed Bidding if suppliers did not comply within 3
+                days.</div>
+            </div>
+            <a href="gsu-desk.html" class="btn btn-sm btn-secondary">GSU Desk / Reprint RFQ</a>
+          </div>
+        </div>
+
+        <!-- Direct Contracting Notice Banner -->
+        <div id="directContractingBanner" class="aoq-no-print"
+          style="display: none; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--radius-lg); background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+          <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 3px;">Direct Contracting Mode (1 Sole Supplier
+            → Straight to NOA)</div>
+          <div style="font-size: 0.81rem; line-height: 1.45;">Record the single sole supplier's profile and quoted price
+            under <strong>Supplier 1</strong>, then submit to endorse straight to the <strong>BAC Secretariat for Notice
+              of Award (NOA)</strong> (skips PRO IX BAC AOQ review).</div>
+        </div>
+
+        <!-- Failed Bidding Notice Banner -->
+        <div id="failedBiddingBanner"
+          style="display: none; margin-bottom: 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: #991B1B;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 4px;">⚠ 3-Day Supplier Non-Compliance —
+                Failed Bidding Recommended</div>
+              <div style="font-size: 0.82rem;" id="failedBiddingBannerReason">At least 1 supplier did not comply with
+                requirements within 3 days.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger"
+              onclick="document.getElementById('btnDeclareFailedBidding').click()">
+              Declare Failed Bidding &amp; Create AOQ (No Price) → BAC Head Sec
+            </button>
+          </div>
+        </div>
+
+        <form id="aoqForm">
+          <!-- 1. AOQ Header & Procurement Metadata -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">1</span>
+                Abstract of Quotation (AOQ) Header Details
+              </div>
+              <span class="badge badge-info">PRO IX BAC • AOQ</span>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqNumber">AOQ # *</label>
+                <input type="text" id="aoqNumber" class="form-input" value="PRO IX BAC 2026-003"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqDate">Date *</label>
+                <input type="text" id="aoqDate" class="form-input" placeholder="e.g. Feb. 5, 2026" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqRfqNo">RFQ No. *</label>
+                <input type="text" id="aoqRfqNo" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqPrNumber">Purchase Request No. *</label>
+                <input type="text" id="aoqPrNumber" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqPrDate">PR Date *</label>
+                <input type="text" id="aoqPrDate" class="form-input" placeholder="e.g. 1/18/2026" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqMode">Mode of Procurement</label>
+                <input type="text" id="aoqMode" class="form-input"
+                  style="font-weight: 700; color: var(--color-deep-green);" required>
+              </div>
+            </div>
+
+            <div class="aoq-three-col">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqProjectName">Project Name *</label>
+                <input type="text" id="aoqProjectName" class="form-input" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqRequisitioner">REQUISITIONER *</label>
+                <input type="text" id="aoqRequisitioner" class="form-input" placeholder="Name of Requisitioner"
+                  required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="aoqDivision">LHIO / DIVISION *</label>
+                <input type="text" id="aoqDivision" class="form-input" placeholder="Division / LHIO" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Supplier Profiles & Documentary Compliance (3 Suppliers Side-by-Side) -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">2</span>
+                Quoting Suppliers &amp; Documentary Requirements
+              </div>
+              <span class="badge badge-info">Winning Bidder Selected by PRO IX BAC</span>
+            </div>
+
+            <div class="aoq-three-col" id="aoqSuppliersGrid">
+              <!-- Supplier 1, 2, 3 cards rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Comparative ABC vs. Price Quoted Table -->
+          <div class="aoq-section-card">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">3</span>
+                Approved Budget for the Contract (ABC) vs. Price Quoted
+              </div>
+              <button type="button" class="btn btn-sm btn-accent aoq-no-print" id="btnAddAoqItem">+ Add Item
+                Row</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="aoq-compare-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="width: 42px;">Item No.</th>
+                    <th rowspan="2" style="min-width: 150px;">Item Description</th>
+                    <th colspan="4">Approved Budget for the Contract (ABC)</th>
+                    <th colspan="2" id="thSup1Name">Supplier 1 (Price Quoted)</th>
+                    <th colspan="2" id="thSup2Name">Supplier 2 (Price Quoted)</th>
+                    <th colspan="2" id="thSup3Name">Supplier 3 (Price Quoted)</th>
+                    <th rowspan="2" class="aoq-no-print" style="width: 30px;"></th>
+                  </tr>
+                  <tr>
+                    <th style="width: 55px;">Qty</th>
+                    <th style="width: 65px;">Unit</th>
+                    <th style="width: 88px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total ABC</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                    <th style="width: 86px;">Cost/Unit</th>
+                    <th style="width: 92px;">Total Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="aoqCompareTbody">
+                  <!-- Populated by JS -->
+                </tbody>
+                <tfoot>
+                  <tr style="background: #F4FAF6; font-weight: 800;">
+                    <td colspan="5" style="text-align: right; color: var(--color-deep-green);">Total ABC / Total Price
+                      Quoted:</td>
+                    <td style="text-align: right; color: var(--color-deep-green);" id="footTotalAbc">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup1Total">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup2Total">₱0.00</td>
+                    <td style="text-align: right; font-size: 0.72rem; color: var(--color-text-muted);">Total:</td>
+                    <td style="text-align: right; color: var(--color-brand-green);" id="footSup3Total">₱0.00</td>
+                    <td class="aoq-no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div
+              style="text-align: center; font-size: 0.76rem; font-weight: 700; letter-spacing: 1.5px; color: var(--color-text-muted); margin-top: 10px;">
+              x-x-x-x-NOTHING FOLLOWS--x-x-x-x
+            </div>
+          </div>
+
+          <!-- 4. AOQ Signatories & Justification -->
+          <div class="aoq-section-card" style="margin-bottom: 0;">
+            <div class="aoq-section-header">
+              <div class="aoq-section-title">
+                <span class="aoq-section-num">4</span>
+                AOQ Signatories &amp; Justification
+              </div>
+            </div>
+
+            <div class="aoq-two-col">
+              <div class="form-group">
+                <label class="form-label" for="aoqPreparedBy">Prepared by (End-User / GSU Representative) *</label>
+                <input type="text" id="aoqPreparedBy" class="form-input"
+                  value="Mr. Roberto De Vera (GSU Representative)" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="aoqNotedBy">Noted by (Head of Implementing Unit) *</label>
+                <input type="text" id="aoqNotedBy" class="form-input"
+                  value="Florencio R. Luyao Jr. (Head of Implementing Unit)" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="aoqJustification">GSU Bid Opening Notes &amp; Compliance Summary *</label>
+              <textarea id="aoqJustification" class="form-input" rows="3"
+                required>Comparative quotations opened and compiled by GSU. Documentary compliance and prices against the ABC have been verified and endorsed to PRO IX BAC for deliberation and selection of the Winning Bidder.</textarea>
+            </div>
+
+            <div class="aoq-no-print" style="display: flex; justify-content: flex-end; margin-top: 14px;">
+              <button type="submit" class="btn btn-primary" id="btnEndorseToBacBottom"
+                style="min-width: 240px; height: 42px;">
+                Endorse AOQ to PRO IX BAC
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/bid-opening.js?v=1"></script>
+</body>
+
+</html>

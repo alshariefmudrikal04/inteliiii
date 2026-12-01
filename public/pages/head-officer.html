@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Division Chief Approval Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .dc-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .dc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dc-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dc-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .dc-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .dc-section-num {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .dc-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--color-border);
+      font-size: 0.85rem;
+    }
+
+    .dc-summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .dc-summary-label {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    .dc-summary-val {
+      color: var(--color-deep-green);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .dc-budget-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.22);
+    }
+
+    .dc-docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .dc-docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">PR Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Division Chief (Florencio R.
+                  Luyao Jr.)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Recommending (≥ ₱200k) &amp; Approval (&lt;
+                ₱200k)</span>
+            </div>
+            <h1>Division Chief Approval Desk</h1>
+            <p>Review PRs ≥ ₱200,000 for recommending approval (to Budget Officer) and budget-coded PRs below ₱200,000
+              for final approval, or return with remarks.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Guidance -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>Division Chief Action Desk:</strong> PRs <strong>≥ ₱200,000</strong> are endorsed here first for
+              <strong>Recommending Approval → Budget Officer</strong>; PRs <strong>below ₱200,000</strong> arrive after
+              Budget Coding for <strong>Final Approval</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Incoming Queue Table -->
+        <div class="content-panel" style="margin-bottom: 28px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Queue: PRs Awaiting Division Chief Action</h3>
+              <p>Includes PRs ≥ ₱200,000 awaiting Recommending Approval and budget-coded PRs below ₱200,000 awaiting
+                Approval.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Project &amp; Purpose</th>
+                  <th>Stage / Budget Coding</th>
+                  <th>Grand Total (ABC)</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dcQueueTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active PR Selector -->
+        <div class="card"
+          style="padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="dcCaseSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="dcCaseStatusBadge"></div>
+        </div>
+
+        <div class="dc-grid">
+          <!-- LEFT: PR & Budget Coding Dossier -->
+          <div class="dc-section-card">
+            <div class="dc-section-header">
+              <div class="dc-section-title">
+                <span class="dc-section-num">PR</span>
+                PR &amp; Budget Coding Dossier
+              </div>
+              <span class="badge badge-neutral" id="dcSignatoryRulePill">₱200k Rule</span>
+            </div>
+
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Case / PR Reference</span>
+              <span class="dc-summary-val" id="dcCaseId">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Department / Office</span>
+              <span class="dc-summary-val" id="dcOffice">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Division</span>
+              <span class="dc-summary-val" id="dcDivision">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Mode of Procurement</span>
+              <span class="dc-summary-val" id="dcMethod">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Grand Total (ABC)</span>
+              <span class="dc-summary-val" id="dcAbc" style="font-size: 1.05rem;">₱0.00</span>
+            </div>
+
+            <!-- Budget Coding & Purpose Certified by Budget Officer -->
+            <div class="dc-budget-box">
+              <div
+                style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--color-brand-green); margin-bottom: 10px;">
+                Budget Coding &amp; Purpose (Certified by Budget Officer)
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">C.O.B / Trust</span>
+                <span class="dc-summary-val" id="dcCobTrust">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Expense Code</span>
+                <span class="dc-summary-val" id="dcExpenseCode">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Charge To</span>
+                <span class="dc-summary-val" id="dcChargeTo">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Budget Limit</span>
+                <span class="dc-summary-val" id="dcBudgetLimit">—</span>
+              </div>
+              <div style="margin-top: 10px; font-size: 0.83rem; color: var(--color-deep-green);">
+                <strong>Official Purpose:</strong>
+                <div id="dcPurpose" style="margin-top: 4px; line-height: 1.45; color: var(--color-text-main);">—</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <dive
+                style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">
+                Requested Items</div>
+              <div id="dcItemsList" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Required Attachments (6 Mandatory Supporting Documents) -->
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border);">
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                <div
+                  style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green);">
+                  Required Attachments (6 Mandatory Documents)
+                </div>
+                <span class="badge badge-neutral" id="dcDocsCountPill">0 / 6 Attached</span>
+              </div>
+              <div class="dc-docs-grid" id="dcAttachmentsGrid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Division Chief Approval Action -->
+          <div class="dc-section-card">
+            <div class="dc-section-header">
+              <div class="dc-section-title">
+                <span class="dc-section-num">✓</span>
+                Division Chief Approval
+              </div>
+              <span class="badge badge-info" id="dcFormStateBadge">Awaiting Sign-Off</span>
+            </div>
+
+            <p id="dcActionHint" style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+              Approving this Purchase Request endorses it to the next authorized desk based on the ₱200,000 threshold.
+            </p>
+
+            <form id="divisionChiefForm">
+              <div class="form-group">
+                <label class="form-label" id="dcOfficerLabel">Approving Division Chief</label>
+                <input type="text" class="form-input" value="Florencio R. Luyao Jr. (Division Chief, MSD)" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dcRemarks">Approval Remarks / Instructions *</label>
+                <textarea id="dcRemarks" class="form-input" rows="4" required></textarea>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                <button type="button" class="btn btn-primary" id="btnDcApprove" style="padding: 12px; height: 46px;">
+                  Approve PR &amp; Endorse
+                </button>
+                <button type="button" class="btn btn-danger" id="btnDcDisapprove" style="padding: 10px;">
+                  Disapprove / Return PR with Remarks
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Document Preview Modal -->
+        <div class="modal-overlay" id="dcDocPreviewModal">
+          <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="dcDocPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="dcDocPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('dcDocPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="dcDocPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="dcDocOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open /
+                Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('dcDocPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/head-officer.js?v=1"></script>
+</body>
+
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – All Purchase Requests & Procurement Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <h1>All Procurement Records & Transactions</h1>
+            <p>Master registry of all agency Purchase Requests, RFQs, NOAs, and POs with interactive filtering.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="market-study.html" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              Initiate New Procurement
+            </a>
+          </div>
+        </div>
+
+        <div class="content-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Comprehensive Statutory Procurement Register</h3>
+              <p>Filter by procurement method, status, or search by reference numbers.</p>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" class="search-input" id="searchPrRecordsInput"
+                  placeholder="Search PR #, RFQ #, or title...">
+              </div>
+
+              <select class="filter-select" id="filterStatus">
+                <option value="all">All Procurement Statuses</option>
+                <option value="completed">Finished Procurement (Completed)</option>
+                <option value="ongoing">In Progress (Ongoing)</option>
+                <option value="returned">Returned / Disapproved</option>
+              </select>
+
+              <select class="filter-select" id="filterMethod">
+                <option value="">All Procurement Methods</option>
+                <option value="Small Value Procurement">Small Value Procurement</option>
+                <option value="Public Bidding">Public Bidding</option>
+                <option value="Direct Acquisition">Direct Acquisition</option>
+                <option value="Direct Retail Purchase">Direct Retail Purchase</option>
+                <option value="Direct Contracting">Direct Contracting</option>
+                <option value="Agency-to-Agency">Agency-to-Agency</option>
+                <option value="Lease of Real Property and Venue">Lease of Real Property and Venue</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Status Filter Tabs -->
+          <div id="recordStatusTabs" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 24px 16px;">
+            <button type="button" class="btn btn-sm btn-primary status-tab-btn" data-status="all">
+              All Records <span class="badge badge-neutral" id="tabCountAll" style="margin-left: 6px; background: rgba(255,255,255,0.2); color: inherit;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="completed">
+              Finished Procurement <span class="badge badge-success" id="tabCountCompleted" style="margin-left: 6px;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="ongoing">
+              In Progress <span class="badge badge-warning" id="tabCountOngoing" style="margin-left: 6px;">0</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary status-tab-btn" data-status="returned">
+              Returned / Disapproved <span class="badge badge-danger" id="tabCountReturned" style="margin-left: 6px;">0</span>
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR Number & Date</th>
+                  <th>Project Title & Scope</th>
+                  <th>Requesting Unit</th>
+                  <th>Approved ABC</th>
+                  <th>Current Step</th>
+                  <th>Workflow Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="allPrsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('my-prs');
+      renderTopbar();
+
+      const tbody = document.getElementById('allPrsTableBody');
+      const searchInput = document.getElementById('searchPrRecordsInput');
+      const filterStatus = document.getElementById('filterStatus');
+      const filterMethod = document.getElementById('filterMethod');
+      const tabButtons = document.querySelectorAll('.status-tab-btn');
+
+      function isFinishedProcurement(r) {
+        return r.status === 'Completed' || !!(r.step14Data && r.step14Data.ntpIssued);
+      }
+
+      function isReturnedOrDisapproved(r) {
+        return !!(r.disapproved || r.returnedByOrvp);
+      }
+
+      function syncTabButtons(activeStatus) {
+        tabButtons.forEach(btn => {
+          const isMatch = btn.getAttribute('data-status') === activeStatus;
+          btn.classList.toggle('btn-primary', isMatch);
+          btn.classList.toggle('btn-secondary', !isMatch);
+        });
+      }
+
+      function updateStatusCounts(records) {
+        const completedCount = records.filter(isFinishedProcurement).length;
+        const returnedCount = records.filter(r => !isFinishedProcurement(r) && isReturnedOrDisapproved(r)).length;
+        const ongoingCount = records.filter(r => !isFinishedProcurement(r) && !isReturnedOrDisapproved(r)).length;
+
+        const elAll = document.getElementById('tabCountAll');
+        const elDone = document.getElementById('tabCountCompleted');
+        const elOngoing = document.getElementById('tabCountOngoing');
+        const elReturned = document.getElementById('tabCountReturned');
+        if (elAll) elAll.textContent = records.length;
+        if (elDone) elDone.textContent = completedCount;
+        if (elOngoing) elOngoing.textContent = ongoingCount;
+        if (elReturned) elReturned.textContent = returnedCount;
+      }
+
+      function renderRecords() {
+        const records = window.workflowStore.getRecords();
+        updateStatusCounts(records);
+
+        const term = searchInput.value.toLowerCase().trim();
+        const statusFilter = filterStatus.value;
+        const method = filterMethod.value;
+
+        syncTabButtons(statusFilter);
+
+        const filtered = records.filter(r => {
+          const matchTerm = !term ||
+            (r.prNumber && r.prNumber.toLowerCase().includes(term)) ||
+            (r.title && r.title.toLowerCase().includes(term)) ||
+            (r.rfqNumber && r.rfqNumber.toLowerCase().includes(term)) ||
+            (r.noaNumber && r.noaNumber.toLowerCase().includes(term)) ||
+            (r.poNumber && r.poNumber.toLowerCase().includes(term)) ||
+            (r.ntpNumber && r.ntpNumber.toLowerCase().includes(term)) ||
+            (r.id && r.id.toLowerCase().includes(term));
+
+          const matchMethod = !method || r.procurementMethod === method;
+
+          const finished = isFinishedProcurement(r);
+          const returned = isReturnedOrDisapproved(r);
+          let matchStatus = true;
+          if (statusFilter === 'completed') matchStatus = finished;
+          else if (statusFilter === 'ongoing') matchStatus = !finished && !returned;
+          else if (statusFilter === 'returned') matchStatus = !finished && returned;
+
+          return matchTerm && matchMethod && matchStatus;
+        });
+
+        if (filtered.length === 0) {
+          const emptyMsg = statusFilter === 'completed'
+            ? 'No finished procurement records found yet.'
+            : 'No procurement records matched your filter.';
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--color-text-muted); padding: 30px;">${emptyMsg}</td></tr>`;
+          return;
+        }
+
+        const activeRole = window.workflowStore.getCurrentRole();
+        tbody.innerHTML = filtered.map(r => {
+          const finished = isFinishedProcurement(r);
+          return `
+          <tr>
+            <td>
+              <span class="code-pill">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}</span>
+              <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px;">${r.createdAt || 'Nov 18, 2026'}</div>
+            </td>
+            <td>
+              <div class="item-name">${r.title}</div>
+              <div class="item-category">${r.procurementMethod} • ${r.category}</div>
+            </td>
+            <td>${r.requestingOffice}</td>
+            <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+            <td>
+              <span class="badge ${finished ? 'badge-success' : 'badge-warning'}">
+                ${finished ? 'Completed (NTP Issued)' : formatStepLabel(r.currentStep)}
+              </span>
+            </td>
+            <td>
+              <span class="badge ${(r.disapproved || r.returnedByOrvp) ? 'badge-danger' : ((r.approvedByOrvp || r.step5Data?.action === 'Approved' || finished) ? 'badge-success' : 'badge-info')}">
+                ${finished ? 'Finished / Completed' : r.status}
+              </span>
+              ${finished && r.ntpNumber ? `<div style="font-size: 0.72rem; color: var(--color-brand-green); font-weight: 600; margin-top: 4px;">✓ NTP: ${r.ntpNumber}${r.step14Data?.issuedAt ? ' (' + r.step14Data.issuedAt + ')' : ''}</div>` : ''}
+              ${!finished && (r.approvedByOrvp || r.step5Data?.action === 'Approved') && !r.disapproved && !r.returnedByOrvp ? `<div style="font-size: 0.72rem; color: var(--color-brand-green); font-weight: 600; margin-top: 4px; max-width: 240px;">✓ Approved by ${r.step5Data?.approvedBy || 'ORVP'}${r.step5Data?.approvalDate ? ' (' + r.step5Data.approvalDate + ')' : ''}</div>` : ''}
+              ${(r.disapproved || r.returnedByOrvp) && r.disapprovalRemarks ? `<div style="font-size: 0.72rem; color: var(--color-danger); margin-top: 4px; max-width: 240px;"><strong>Remarks:</strong> ${r.disapprovalRemarks}</div>` : ''}
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              ${(r.disapproved || r.returnedByOrvp) && activeRole.id === 'END_USER' ? `<a href="procurement-request.html?id=${r.id}" class="btn btn-sm btn-danger" style="margin-right: 6px;">Review &amp; Revise</a>` : ''}
+              ${(r.approvedByOrvp || r.step5Data?.action === 'Approved') && r.currentStep === 7 && activeRole.id === 'END_USER' ? `<a href="rfq.html?id=${r.id}" class="btn btn-sm btn-accent" style="margin-right: 6px;">Prepare RFQ →</a>` : ''}
+              <a href="workflow-tracker.html?id=${r.id}" class="btn btn-sm btn-primary">Track Process</a>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterStatus.value = btn.getAttribute('data-status');
+          renderRecords();
+        });
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const statusParam = urlParams.get('status');
+      if (statusParam && ['all', 'completed', 'ongoing', 'returned'].includes(statusParam)) {
+        filterStatus.value = statusParam;
+      }
+
+      renderRecords();
+      searchInput.addEventListener('input', renderRecords);
+      filterStatus.addEventListener('change', renderRecords);
+      filterMethod.addEventListener('change', renderRecords);
+    });
+  </script>
+</body>
+
+</html>

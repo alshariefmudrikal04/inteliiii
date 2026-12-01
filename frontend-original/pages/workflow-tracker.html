@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Procurement Workflow Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .tracker-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .step-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      margin-top: 24px;
+    }
+
+    .step-timeline::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      bottom: 20px;
+      left: 27px;
+      width: 2px;
+      background: #E2E8F0;
+      z-index: 1;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-marker {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 3px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .step-row.completed .step-marker {
+      background: var(--color-brand-green);
+      border-color: var(--color-brand-green);
+      color: #FFFFFF;
+    }
+
+    .step-row.active .step-marker {
+      background: var(--color-gold);
+      border-color: #D97706;
+      color: #14231B;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(246, 184, 0, 0.3);
+    }
+
+    .step-content-box {
+      flex: 1;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition);
+    }
+
+    .step-row.active .step-content-box {
+      border-color: var(--color-gold);
+      box-shadow: var(--shadow-md);
+      background: #FFFEFA;
+    }
+
+    .step-header-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-office-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <h1>Procurement Workflow Tracker</h1>
+            <p>Interactive simulation tracking every statutory phase from Pre-Procurement Planning to Final Payment
+              Monitoring.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="market-study.html" class="btn btn-primary">+ New Procurement Workflow</a>
+          </div>
+        </div>
+
+        <!-- Case Selector & Progress Meter -->
+        <div class="tracker-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+            <div>
+              <label
+                style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">Select
+                Active Procurement Case:</label>
+              <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+                <select id="trackerSelector" class="form-input"
+                  style="width: 380px; font-weight: 700; color: var(--color-deep-green); height: 42px;">
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+            </div>
+            <div id="trackerSummaryMetrics" style="text-align: right;">
+              <!-- Metrics -->
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div style="margin-top: 10px;">
+            <div
+              style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px;">
+              <span id="trackerProgressText">Current Stage</span>
+              <span id="trackerPercentText">57% Completed</span>
+            </div>
+            <div class="step-progress-bar-container" style="height: 12px;">
+              <div class="step-progress-bar-fill" id="trackerProgressBar" style="width: 57%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- All 14 Steps Interactive Timeline -->
+        <div class="step-timeline" id="stepTimelineContainer">
+          <!-- Dynamically populated by JavaScript for all 14 steps -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('workflow-tracker');
+      renderTopbar();
+
+      const selector = document.getElementById('trackerSelector');
+      const records = window.workflowStore.getRecords();
+      const timeline = document.getElementById('stepTimelineContainer');
+      const metricsEl = document.getElementById('trackerSummaryMetrics');
+      const progressText = document.getElementById('trackerProgressText');
+      const percentText = document.getElementById('trackerPercentText');
+      const progressBar = document.getElementById('trackerProgressBar');
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      selector.innerHTML = records.map(r => `
+        <option value="${r.id}">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title.substring(0, 32)}... (${r.status})</option>
+      `).join('');
+
+      if (queryId && records.some(r => r.id === queryId)) {
+        selector.value = queryId;
+      }
+
+      const stepTargetLinks = {
+        1: 'market-study.html',
+        2: 'procurement-request.html',
+        2.5: 'admin-officer.html',
+        3: 'budget-officer.html',
+        4: 'gsu-desk.html',
+        5: 'orvp-pr-approval.html',
+        6: 'gsu-desk.html',
+        7: 'rfq.html',
+        8: 'gsu-desk.html',
+        8.5: 'encode-rfq.html',
+        9: 'bid-opening.html',
+        10: 'bac-review.html',
+        11: 'bac-sec.html',
+        12: 'noa-delivery.html',
+        13: 'bac-po.html',
+        14: 'notice-to-proceed.html'
+      };
+
+      function renderTracker(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        const cur = r.currentStep;
+        const pct = Math.round((cur / 14) * 100);
+
+        metricsEl.innerHTML = `
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--color-deep-green);">${formatCurrency(r.abc)}</div>
+          <div style="font-size: 0.78rem; color: var(--color-text-muted);">${r.procurementMethod} • ${r.requestingOffice}</div>
+        `;
+
+        progressText.textContent = `${formatStepLabel(cur)} – ${r.status}`;
+        percentText.textContent = `${pct}% Complete`;
+        progressBar.style.width = `${pct}%`;
+
+        timeline.innerHTML = WORKFLOW_STEPS.map(s => {
+          const isSkippedDc = r.procurementMethod === 'Direct Contracting' && (s.step === 9 || s.step === 10);
+          const isCompleted = !isSkippedDc && ((s.step === 2.5 ? cur >= 3 : s.step < cur) || (s.step === 14 && r.status === 'Completed'));
+          const isActive = !isSkippedDc && (s.step === cur || (cur === 2.75 && s.step === 2.5) || (cur === 3.5 && s.step === 3) || (cur === 7.5 && s.step === 7) || (cur === 11.5 && s.step === 11) || (cur === 13.5 && s.step === 13)) && r.status !== 'Completed';
+          const link = (cur === 2.75 && s.step === 2.5) ? `head-officer.html?id=${r.id}` : ((cur === 3.5 && s.step === 3) ? `head-officer.html?id=${r.id}` : ((cur === 7.5 && s.step === 7) ? `gsu-desk.html?id=${r.id}` : ((cur === 11.5 && s.step === 11) ? `orvp-noa-approval.html?id=${r.id}` : ((cur === 13.5 && s.step === 13) ? `orvp-po-approval.html?id=${r.id}` : `${stepTargetLinks[s.step]}?id=${r.id}`))));
+
+          return `
+            <div class="step-row ${isCompleted ? 'completed' : (isActive ? 'active' : '')}" style="${isSkippedDc ? 'opacity: 0.55;' : ''}">
+              <div class="step-marker">
+                ${isSkippedDc ? '—' : (isCompleted ? '✓' : (isActive ? '●' : '○'))}
+              </div>
+              <div class="step-content-box">
+                <div class="step-header-wrap">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="step-office-badge">${s.office}</span>
+                    <h3 style="font-size: 0.98rem; font-weight: 800; color: var(--color-deep-green); margin: 0;">
+                      ${s.name}
+                    </h3>
+                  </div>
+                  <div>
+                    ${isSkippedDc ? '<span class="badge badge-neutral">Skipped (Direct Contracting)</span>' : (isCompleted ? '<span class="badge badge-success">Completed</span>' : (isActive ? '<span class="badge badge-warning">Action Required</span>' : '<span class="badge badge-neutral">Pending Queue</span>'))}
+                  </div>
+                </div>
+
+                <p style="font-size: 0.82rem; color: var(--color-text-muted); margin: 4px 0 12px; line-height: 1.45;">
+                  ${s.desc}
+                </p>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--color-border-light); padding-top: 10px; font-size: 0.78rem;">
+                  <span class="text-muted">Assigned Entity: <strong>${s.office}</strong></span>
+                  <a href="${link}" class="btn btn-sm ${isActive ? 'btn-primary' : (isCompleted ? 'btn-secondary' : 'btn-secondary')}" style="${!isCompleted && !isActive ? 'opacity: 0.7;' : ''}">
+                    ${isActive ? 'Take Action Now →' : 'View / Edit Details'}
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      selector.addEventListener('change', () => renderTracker(selector.value));
+      if (records.length > 0) renderTracker(selector.value);
+    });
+  </script>
+</body>
+
+</html>

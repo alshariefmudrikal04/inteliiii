@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – ORVP Notice of Award (NOA) Approval</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .noa-letter-box {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #1E293B;
+      margin-top: 16px;
+    }
+    .noa-letter-heading {
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1rem;
+      color: var(--color-deep-green);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-deep-green);
+    }
+    @media print {
+      .sidebar, .topbar, .noa-no-print, #stepGateNoticeBanner {
+        display: none !important;
+      }
+      .main-wrapper {
+        margin-left: 0 !important;
+      }
+      .upload-card-container {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row noa-no-print">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">NOA Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Office of the Regional Vice President (ORVP)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Executive Award Sign-off</span>
+            </div>
+            <h1>ORVP Notice of Award (NOA) Approval</h1>
+            <p>Review Notices of Award prepared by the BAC Secretariat, verify winning bidder and contract price, acknowledge ORVP signature, and endorse to the BAC Secretariat to print and endorse physically to the supplier.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- List of Notices of Award (NOAs) -->
+        <div class="content-panel noa-no-print" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Notices of Award (NOAs)</h3>
+              <p>Select any Notice of Award below to review the official letter preview and record NOA signature acknowledgement.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnNoaTabPending">Pending Approval (<span id="orvpNoaPendingCount">0</span>)</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnNoaTabAll">All NOAs (<span id="orvpNoaAllCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>NOA Reference</th>
+                  <th>Project Description</th>
+                  <th>Winning Supplier</th>
+                  <th>Contract Price</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="orvpNoaQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="upload-card-container">
+          <!-- Left: Pending NOA Dossier & Letter Preview -->
+          <div class="card" style="padding: 30px;">
+            <div class="noa-no-print"
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green);">
+                Notice of Award (NOA) Executive Dossier
+              </h3>
+              <span class="badge badge-neutral" id="orvpNoaActivePill">No NOA Selected</span>
+            </div>
+
+            <div id="noaDossierContent">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Executive Action Panel -->
+          <div class="noa-no-print">
+            <div class="upload-instructions-card">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                NOA Signature Acknowledgement &amp; Sign-off
+              </h3>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+                Acknowledging the signed Notice of Award endorses it to the <strong>BAC Secretariat</strong> to print and endorse physically to the winning supplier.
+              </p>
+
+              <form id="orvpNoaActionForm">
+                <div class="form-group">
+                  <label class="form-label">Approving Signatory</label>
+                  <input type="text" class="form-input"
+                    value="Paolo Johann C. Perez (Office of the Regional Vice President)" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="orvpNoaRemarks">Signature Acknowledgement Remarks *</label>
+                  <textarea id="orvpNoaRemarks" class="form-input" style="height: 100px; padding: 12px; resize: vertical;"
+                    required>NOA signature acknowledged by ORVP. Endorsed to BAC Secretariat for printing and physical endorsement to the winning supplier.</textarea>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                  <button type="button" class="btn btn-primary" id="btnApproveNoa" style="padding: 12px; line-height: 1.35;">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink: 0;">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    NOA Signature Acknowledgement &amp; Endorse to BAC Secretariat
+                  </button>
+                </div>
+              </form>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-light);">
+                <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="window.print()">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Print Notice of Award Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('orvp-noa-approval');
+      renderTopbar();
+
+      const dossier = document.getElementById('noaDossierContent');
+      const remEl = document.getElementById('orvpNoaRemarks');
+      let activeNoaId = '';
+      let noaListFilter = 'pending';
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      function populateNoaSelector(preferredId = '') {
+        const allRecords = window.workflowStore.getRecords();
+        const pending = allRecords.filter(r => canActOnStep(r, 11.5));
+        const allNoas = allRecords.filter(r => r && (canActOnStep(r, 11.5) || (r.step11Data && r.step11Data.noaNumber) || (r.noaNumber && r.noaNumber !== 'Unassigned')));
+        const rows = noaListFilter === 'all' ? allNoas : pending;
+
+        const pendCountEl = document.getElementById('orvpNoaPendingCount');
+        const allCountEl = document.getElementById('orvpNoaAllCount');
+        if (pendCountEl) pendCountEl.textContent = pending.length;
+        if (allCountEl) allCountEl.textContent = allNoas.length;
+
+        const tabPending = document.getElementById('btnNoaTabPending');
+        const tabAll = document.getElementById('btnNoaTabAll');
+        if (tabPending && tabAll) {
+          tabPending.className = noaListFilter === 'pending' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          tabAll.className = noaListFilter === 'all' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+        }
+
+        const tbody = document.getElementById('orvpNoaQueueBody');
+        if (rows.length === 0) {
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">${noaListFilter === 'pending' ? 'No Notices of Award currently awaiting ORVP approval.' : 'No Notices of Award prepared yet.'}</td></tr>`;
+          }
+          if (noaListFilter === 'pending') activeNoaId = '';
+          return rows;
+        }
+
+        if (preferredId && rows.some(r => r.id === preferredId)) {
+          activeNoaId = preferredId;
+        } else if (!activeNoaId || !rows.some(r => r.id === activeNoaId)) {
+          activeNoaId = rows[0].id;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = rows.map(r => {
+            const noa = r.step11Data || {};
+            const price = noa.contractPrice || r.step9Data?.winningPrice || r.abc;
+            const isPending = canActOnStep(r, 11.5);
+            const isActive = r.id === activeNoaId;
+            return `
+              <tr style="${isActive ? 'background: #F4FAF6;' : ''}">
+                <td>
+                  <span class="code-pill">${r.noaNumber && r.noaNumber !== 'Unassigned' ? r.noaNumber : r.id}</span>
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px;">${r.prNumber || r.id}</div>
+                </td>
+                <td>
+                  <div class="item-name">${noa.projectDesc || r.title}</div>
+                  <div class="item-category">${r.procurementMethod || '—'}</div>
+                </td>
+                <td><strong>${noa.supplier || r.step9Data?.winningSupplier || '—'}</strong></td>
+                <td class="amount-cell text-deep">${formatCurrency(price)}</td>
+                <td><span class="badge ${isPending ? 'badge-warning' : (r.noaApprovedByOrvp || noa.noaApproved ? 'badge-success' : 'badge-neutral')}">${r.status}</span></td>
+                <td style="text-align: right;">
+                  <button type="button" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}" onclick="selectOrvpNoa('${r.id}')">
+                    ${isActive ? 'Viewing' : (isPending ? 'Review NOA' : 'View NOA')}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+        return rows;
+      }
+
+      document.getElementById('btnNoaTabPending')?.addEventListener('click', () => {
+        noaListFilter = 'pending';
+        const rows = populateNoaSelector(activeNoaId);
+        if (rows.length > 0 && activeNoaId) renderNoaDossier(activeNoaId);
+        else clearNoaApprovalForm();
+      });
+
+      document.getElementById('btnNoaTabAll')?.addEventListener('click', () => {
+        noaListFilter = 'all';
+        const rows = populateNoaSelector(activeNoaId);
+        if (rows.length > 0 && activeNoaId) renderNoaDossier(activeNoaId);
+        else clearNoaApprovalForm();
+      });
+
+      window.selectOrvpNoa = function (id) {
+        activeNoaId = id;
+        populateNoaSelector(id);
+        renderNoaDossier(id);
+        document.getElementById('noaDossierContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      function clearNoaApprovalForm() {
+        activeNoaId = '';
+        dossier.innerHTML = `<p class="text-muted" style="padding: 28px 0; text-align: center;">No pending Notices of Award currently endorsed to the Office of the Regional Vice President (ORVP).</p>`;
+        const activePill = document.getElementById('orvpNoaActivePill');
+        if (activePill) activePill.textContent = 'No NOA Selected';
+        if (remEl) remEl.value = '';
+        enforceStepGate(null, 11.5, ['#btnApproveNoa']);
+      }
+
+      function renderNoaDossier(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) {
+          clearNoaApprovalForm();
+          return;
+        }
+        activeNoaId = id;
+        const activePill = document.getElementById('orvpNoaActivePill');
+        if (activePill) activePill.textContent = (r.noaNumber && r.noaNumber !== 'Unassigned') ? r.noaNumber : r.id;
+
+        const noa = r.step11Data || {};
+        const contractPrice = noa.contractPrice || r.step9Data?.winningPrice || r.abc;
+
+        if (remEl && !remEl.value.trim()) {
+          remEl.value = 'NOA signature acknowledged by ORVP. Endorsed to BAC Secretariat for printing and physical endorsement to the winning supplier.';
+        }
+
+        dossier.innerHTML = `
+          <div style="background: var(--color-canvas); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span class="code-pill" style="font-size: 0.88rem; font-weight: 800;">${noa.noaNumber || r.noaNumber || 'NOA'}</span>
+                <span class="badge badge-warning" style="margin-left: 8px;">Pending ORVP Approval</span>
+              </div>
+              <div class="amount-cell text-deep" style="font-size: 1.3rem;">
+                ${formatCurrency(contractPrice)}
+              </div>
+            </div>
+
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 6px;">
+              ${noa.projectDesc || r.title}
+            </h4>
+            <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 14px;">
+              Contract Amount in Words: <strong>${noa.amountInWords || formatCurrency(contractPrice)}</strong>
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.8rem; border-top: 1px dashed var(--color-border); padding-top: 12px;">
+              <div>
+                <span class="text-muted">Winning Supplier:</span><br>
+                <strong>${noa.supplier || r.step9Data?.winningSupplier || '—'}</strong>
+              </div>
+              <div>
+                <span class="text-muted">Authorized Representative:</span><br>
+                <strong>${noa.representative || '—'}</strong>
+              </div>
+              <div>
+                <span class="text-muted">Award Date / RFQ Ref:</span><br>
+                <strong>${noa.awardDate || '—'} • ${noa.rfqRef || r.rfqNumber || '—'}</strong>
+              </div>
+            </div>
+            ${noa.printed || noa.endorsedTo ? `
+              <div style="margin-top: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.78rem;">
+                <strong>✓ Printed &amp; Endorsed by BAC Secretariat:</strong> Endorsed to <strong>${noa.endorsedTo || 'ORVP'}</strong>${noa.printedDate ? ` (${noa.printedDate})` : ''}.
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="noa-letter-box">
+            <div class="noa-letter-heading">NOTICE OF AWARD</div>
+            <div style="margin-bottom: 12px; font-weight: 600;">${noa.awardDate || '—'}</div>
+            <div style="margin-bottom: 14px;">
+              <div style="font-weight: 800; text-transform: uppercase;">${noa.representative || '—'}</div>
+              <div>${noa.position || 'Authorized Representative'}</div>
+              <div style="font-weight: 700;">${noa.supplier || r.step9Data?.winningSupplier || '—'}</div>
+              <div>${noa.address || '—'}</div>
+            </div>
+            <div style="margin-bottom: 10px;">${noa.salutation || 'Dear Sir/Madam,'}</div>
+            <p style="margin-bottom: 12px; text-align: justify;">
+              We are pleased to notify you that your quotation dated <strong>${noa.bidDate || '—'}</strong> for the
+              <strong>${noa.projectDesc || r.title}</strong> (${noa.rfqRef || r.rfqNumber || 'RFQ'}) in the total contract price of
+              <strong>${noa.amountInWords || ''} (${formatCurrency(contractPrice)})</strong> is hereby accepted.
+            </p>
+            <div style="margin-top: 18px;">
+              <div>Very truly yours,</div>
+              <div style="margin-top: 18px; font-weight: 800;">${noa.signatoryName || 'PAOLO JOHANN C. PEREZ'}</div>
+              <div style="font-size: 0.78rem; color: var(--color-text-muted);">${noa.signatoryTitle || 'Regional Vice President'}</div>
+            </div>
+          </div>
+
+          <div style="background: #FAFBF9; border-left: 4px solid var(--color-brand-green); padding: 12px 16px; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 0.82rem; margin-top: 16px;">
+            <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 4px;">
+              BAC Secretariat Endorsement &amp; PRO IX BAC Recommendation
+            </div>
+            <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 6px;">
+              <strong>Monitoring Sheet Ref:</strong> ${noa.encodedSheetRef || '—'} &bull;
+              <strong>Prepared:</strong> ${noa.datePrepared || '—'}
+            </div>
+            <p style="color: var(--color-text); margin-bottom: 0;">
+              "${r.step10Data?.remarks || 'BAC Resolution approved and NOA endorsed by BAC Secretariat for ORVP approval.'}"
+            </p>
+          </div>
+        `;
+
+        enforceStepGate(r, 11.5, ['#btnApproveNoa']);
+      }
+
+      const pendingNoas = populateNoaSelector(queryId || '');
+      if (pendingNoas.length > 0 && activeNoaId) renderNoaDossier(activeNoaId);
+      else clearNoaApprovalForm();
+
+      // NOA Signature Acknowledgement -> Endorse to BAC Secretariat to print & physically endorse to supplier
+      document.getElementById('btnApproveNoa').addEventListener('click', () => {
+        const record = window.workflowStore.getRecordById(activeNoaId);
+        if (!canActOnStep(record, 11.5)) {
+          alert('Action Blocked: This Notice of Award has not been endorsed to ORVP for signature acknowledgement yet.');
+          return;
+        }
+
+        const remarks = (remEl?.value || '').trim() || 'NOA signature acknowledged by ORVP. Endorsed to BAC Secretariat for printing and physical endorsement to the winning supplier.';
+        const approver = 'Paolo Johann C. Perez (Office of the Regional Vice President)';
+        const approvedDateStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        record.currentStep = 13;
+        record.status = 'NOA Signed by ORVP – Endorsed to BAC Secretariat (Print NOA & Prepare PO)';
+        record.noaApprovedByOrvp = true;
+        record.noaReturnedByOrvp = false;
+        record.noaReturnRemarks = '';
+        record.step11Data = {
+          ...(record.step11Data || {}),
+          noaApproved: true,
+          orvpApproval: {
+            approvedBy: approver,
+            approvalDate: approvedDateStr,
+            action: 'NOA Signature Acknowledged',
+            remarks
+          }
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          11,
+          'ORVP',
+          `NOA Signature Acknowledged (${record.noaNumber || record.id}) & Endorsed to BAC Secretariat`,
+          `${remarks} Endorsed to BAC Secretariat to print and endorse physically to the winning supplier.`
+        );
+
+        window.workflowStore.saveRecord(record);
+        const confirmedNoaNum = record.noaNumber || record.id;
+        populateNoaSelector();
+        clearNoaApprovalForm();
+        alert(`NOA Signature Acknowledged [${confirmedNoaNum}] by ${approver}.\n\nEndorsed to the BAC Secretariat to print and endorse physically to the winning supplier.`);
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

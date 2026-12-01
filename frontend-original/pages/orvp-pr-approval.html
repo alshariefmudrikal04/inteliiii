@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Office of the Regional Vice President (ORVP) Approval Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">PR Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Office of the Regional Vice
+                  President (ORVP)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Executive Approval Stage</span>
+            </div>
+            <h1>ORVP Purchase Request (PR) Approval</h1>
+            <p>Review comprehensive Purchase Request dossiers, verify attachments, and record executive approval or
+              rejection with audit remarks.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="workflow-tracker.html" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Guidance -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>Executive Signatory Role:</strong> Sign in as <strong>ORVP</strong> to review and approve incoming Purchase Requests.
+            </div>
+          </div>
+        </div>
+
+        <!-- List of Purchase Requests (PRs) -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Purchase Requests (PRs)</h3>
+              <p>Select any Purchase Request below to inspect its complete dossier, verify attachments, and record executive action.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnPrTabPending">Pending Approval (<span id="orvpPrPendingCount">0</span>)</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnPrTabAll">All PRs (<span id="orvpPrAllCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR / Case ID</th>
+                  <th>Project Description</th>
+                  <th>Requesting Office</th>
+                  <th>Approved ABC</th>
+                  <th>Status / Threshold</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="orvpPrQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="upload-card-container">
+          <!-- Left: Pending PR Dossier Review -->
+          <div class="card" style="padding: 30px;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 12px;">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green);">
+                Purchase Request Executive Dossier
+              </h3>
+              <span class="badge badge-neutral" id="orvpPrActivePill">No PR Selected</span>
+            </div>
+
+            <div id="dossierContent">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Executive Action Panel -->
+          <div>
+            <div class="upload-instructions-card">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                Executive Action & Sign-off
+              </h3>
+              <p id="orvpActionSubtitle"
+                style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+                Approving this document endorses it directly to the <strong>End-User</strong> for the next procurement
+                stage.
+              </p>
+
+              <form id="drvpActionForm">
+                <div class="form-group">
+                  <label class="form-label">Reviewing Signatory</label>
+                  <input type="text" class="form-input"
+                    value="Atty. Cristina Mendoza (Office of the Regional Vice President)" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="drvpRemarks">Executive Remarks / Directive *</label>
+                  <textarea id="drvpRemarks" class="form-input" style="height: 100px; padding: 12px; resize: vertical;"
+                    required>Purchase Request documents reviewed and found in order. Approved for procurement in accordance with the authorized Annual Procurement Plan.</textarea>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                  <button type="button" class="btn btn-primary" id="btnApprovePr" style="padding: 12px;">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Approve PR &amp; Endorse to End-User
+                  </button>
+
+                  <button type="button" class="btn btn-danger" id="btnDisapprovePr" style="padding: 10px;">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    Reject &amp; Return PR to End-User
+                  </button>
+                </div>
+              </form>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-light);">
+                <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="window.print()">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Print PR Document Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document Preview Modal -->
+        <div class="modal-overlay" id="docPreviewModal">
+          <div class="modal-box" style="max-width: 760px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="docPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="docPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('docPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="docPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="docOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open /
+                Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('docPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('drvp-approval');
+      renderTopbar();
+
+      const dossier = document.getElementById('dossierContent');
+      let activePrId = '';
+      let prListFilter = 'pending';
+
+      // Check query param
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      function populateOrvpSelector(preferredId = '') {
+        const allRecords = window.workflowStore.getRecords();
+        const pending = allRecords.filter(r => canActOnStep(r, 5));
+        const allPrs = allRecords.filter(r => r && (r.currentStep >= 2 || r.step2Data));
+        const rows = prListFilter === 'all' ? allPrs : pending;
+
+        const pendCountEl = document.getElementById('orvpPrPendingCount');
+        const allCountEl = document.getElementById('orvpPrAllCount');
+        if (pendCountEl) pendCountEl.textContent = pending.length;
+        if (allCountEl) allCountEl.textContent = allPrs.length;
+
+        const tabPending = document.getElementById('btnPrTabPending');
+        const tabAll = document.getElementById('btnPrTabAll');
+        if (tabPending && tabAll) {
+          tabPending.className = prListFilter === 'pending' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          tabAll.className = prListFilter === 'all' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+        }
+
+        const tbody = document.getElementById('orvpPrQueueBody');
+        if (rows.length === 0) {
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">${prListFilter === 'pending' ? 'No Purchase Requests currently awaiting ORVP approval.' : 'No Purchase Requests recorded yet.'}</td></tr>`;
+          }
+          if (prListFilter === 'pending') activePrId = '';
+          return rows;
+        }
+
+        if (preferredId && rows.some(r => r.id === preferredId)) {
+          activePrId = preferredId;
+        } else if (!activePrId || !rows.some(r => r.id === activePrId)) {
+          activePrId = rows[0].id;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = rows.map(r => {
+            const isAbove200k = (parseFloat(r.abc) || 0) >= 200000;
+            const isPending = canActOnStep(r, 5);
+            const isActive = r.id === activePrId;
+            return `
+              <tr style="${isActive ? 'background: #F4FAF6;' : ''}">
+                <td><span class="code-pill">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}</span></td>
+                <td>
+                  <div class="item-name">${r.title}</div>
+                  <div class="item-category">${r.purpose ? r.purpose.substring(0, 52) + '...' : (r.requestingOffice || '')}</div>
+                </td>
+                <td>${r.requestingOffice || '—'}</td>
+                <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+                <td>
+                  <span class="badge ${isPending ? 'badge-warning' : (r.approvedByOrvp || r.step5Data?.action === 'Approved' ? 'badge-success' : 'badge-neutral')}">${r.status}</span>
+                  <div style="margin-top: 3px;"><span class="badge ${isAbove200k ? 'badge-warning' : 'badge-success'}" style="font-size: 0.68rem;">${isAbove200k ? '≥ ₱200,000' : '< ₱200,000'}</span></div>
+                </td>
+                <td style="text-align: right;">
+                  <button type="button" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}" onclick="selectOrvpPr('${r.id}')">
+                    ${isActive ? 'Viewing' : (isPending ? 'Review PR' : 'View PR')}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+        return rows;
+      }
+
+      document.getElementById('btnPrTabPending')?.addEventListener('click', () => {
+        prListFilter = 'pending';
+        const rows = populateOrvpSelector(activePrId);
+        if (rows.length > 0 && activePrId) renderDossier(activePrId);
+        else clearOrvpForm();
+      });
+
+      document.getElementById('btnPrTabAll')?.addEventListener('click', () => {
+        prListFilter = 'all';
+        const rows = populateOrvpSelector(activePrId);
+        if (rows.length > 0 && activePrId) renderDossier(activePrId);
+        else clearOrvpForm();
+      });
+
+      window.selectOrvpPr = function (id) {
+        activePrId = id;
+        populateOrvpSelector(id);
+        renderDossier(id);
+        document.getElementById('dossierContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      function clearOrvpForm() {
+        activePrId = '';
+        dossier.innerHTML = `<p class="text-muted" style="padding: 24px 0; text-align: center;">No pending Purchase Requests endorsed to ORVP PR Approval.</p>`;
+        const activePill = document.getElementById('orvpPrActivePill');
+        if (activePill) activePill.textContent = 'No PR Selected';
+        const remEl = document.getElementById('drvpRemarks');
+        if (remEl) remEl.value = '';
+        enforceStepGate(null, 5, ['#btnApprovePr', '#btnDisapprovePr']);
+      }
+
+      const listToDisplay = populateOrvpSelector(queryId || '');
+
+      function renderDossier(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) {
+          dossier.innerHTML = `<p class="text-muted">No record selected.</p>`;
+          return;
+        }
+        activePrId = id;
+        const activePill = document.getElementById('orvpPrActivePill');
+        if (activePill) activePill.textContent = r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id;
+
+        const subEl = document.getElementById('orvpActionSubtitle');
+        const remEl = document.getElementById('drvpRemarks');
+        if (subEl) subEl.innerHTML = 'Approving this Purchase Request endorses it directly to the <strong>End-User</strong> so they are notified of the approval and can proceed to Prepare RFQ.';
+        if (remEl && !remEl.value.trim()) remEl.value = 'Purchase Request documents reviewed and found in order. Approved for procurement in accordance with the authorized Annual Procurement Plan.';
+
+        const isDisapproved = r.disapproved;
+        const isAbove200k = r.abc >= 200000;
+        const approverName = isAbove200k ? 'PAOLO JOHANN C. PEREZ (Regional Vice President)' : 'FLORENCIO R. LUYAO JR. (Division Chief, MSD)';
+        const approverLabel = isAbove200k ? 'Regional Vice President (₱200k Above)' : 'Division Chief (Below ₱200k)';
+
+        dossier.innerHTML = `
+          <div style="background: var(--color-canvas); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="code-pill" style="font-size: 0.88rem; font-weight: 800;">${r.prNumber}</span>
+                <span class="badge ${r.currentStep > 5 ? 'badge-success' : (isDisapproved ? 'badge-danger' : 'badge-warning')}" style="margin-left: 8px;">
+                  ${isDisapproved ? 'DISAPPROVED' : r.status}
+                </span>
+                <span class="badge ${isAbove200k ? 'badge-warning' : 'badge-success'}" style="margin-left: 4px;">
+                  ${approverLabel}
+                </span>
+              </div>
+              <div class="amount-cell text-deep" style="font-size: 1.3rem;">
+                ${formatCurrency(r.abc)}
+              </div>
+            </div>
+
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 6px;">
+              ${r.title}
+            </h4>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.45; margin-bottom: 14px;">
+              ${r.purpose || 'Official procurement requisition.'}
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.8rem; border-top: 1px dashed var(--color-border); padding-top: 12px;">
+              <div>
+                <span class="text-muted">Requesting Unit:</span><br>
+                <strong>${r.requestingOffice}</strong>
+              </div>
+              <div>
+                <span class="text-muted">Procurement Mode:</span><br>
+                <strong>${r.procurementMethod}</strong>
+              </div>
+              <div>
+                <span class="text-muted">Required Approver:</span><br>
+                <strong style="color: ${isAbove200k ? '#B45309' : '#00854A'};">${approverName}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statutory Supporting Document Verification -->
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-deep-green); margin-bottom: 12px;">
+            Attached Document Verification (6 Required Documents)
+          </h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px;">
+            ${[
+            { key: 'appAmendment', label: '1. PPMP', fallback: 'PPMP_FY2026.pdf' },
+            { key: 'abcCertified', label: '2. Approved Budget for the Contract (ABC)', fallback: 'ABC_Certification_2026.pdf' },
+            { key: 'matrixOfCanvass', label: '3. Matrix of Canvass', fallback: 'Matrix_of_Canvass.xlsx' },
+            { key: 'torTechnicalSpecs', label: '4. Terms of Reference / Technical Specs (TOR/TS)', fallback: 'TOR_Technical_Specs.pdf' },
+            { key: 'cafNoAmount', label: '5. CAF', fallback: 'CAF_No_Amount.pdf' },
+            { key: 'marketScoping', label: '6. Market Scoping', fallback: 'Market_Scoping_Report.pdf' }
+          ].map(doc => {
+            const attVal = r.step2Data && r.step2Data.attachments ? r.step2Data.attachments[doc.key] : true;
+            const fileName = typeof attVal === 'string' && attVal ? attVal : doc.fallback;
+            const isAttached = !!attVal;
+            return `
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; background: #FFFFFF; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+                  <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                    <span class="badge ${isAttached ? 'badge-success' : 'badge-danger'}">${isAttached ? '✓' : '✕'}</span>
+                    <div style="overflow: hidden;">
+                      <div style="font-weight: 700; color: var(--color-deep-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${doc.label}</div>
+                      <div style="font-size: 0.72rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${isAttached ? fileName : 'Missing'}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-accent" onclick="openAttachedDoc('${r.id}', '${doc.key}', '${doc.label.replace(/'/g, "\\'")}', '${fileName.replace(/'/g, "\\'")}')" style="flex-shrink: 0; padding: 4px 10px; font-size: 0.74rem;">
+                    Open
+                  </button>
+                </div>
+              `;
+          }).join('')}
+          </div>
+
+          <!-- Budget Coding & Division Chief / GSU Recommendation Snapshot -->
+          ${r.divisionChiefApproval ? `
+            <div style="background: #FAFBF9; border-left: 4px solid var(--color-brand-green); padding: 12px 16px; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 0.82rem; margin-bottom: 12px;">
+              <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 4px;">
+                Budget Coding &amp; Division Chief Approval (Endorsed to ORVP)
+              </div>
+              <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 6px;">
+                <strong>C.O.B/Trust:</strong> ${r.step3Data?.cobTrust || r.step2Data?.cobTrust || '—'} &bull;
+                <strong>Expense Code:</strong> ${r.step3Data?.expenseCode || r.step2Data?.expenseCode || '—'} &bull;
+                <strong>Charge To:</strong> ${r.step3Data?.chargeTo || r.step2Data?.chargeTo || '—'}
+              </div>
+              <p style="color: var(--color-text); margin-bottom: 4px;">
+                "${r.divisionChiefApproval.remarks}"
+              </p>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted);">
+                Approved by: ${r.divisionChiefApproval.approvedBy} (${r.divisionChiefApproval.approvedDate})
+              </div>
+            </div>
+          ` : `
+            <div style="background: #FAFBF9; border-left: 4px solid var(--color-brand-green); padding: 12px 16px; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 0.82rem;">
+              <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 4px;">
+                GSU Recommendation
+              </div>
+              <p style="color: var(--color-text); margin-bottom: 4px;">
+                "${r.step4Data ? r.step4Data.gsuRemarks : 'Verified against PPMP. Recommending approval.'}"
+              </p>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted);">
+                Signed by: ${r.step4Data ? r.step4Data.gsuOfficer : 'Mr. Roberto De Vera (GSU)'}
+              </div>
+            </div>
+          `}
+        `;
+        enforceStepGate(r, 5, ['#btnApprovePr', '#btnDisapprovePr']);
+      }
+
+      if (listToDisplay.length > 0 && activePrId) renderDossier(activePrId);
+      else clearOrvpForm();
+
+      // Approve PR Action -> Endorse to End-User (Prepare RFQ)
+      document.getElementById('btnApprovePr').addEventListener('click', () => {
+        const id = activePrId;
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 5)) {
+          alert('Action Blocked: This PR has not been endorsed to ORVP PR Approval yet.');
+          return;
+        }
+
+        const remarks = (document.getElementById('drvpRemarks').value || '').trim() || 'Approved by ORVP.';
+        const approvedDateStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+        const isAbove200k = (record.abc || 0) >= 200000;
+        const approver = isAbove200k ? 'Paolo Johann C. Perez (Regional Vice President / ORVP)' : 'Atty. Cristina Mendoza (ORVP)';
+
+        record.currentStep = 7;
+        record.status = 'PR Approved by ORVP – Endorsed to End-User';
+        record.approvedByOrvp = true;
+        record.disapproved = false;
+        record.returnedByOrvp = false;
+        record.disapprovalRemarks = '';
+
+        record.step5Data = {
+          approvedBy: approver,
+          approvalDate: approvedDateStr,
+          action: 'Approved',
+          approvalRemarks: remarks,
+          endorsedTo: 'End-Users',
+          threshold: isAbove200k ? '₱200,000.00 Above' : 'Below ₱200,000.00'
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          5,
+          'ORVP',
+          `Approved Purchase Request ${record.prNumber !== 'Pending Assignment' ? record.prNumber : record.id} (${formatCurrency(record.abc)}) & Endorsed to End-User`,
+          `${remarks} Endorsed directly to End-User for RFQ preparation.`
+        );
+
+        window.workflowStore.saveRecord(record);
+        populateOrvpSelector();
+        clearOrvpForm();
+        alert(`Purchase Request [${record.prNumber !== 'Pending Assignment' ? record.prNumber : record.id}] has been APPROVED by ${approver}!\n\nIt has been endorsed directly to the End-User so they can see the approval and proceed to Prepare RFQ.`);
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+
+      // Reject / Return PR Action -> Return to End-User
+      document.getElementById('btnDisapprovePr').addEventListener('click', () => {
+        const id = activePrId;
+        const record = window.workflowStore.getRecordById(id);
+        if (!canActOnStep(record, 5)) {
+          alert('Action Blocked: This PR has not been endorsed to ORVP PR Approval yet.');
+          return;
+        }
+
+        const remarksFieldVal = (document.getElementById('drvpRemarks')?.value || '').trim();
+        const isDefaultApprovalText = remarksFieldVal.startsWith('Purchase Request documents reviewed and found in order.');
+        const suggested = (!isDefaultApprovalText && remarksFieldVal)
+          ? remarksFieldVal
+          : 'Returned for revision: please update technical specifications / supporting documents.';
+
+        const remarks = prompt('Enter the reason / remarks for rejecting and returning this PR to the End-User:', suggested);
+        if (!remarks || !remarks.trim()) return;
+
+        const cleanRemarks = remarks.trim();
+        record.currentStep = 2;
+        record.status = 'Returned by ORVP for Revision';
+        record.disapproved = false;
+        record.returnedByOrvp = true;
+        record.disapprovalRemarks = cleanRemarks;
+
+        record.step5Data = {
+          approvedBy: 'Atty. Cristina Mendoza (ORVP)',
+          approvalDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          action: 'Rejected / Returned to End-User',
+          approvalRemarks: cleanRemarks
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          5,
+          'ORVP',
+          `Rejected & Returned PR ${record.prNumber !== 'Pending Assignment' ? record.prNumber : record.id} to End-User`,
+          cleanRemarks
+        );
+
+        window.workflowStore.saveRecord(record);
+        populateOrvpSelector();
+        clearOrvpForm();
+        alert(`Purchase Request [${record.prNumber !== 'Pending Assignment' ? record.prNumber : record.id}] has been REJECTED and returned to the End-User with your remarks:\n\n"${cleanRemarks}"`);
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+
+      // Open Attached Document Modal (Supports .docx, .xlsx, .xls, .csv, .pdf, images)
+      window.openAttachedDoc = async function (recordId, docKey, docLabel, fileName) {
+        const r = window.workflowStore.getRecordById(recordId);
+        const modal = document.getElementById('docPreviewModal');
+        const titleEl = document.getElementById('docPreviewTitle');
+        const fileEl = document.getElementById('docPreviewFilename');
+        const bodyEl = document.getElementById('docPreviewBody');
+        const openNewTabBtn = document.getElementById('docOpenNewTabBtn');
+
+        titleEl.textContent = docLabel;
+        fileEl.textContent = `File: ${fileName} • PR: ${r ? r.prNumber : ''}`;
+        bodyEl.innerHTML = `<div style="padding: 30px; text-align: center; color: var(--color-text-muted);">Loading document preview...</div>`;
+        modal.classList.add('active');
+
+        // 1. Try IndexedDB first (supports large .docx, .xlsx, .pdf, images)
+        let storedFile = window.workflowStore.getAttachmentFile
+          ? await window.workflowStore.getAttachmentFile(recordId, docKey)
+          : null;
+
+        const dataUrl = r && r.step2Data && r.step2Data.attachmentDataUrls ? r.step2Data.attachmentDataUrls[docKey] : '';
+        let arrayBuffer = storedFile ? storedFile.buffer : null;
+        let mimeType = storedFile ? storedFile.type : '';
+
+        if (!arrayBuffer && dataUrl) {
+          try {
+            const parts = dataUrl.split(',');
+            mimeType = parts[0].match(/:(.*?);/)[1];
+            const bstr = atob(parts[1]);
+            const u8 = new Uint8Array(bstr.length);
+            for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
+            arrayBuffer = u8.buffer;
+          } catch (e) { }
+        }
+
+        // Configure Open / Download button
+        if (openNewTabBtn) {
+          if (arrayBuffer) {
+            const blob = new Blob([arrayBuffer], { type: mimeType || 'application/octet-stream' });
+            openNewTabBtn.href = URL.createObjectURL(blob);
+            openNewTabBtn.download = fileName;
+            openNewTabBtn.style.display = 'inline-flex';
+          } else {
+            openNewTabBtn.style.display = 'none';
+          }
+        }
+
+        const lowerName = (fileName || '').toLowerCase();
+
+        // 2. Render by file type
+        if (arrayBuffer && lowerName.endsWith('.docx') && typeof mammoth !== 'undefined') {
+          try {
+            const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+            bodyEl.innerHTML = `
+              <div style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 28px 32px; max-height: 60vh; overflow-y: auto; line-height: 1.6; font-size: 0.9rem; color: #1E293B;">
+                ${result.value || '<p class="text-muted">Empty document.</p>'}
+              </div>
+            `;
+            return;
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        if (arrayBuffer && (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || lowerName.endsWith('.csv')) && typeof XLSX !== 'undefined') {
+          try {
+            const wb = XLSX.read(arrayBuffer, { type: 'array' });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const htmlTable = XLSX.utils.sheet_to_html(firstSheet);
+            bodyEl.innerHTML = `
+              <div style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; max-height: 60vh; overflow: auto; font-size: 0.8rem;">
+                <style>#docPreviewBody table { border-collapse: collapse; width: 100%; } #docPreviewBody td, #docPreviewBody th { border: 1px solid #CBD5E1; padding: 6px 8px; }</style>
+                ${htmlTable}
+              </div>
+            `;
+            return;
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        if (arrayBuffer && (mimeType.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(lowerName))) {
+          const blob = new Blob([arrayBuffer], { type: mimeType || 'image/png' });
+          const imgUrl = URL.createObjectURL(blob);
+          bodyEl.innerHTML = `<div style="text-align: center;"><img src="${imgUrl}" alt="${fileName}" style="max-width: 100%; max-height: 60vh; border-radius: 8px; border: 1px solid var(--color-border);"></div>`;
+          return;
+        }
+
+        if (arrayBuffer && (mimeType === 'application/pdf' || lowerName.endsWith('.pdf'))) {
+          const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+          const pdfUrl = URL.createObjectURL(blob);
+          bodyEl.innerHTML = `<iframe src="${pdfUrl}" style="width: 100%; height: 60vh; border: 1px solid var(--color-border); border-radius: 8px; background: #fff;"></iframe>`;
+          return;
+        }
+
+        // Fallback summary sheet (for seed records without an uploaded binary)
+        bodyEl.innerHTML = `
+          <div style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-xs);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--color-deep-green); padding-bottom: 14px; margin-bottom: 18px;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--color-brand-green);">Official Supporting Document</div>
+                <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-top: 2px;">${docLabel}</h4>
+              </div>
+              <span class="badge badge-success">✓ Verified &amp; Attached</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.84rem; margin-bottom: 18px;">
+              <div><span class="text-muted">Filename:</span><br><strong>${fileName}</strong></div>
+              <div><span class="text-muted">PR Reference:</span><br><strong>${r ? r.prNumber : 'N/A'}</strong></div>
+              <div><span class="text-muted">Requesting Unit:</span><br><strong>${r ? r.requestingOffice : 'N/A'}</strong></div>
+              <div><span class="text-muted">Approved ABC:</span><br><strong>${r ? formatCurrency(r.abc) : 'N/A'}</strong></div>
+            </div>
+            <div style="background: #F4FAF6; padding: 14px; border-radius: 8px; font-size: 0.82rem; color: var(--color-deep-green);">
+              <strong>Document Summary:</strong> ${r ? r.title : ''}<br>
+              <span style="color: var(--color-text-muted);">Uploaded and endorsed for ORVP executive verification.</span>
+            </div>
+          </div>
+        `;
+      };
+
+      // Close modal when clicking backdrop
+      document.getElementById('docPreviewModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'docPreviewModal') {
+          e.target.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

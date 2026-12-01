@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Division Chief Approval Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .dc-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .dc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dc-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dc-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .dc-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+
+    .dc-section-num {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .dc-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--color-border);
+      font-size: 0.85rem;
+    }
+
+    .dc-summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .dc-summary-label {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    .dc-summary-val {
+      color: var(--color-deep-green);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .dc-budget-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.22);
+    }
+
+    .dc-docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .dc-docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">PR Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Division Chief (Florencio R.
+                  Luyao Jr.)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Recommending (≥ ₱200k) &amp; Approval (&lt;
+                ₱200k)</span>
+            </div>
+            <h1>Division Chief Approval Desk</h1>
+            <p>Review PRs ≥ ₱200,000 for recommending approval (to Budget Officer) and budget-coded PRs below ₱200,000
+              for approval (to ORVP), or return with remarks.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Guidance -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>Division Chief Action Desk:</strong> PRs <strong>≥ ₱200,000</strong> are endorsed here first for
+              <strong>Recommending Approval → Budget Officer</strong>; PRs <strong>below ₱200,000</strong> arrive after
+              Budget Coding for <strong>Approval → ORVP</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Incoming Queue Table -->
+        <div class="content-panel" style="margin-bottom: 28px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Queue: PRs Awaiting Division Chief Action</h3>
+              <p>Includes PRs ≥ ₱200,000 awaiting Recommending Approval and budget-coded PRs below ₱200,000 awaiting
+                Approval.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Project &amp; Purpose</th>
+                  <th>Stage / Budget Coding</th>
+                  <th>Grand Total (ABC)</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dcQueueTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active PR Selector -->
+        <div class="card"
+          style="padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement
+              Case:</span>
+            <select id="dcCaseSelector" class="form-input"
+              style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="dcCaseStatusBadge"></div>
+        </div>
+
+        <div class="dc-grid">
+          <!-- LEFT: PR & Budget Coding Dossier -->
+          <div class="dc-section-card">
+            <div class="dc-section-header">
+              <div class="dc-section-title">
+                <span class="dc-section-num">PR</span>
+                PR &amp; Budget Coding Dossier
+              </div>
+              <span class="badge badge-neutral" id="dcSignatoryRulePill">₱200k Rule</span>
+            </div>
+
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Case / PR Reference</span>
+              <span class="dc-summary-val" id="dcCaseId">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Department / Office</span>
+              <span class="dc-summary-val" id="dcOffice">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Division</span>
+              <span class="dc-summary-val" id="dcDivision">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Mode of Procurement</span>
+              <span class="dc-summary-val" id="dcMethod">—</span>
+            </div>
+            <div class="dc-summary-row">
+              <span class="dc-summary-label">Grand Total (ABC)</span>
+              <span class="dc-summary-val" id="dcAbc" style="font-size: 1.05rem;">₱0.00</span>
+            </div>
+
+            <!-- Budget Coding & Purpose Certified by Budget Officer -->
+            <div class="dc-budget-box">
+              <div
+                style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--color-brand-green); margin-bottom: 10px;">
+                Budget Coding &amp; Purpose (Certified by Budget Officer)
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">C.O.B / Trust</span>
+                <span class="dc-summary-val" id="dcCobTrust">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Expense Code</span>
+                <span class="dc-summary-val" id="dcExpenseCode">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Charge To</span>
+                <span class="dc-summary-val" id="dcChargeTo">—</span>
+              </div>
+              <div class="dc-summary-row">
+                <span class="dc-summary-label">Budget Limit</span>
+                <span class="dc-summary-val" id="dcBudgetLimit">—</span>
+              </div>
+              <div style="margin-top: 10px; font-size: 0.83rem; color: var(--color-deep-green);">
+                <strong>Official Purpose:</strong>
+                <div id="dcPurpose" style="margin-top: 4px; line-height: 1.45; color: var(--color-text-main);">—</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <dive
+                style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">
+                Requested Items</div>
+              <div id="dcItemsList" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Required Attachments (6 Mandatory Supporting Documents) -->
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border);">
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                <div
+                  style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green);">
+                  Required Attachments (6 Mandatory Documents)
+                </div>
+                <span class="badge badge-neutral" id="dcDocsCountPill">0 / 6 Attached</span>
+              </div>
+              <div class="dc-docs-grid" id="dcAttachmentsGrid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Division Chief Approval Action -->
+          <div class="dc-section-card">
+            <div class="dc-section-header">
+              <div class="dc-section-title">
+                <span class="dc-section-num">✓</span>
+                Division Chief Approval
+              </div>
+              <span class="badge badge-info" id="dcFormStateBadge">Awaiting Sign-Off</span>
+            </div>
+
+            <p id="dcActionHint" style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+              Approving this Purchase Request endorses it to the next authorized desk based on the ₱200,000 threshold.
+            </p>
+
+            <form id="divisionChiefForm">
+              <div class="form-group">
+                <label class="form-label" id="dcOfficerLabel">Approving Division Chief</label>
+                <input type="text" class="form-input" value="Florencio R. Luyao Jr. (Division Chief, MSD)" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dcRemarks">Approval Remarks / Instructions *</label>
+                <textarea id="dcRemarks" class="form-input" rows="4" required></textarea>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                <button type="button" class="btn btn-primary" id="btnDcApprove" style="padding: 12px; height: 46px;">
+                  Approve PR &amp; Endorse
+                </button>
+                <button type="button" class="btn btn-danger" id="btnDcDisapprove" style="padding: 10px;">
+                  Disapprove / Return PR with Remarks
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Document Preview Modal -->
+        <div class="modal-overlay" id="dcDocPreviewModal">
+          <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="dcDocPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="dcDocPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('dcDocPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="dcDocPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="dcDocOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open /
+                Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('dcDocPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('head-officer');
+      renderTopbar();
+
+      const selector = document.getElementById('dcCaseSelector');
+
+      const DOC_LIST = [
+        { key: 'appAmendment', label: '1. PPMP' },
+        { key: 'abcCertified', label: '2. Approved Budget for the Contract (ABC)' },
+        { key: 'matrixOfCanvass', label: '3. Matrix of Canvass' },
+        { key: 'torTechnicalSpecs', label: '4. Terms of Reference / Technical Specs (TOR/TS)' },
+        { key: 'cafNoAmount', label: '5. CAF' },
+        { key: 'marketScoping', label: '6. Market Scoping' }
+      ];
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function refreshQueueAndSelector() {
+        const records = window.workflowStore.getRecords();
+        const queue = records.filter(r => canActOnStep(r, [2.75, 3.5]));
+        const tbody = document.getElementById('dcQueueTableBody');
+
+        if (queue.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">No PRs currently awaiting Division Chief action.</td></tr>`;
+        } else {
+          tbody.innerHTML = queue.map(r => {
+            const isRecStage = Number(r.currentStep) === 2.75;
+            return `
+            <tr>
+              <td><span class="code-pill">${r.prNumber && r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}</span></td>
+              <td>
+                <div class="item-name">${r.title}</div>
+                <div class="item-category">${r.purpose ? r.purpose.substring(0, 50) + '...' : r.requestingOffice}</div>
+              </td>
+              <td>
+                ${isRecStage
+                ? `<span class="badge badge-warning">Recommending Approval (≥ ₱200k)</span><div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 3px;">Next: Budget Officer</div>`
+                : `<div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">${r.step3Data?.cobTrust || r.step2Data?.cobTrust || '—'}</div><div style="font-size: 0.74rem; color: var(--color-text-muted);">${r.step3Data?.expenseCode || r.step2Data?.expenseCode || '—'}</div>`
+              }
+              </td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td><span class="badge badge-neutral">${r.procurementMethod}</span></td>
+              <td style="text-align: right;">
+                <button type="button" class="btn btn-sm btn-primary" onclick="selectDcCase('${r.id}')">
+                  ${isRecStage ? 'Recommend Approval' : 'Review & Approve'}
+                </button>
+              </td>
+            </tr>
+          `;
+          }).join('');
+        }
+
+        if (queue.length === 0) {
+          selector.innerHTML = `<option value="">-- No Pending PRs for Division Chief --</option>`;
+          selector.value = '';
+        } else {
+          selector.innerHTML = queue.map(r => `
+            <option value="${r.id}">${r.prNumber && r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title.substring(0, 34)}... (${Number(r.currentStep) === 2.75 ? 'Recommending' : 'Approval'})</option>
+          `).join('');
+        }
+        return queue;
+      }
+
+      function clearDcForm() {
+        document.getElementById('dcRemarks').value = '';
+        document.getElementById('dcCaseId').textContent = '—';
+        document.getElementById('dcOffice').textContent = '—';
+        document.getElementById('dcDivision').textContent = '—';
+        document.getElementById('dcMethod').textContent = '—';
+        document.getElementById('dcAbc').textContent = '₱0.00';
+        document.getElementById('dcCobTrust').textContent = '—';
+        document.getElementById('dcExpenseCode').textContent = '—';
+        document.getElementById('dcChargeTo').textContent = '—';
+        document.getElementById('dcBudgetLimit').textContent = '—';
+        document.getElementById('dcPurpose').textContent = '—';
+        document.getElementById('dcItemsList').innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">No pending PR loaded.</div>`;
+        document.getElementById('dcDocsCountPill').textContent = '0 / 6 Attached';
+        document.getElementById('dcDocsCountPill').className = 'badge badge-neutral';
+        document.getElementById('dcAttachmentsGrid').innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">No pending PR loaded.</div>`;
+        document.getElementById('dcCaseStatusBadge').innerHTML = '';
+        document.getElementById('dcFormStateBadge').textContent = 'No Pending Case';
+        document.getElementById('btnDcApprove').textContent = 'Approve PR & Endorse';
+        enforceStepGate(null, [2.75, 3.5], ['#btnDcApprove', '#btnDcDisapprove']);
+      }
+
+      function loadDcCase(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        selector.value = id;
+        const abc = parseFloat(r.abc) || 0;
+        const isAbove200k = abc >= 200000;
+        const isRecStage = Number(r.currentStep) === 2.75;
+
+        document.getElementById('dcCaseId').textContent = `${r.id}${r.prNumber && r.prNumber !== 'Pending Assignment' ? ' / ' + r.prNumber : ''}`;
+        document.getElementById('dcOffice').textContent = r.requestingOffice || '—';
+        document.getElementById('dcDivision').textContent = r.step2Data?.division || 'Management Services Division (MSD)';
+        document.getElementById('dcMethod').textContent = r.procurementMethod || '—';
+        document.getElementById('dcAbc').textContent = formatCurrency(abc);
+
+        const bMeta = r.step3Data || r.step2Data || {};
+        document.getElementById('dcCobTrust').textContent = bMeta.cobTrust || 'Pending Budget Officer Coding';
+        document.getElementById('dcExpenseCode').textContent = bMeta.expenseCode || 'Pending Budget Officer Coding';
+        document.getElementById('dcChargeTo').textContent = bMeta.chargeTo || '—';
+        document.getElementById('dcBudgetLimit').textContent = bMeta.budgetLimit ? formatCurrency(bMeta.budgetLimit) : '—';
+        document.getElementById('dcPurpose').textContent = r.purpose || bMeta.purpose || '—';
+
+        const rulePill = document.getElementById('dcSignatoryRulePill');
+        rulePill.className = isAbove200k ? 'badge badge-warning' : 'badge badge-success';
+        rulePill.textContent = isAbove200k ? '₱200,000.00 Above' : 'Below ₱200,000.00';
+
+        document.getElementById('dcCaseStatusBadge').innerHTML = `
+          <span class="badge ${canActOnStep(r, [2.75, 3.5]) ? 'badge-warning' : 'badge-info'}" style="font-size: 0.8rem; padding: 6px 12px;">
+            ${r.status}
+          </span>
+        `;
+        document.getElementById('dcFormStateBadge').textContent = isRecStage ? 'Pending Recommending Approval' : (r.currentStep === 3.5 ? 'Pending Approval' : r.status);
+        document.getElementById('dcOfficerLabel').textContent = isRecStage ? 'Recommending Officer (Division Chief)' : 'Approving Division Chief';
+        document.getElementById('dcActionHint').innerHTML = isRecStage
+          ? 'This PR is <strong>₱200,000.00 and above</strong>. Recording recommending approval endorses it to the <strong>Budget Officer</strong> for budget coding &amp; fund certification.'
+          : 'This PR is <strong>below ₱200,000.00</strong> and budget-coded. Approving it endorses it to the <strong>Office of the Regional Vice President (ORVP)</strong>.';
+        document.getElementById('btnDcApprove').textContent = isRecStage
+          ? 'Recommend Approval & Endorse to Budget Officer'
+          : 'Approve PR & Endorse to ORVP';
+
+        const items = r.step2Data?.lineItems || [];
+        const itemsContainer = document.getElementById('dcItemsList');
+        if (items.length === 0) {
+          itemsContainer.innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">${r.title}</div>`;
+        } else {
+          itemsContainer.innerHTML = items.map((it, idx) => `
+            <div style="padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FCFDFC;">
+              <div style="font-size: 0.83rem; font-weight: 700; color: var(--color-deep-green);">${idx + 1}. ${it.item}</div>
+              <div style="font-size: 0.76rem; color: var(--color-text-muted); margin-top: 2px;">
+                ${it.qty} ${it.unit} × ${formatCurrency(it.unitCost)} = <strong>${formatCurrency(it.totalCost)}</strong>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Render all 6 Required Attachments with View buttons
+        const atts = r.step2Data?.attachments || {};
+        let attachedCount = 0;
+        document.getElementById('dcAttachmentsGrid').innerHTML = DOC_LIST.map(doc => {
+          const val = atts[doc.key];
+          const isAttached = !!val;
+          if (isAttached) attachedCount++;
+          const fileName = typeof val === 'string' && val ? val : (isAttached ? 'Attached File' : 'Missing');
+          const safeLabel = doc.label.replace(/'/g, "\\'");
+          const safeFile = fileName.replace(/'/g, "\\'");
+          return `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FFFFFF;">
+              <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                <span class="badge ${isAttached ? 'badge-success' : 'badge-danger'}">${isAttached ? '✓' : '✕'}</span>
+                <div style="overflow: hidden;">
+                  <div style="font-size: 0.78rem; font-weight: 700; color: var(--color-deep-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(doc.label)}</div>
+                  <div style="font-size: 0.71rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</div>
+                </div>
+              </div>
+              ${isAttached ? `<button type="button" class="btn btn-sm btn-accent" onclick="openDcAttachedDoc('${r.id}', '${doc.key}', '${safeLabel}', '${safeFile}')" style="flex-shrink: 0; padding: 4px 10px; font-size: 0.72rem;">View</button>` : ''}
+            </div>
+          `;
+        }).join('');
+        const docsPill = document.getElementById('dcDocsCountPill');
+        docsPill.textContent = `${attachedCount} / 6 Attached`;
+        docsPill.className = attachedCount === 6 ? 'badge badge-success' : 'badge badge-warning';
+
+        document.getElementById('dcRemarks').value = isRecStage
+          ? 'Purchase Request (≥ ₱200,000) reviewed and found complete. Recommending approval and endorsing to Budget Officer for budget coding.'
+          : 'Purchase Request and Budget Coding reviewed and found in order. Approved and endorsed to ORVP for executive approval.';
+        enforceStepGate(r, [2.75, 3.5], ['#btnDcApprove', '#btnDcDisapprove']);
+      }
+
+      // Open Attached Document Preview Modal (supports .docx, .xlsx, .pdf, images)
+      window.openDcAttachedDoc = async function (recordId, docKey, docLabel, fileName) {
+        const r = window.workflowStore.getRecordById(recordId);
+        const modal = document.getElementById('dcDocPreviewModal');
+        const titleEl = document.getElementById('dcDocPreviewTitle');
+        const fileEl = document.getElementById('dcDocPreviewFilename');
+        const bodyEl = document.getElementById('dcDocPreviewBody');
+        const openBtn = document.getElementById('dcDocOpenNewTabBtn');
+
+        titleEl.textContent = docLabel;
+        fileEl.textContent = `File: ${fileName} • Case: ${r ? r.id : recordId}`;
+        bodyEl.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--color-text-muted);">Loading document preview...</div>`;
+        openBtn.style.display = 'none';
+        modal.classList.add('active');
+
+        const storedFile = window.workflowStore.getAttachmentFile
+          ? await window.workflowStore.getAttachmentFile(recordId, docKey)
+          : null;
+        const dataUrl = r?.step2Data?.attachmentDataUrls?.[docKey] || '';
+        const ext = (fileName.split('.').pop() || '').toLowerCase();
+
+        let blobUrl = '';
+        if (storedFile && storedFile.buffer) {
+          const blob = new Blob([storedFile.buffer], { type: storedFile.type || 'application/octet-stream' });
+          blobUrl = URL.createObjectURL(blob);
+          openBtn.href = blobUrl;
+          openBtn.download = storedFile.name || fileName;
+          openBtn.style.display = 'inline-flex';
+        } else if (dataUrl) {
+          blobUrl = dataUrl;
+          openBtn.href = dataUrl;
+          openBtn.download = fileName;
+          openBtn.style.display = 'inline-flex';
+        }
+
+        try {
+          if (storedFile && storedFile.buffer && ext === 'docx' && typeof mammoth !== 'undefined') {
+            const result = await mammoth.convertToHtml({ arrayBuffer: storedFile.buffer });
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 20px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.85rem; line-height: 1.55;">${result.value}</div>`;
+            return;
+          }
+          if (storedFile && storedFile.buffer && ['xlsx', 'xls', 'csv'].includes(ext) && typeof XLSX !== 'undefined') {
+            const wb = XLSX.read(storedFile.buffer, { type: 'array' });
+            const html = XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[0]]);
+            bodyEl.innerHTML = `<div style="background: #fff; padding: 14px; border-radius: 8px; max-height: 460px; overflow: auto; font-size: 0.78rem;">${html}</div>`;
+            return;
+          }
+          if (blobUrl && ext === 'pdf') {
+            bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width: 100%; height: 460px; border: 1px solid var(--color-border); border-radius: 8px;"></iframe>`;
+            return;
+          }
+          if (blobUrl && ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+            bodyEl.innerHTML = `<div style="text-align: center;"><img src="${blobUrl}" alt="${escapeHtml(fileName)}" style="max-width: 100%; max-height: 460px; border-radius: 8px;"></div>`;
+            return;
+          }
+          bodyEl.innerHTML = `
+            <div style="padding: 24px; text-align: center; background: #fff; border-radius: 8px; border: 1px solid var(--color-border);">
+              <div style="font-weight: 700; color: var(--color-deep-green); margin-bottom: 6px;">${escapeHtml(fileName)}</div>
+              <div style="font-size: 0.82rem; color: var(--color-text-muted);">${blobUrl ? 'Click "Open / Download File" below to view this attachment.' : 'Document metadata verified on this PR submission.'}</div>
+            </div>
+          `;
+        } catch (err) {
+          bodyEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--color-text-muted);">Unable to render inline preview. Use "Open / Download File" below.</div>`;
+        }
+      };
+
+      window.selectDcCase = function (id) {
+        loadDcCase(id);
+        document.getElementById('divisionChiefForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      selector.addEventListener('change', () => {
+        if (!selector.value) clearDcForm();
+        else loadDcCase(selector.value);
+      });
+      const pendingDc = refreshQueueAndSelector();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      const initialId = (queryId && pendingDc.some(r => r.id === queryId))
+        ? queryId
+        : (pendingDc[0]?.id || '');
+
+      if (initialId) {
+        loadDcCase(initialId);
+      } else {
+        clearDcForm();
+      }
+
+      document.getElementById('btnDcApprove').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, [2.75, 3.5])) {
+          alert('Action Blocked: This PR has not been endorsed to the Division Chief yet.');
+          return;
+        }
+
+        const remarks = document.getElementById('dcRemarks').value.trim();
+        if (!remarks) {
+          alert('Please enter remarks before endorsing.');
+          return;
+        }
+
+        const isRecStage = Number(r.currentStep) === 2.75;
+        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        if (isRecStage) {
+          r.currentStep = 3;
+          r.status = 'Pending Budget Coding & Purpose';
+          r.disapproved = false;
+          r.divisionChiefRecommending = {
+            approvedBy: 'Florencio R. Luyao Jr. (Division Chief, MSD)',
+            approvedDate: nowStr,
+            action: 'Recommended Approval',
+            remarks
+          };
+
+          window.workflowStore.saveRecord(r);
+          window.workflowStore.addAuditHistory(
+            r.id,
+            2.75,
+            'Division Chief',
+            'Recommended Approval of PR (≥ ₱200,000)',
+            `${remarks} Endorsed to Budget Officer.`
+          );
+          refreshQueueAndSelector();
+          clearDcForm();
+          alert(`Purchase Request ${r.prNumber || r.id} recommended for approval by Division Chief (Florencio R. Luyao Jr.)!\n\nNow endorsed to the Budget Officer Desk for Budget Coding & Purpose.`);
+          window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+        } else {
+          r.currentStep = 5;
+          r.status = 'Pending ORVP Approval';
+          r.disapproved = false;
+          r.divisionChiefApproval = {
+            approvedBy: 'Florencio R. Luyao Jr. (Division Chief, MSD)',
+            approvedDate: nowStr,
+            action: 'Approved',
+            remarks
+          };
+
+          window.workflowStore.saveRecord(r);
+          window.workflowStore.addAuditHistory(
+            r.id,
+            3.5,
+            'Division Chief',
+            'Approved PR & Budget Coding',
+            `${remarks} Endorsed to ORVP.`
+          );
+          refreshQueueAndSelector();
+          clearDcForm();
+          alert(`Purchase Request ${r.prNumber || r.id} approved by Division Chief (Florencio R. Luyao Jr.)!\n\nNow endorsed to the Office of the Regional Vice President (ORVP) Approval Desk.`);
+          window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+        }
+      });
+
+      document.getElementById('btnDcDisapprove').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, [2.75, 3.5])) {
+          alert('Action Blocked: This PR has not been endorsed to the Division Chief yet.');
+          return;
+        }
+
+        const remarks = document.getElementById('dcRemarks').value.trim();
+        if (!remarks) {
+          alert('Please enter disapproval / return remarks.');
+          return;
+        }
+
+        const origStep = r.currentStep;
+        r.currentStep = 2;
+        r.disapproved = false;
+        r.returnedByOrvp = true;
+        r.disapprovalRemarks = remarks;
+        r.status = 'Returned by Division Chief for Revision';
+        r.divisionChiefApproval = {
+          approvedBy: 'Florencio R. Luyao Jr. (Division Chief, MSD)',
+          approvedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          action: 'Disapproved / Returned to End-User',
+          remarks
+        };
+
+        window.workflowStore.addAuditHistory(
+          r.id,
+          origStep,
+          'Division Chief',
+          'Disapproved & Returned PR to End-User',
+          remarks
+        );
+
+        window.workflowStore.saveRecord(r);
+        refreshQueueAndSelector();
+        clearDcForm();
+        alert(`Purchase Request ${r.id} has been returned to the End-User with remarks:\n\n"${remarks}"`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

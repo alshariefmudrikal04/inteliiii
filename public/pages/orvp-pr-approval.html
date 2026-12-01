@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Office of the Regional Vice President (ORVP) Approval Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">PR Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Office of the Regional Vice
+                  President (ORVP)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Executive Approval Stage</span>
+            </div>
+            <h1>ORVP Purchase Request (PR) Approval</h1>
+            <p>Review comprehensive Purchase Request dossiers, verify attachments, and record executive approval or
+              rejection with audit remarks.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="workflow-tracker.html" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Role Guidance -->
+        <div class="notification-banner success" style="margin-bottom: 24px;">
+          <div class="notification-banner-content">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>Executive Signatory Role:</strong> Sign in as <strong>ORVP</strong> to review and approve incoming Purchase Requests.
+            </div>
+          </div>
+        </div>
+
+        <!-- List of Purchase Requests (PRs) -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Purchase Requests (PRs)</h3>
+              <p>Select any Purchase Request below to inspect its complete dossier, verify attachments, and record executive action.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnPrTabPending">Pending Approval (<span id="orvpPrPendingCount">0</span>)</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnPrTabAll">All PRs (<span id="orvpPrAllCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR / Case ID</th>
+                  <th>Project Description</th>
+                  <th>Requesting Office</th>
+                  <th>Approved ABC</th>
+                  <th>Status / Threshold</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="orvpPrQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="upload-card-container">
+          <!-- Left: Pending PR Dossier Review -->
+          <div class="card" style="padding: 30px;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 12px;">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green);">
+                Purchase Request Executive Dossier
+              </h3>
+              <span class="badge badge-neutral" id="orvpPrActivePill">No PR Selected</span>
+            </div>
+
+            <div id="dossierContent">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Executive Action Panel -->
+          <div>
+            <div class="upload-instructions-card">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                Executive Action & Sign-off
+              </h3>
+              <p id="orvpActionSubtitle"
+                style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+                Approving this document endorses it directly to the <strong>End-User</strong> for the next procurement
+                stage.
+              </p>
+
+              <form id="drvpActionForm">
+                <div class="form-group">
+                  <label class="form-label">Reviewing Signatory</label>
+                  <input type="text" class="form-input"
+                    value="Atty. Cristina Mendoza (Office of the Regional Vice President)" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="drvpRemarks">Executive Remarks / Directive *</label>
+                  <textarea id="drvpRemarks" class="form-input" style="height: 100px; padding: 12px; resize: vertical;"
+                    required>Purchase Request documents reviewed and found in order. Approved for procurement in accordance with the authorized Annual Procurement Plan.</textarea>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                  <button type="button" class="btn btn-primary" id="btnApprovePr" style="padding: 12px;">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Approve PR &amp; Endorse to End-User
+                  </button>
+
+                  <button type="button" class="btn btn-danger" id="btnDisapprovePr" style="padding: 10px;">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    Reject &amp; Return PR to End-User
+                  </button>
+                </div>
+              </form>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-light);">
+                <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="window.print()">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Print PR Document Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document Preview Modal -->
+        <div class="modal-overlay" id="docPreviewModal">
+          <div class="modal-box" style="max-width: 760px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="docPreviewTitle">Document Preview</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="docPreviewFilename"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('docPreviewModal').classList.remove('active')"
+                style="font-size: 1.1rem; padding: 4px 8px;">✕</button>
+            </div>
+            <div class="modal-body" id="docPreviewBody" style="background: #F8FAF7;">
+              <!-- Dynamic preview -->
+            </div>
+            <div class="modal-footer">
+              <a id="docOpenNewTabBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open /
+                Download File</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('docPreviewModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/orvp-pr-approval.js?v=1"></script>
+</body>
+
+</html>

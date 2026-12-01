@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Encode Filled-Out RFQ (GSU)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .encode-modal-box {
+      max-width: 980px !important;
+      width: 96% !important;
+    }
+
+    .encode-flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .encode-flow-step {
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .encode-flow-step.done {
+      background: #F1FAF5;
+      border-color: rgba(0, 133, 74, 0.3);
+    }
+
+    .encode-flow-step.active {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+    }
+
+    .encode-flow-step-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--color-brand-green);
+      margin-bottom: 3px;
+    }
+
+    .encode-flow-step.active .encode-flow-step-num {
+      color: #B45309;
+    }
+
+    .encode-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .encode-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .encode-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .encode-items-table th {
+      background: #F4FAF6;
+      border: 1px solid var(--color-border);
+      padding: 7px 8px;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      color: var(--color-deep-green);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .encode-items-table td {
+      border: 1px solid #E2E8F0;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+
+    .encode-mini-input {
+      width: 100%;
+      height: 34px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+    }
+
+    .encode-total-bar {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .encode-total-bar.exceeded {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    @media (max-width: 960px) {
+      .encode-flow-strip,
+      .encode-grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .encode-flow-strip,
+      .encode-grid-2,
+      .encode-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">GSU Encoding Desk</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>General Services Unit (GSU)</strong></span>
+              <span class="badge badge-warning" id="deadlinePill">3-Day Supplier Compliance Window</span>
+            </div>
+            <h1>Encode Filled-Out RFQ (From Suppliers)</h1>
+            <p>After the Canvasser endorses the printed RFQ to suppliers physically, suppliers have 3 days to comply and endorse their filled-out RFQs to GSU. Encode each supplier's filled-out RFQ below.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="gsu-desk.html" class="btn btn-secondary">GSU Desk / Reprint RFQ</a>
+            <button type="button" class="btn btn-danger" id="btnReportNonCompliance">
+              3-Day Non-Compliance (Failed Bidding)
+            </button>
+            <button type="button" class="btn btn-primary" id="btnCompleteEncoding">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+              <span id="btnCompleteEncodingLabel">Complete Encoding &amp; Proceed to Bid Opening / AOQ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Physical Handoff Flow Strip -->
+        <div class="encode-flow-strip" id="physicalFlowStrip">
+          <div class="encode-flow-step done">
+            <div class="encode-flow-step-num">1. GSU Approved &amp; Printed ✓</div>
+            <div id="flowStep1Text">RFQ approved and printed by GSU.</div>
+          </div>
+          <div class="encode-flow-step done">
+            <div class="encode-flow-step-num">2. Endorsed to Canvasser ✓</div>
+            <div id="flowStep2Text">Physically endorsed to Canvasser.</div>
+          </div>
+          <div class="encode-flow-step active">
+            <div class="encode-flow-step-num">3. Supplier 3-Day Compliance</div>
+            <div id="flowStep3Text">Canvasser endorses RFQ physically to suppliers; 3 days to comply &amp; endorse to GSU.</div>
+          </div>
+          <div class="encode-flow-step active">
+            <div class="encode-flow-step-num">4. GSU Encodes Filled-Out RFQ</div>
+            <div>Encode supplier company info, item prices &amp; compliance from filled-out RFQs below.</div>
+          </div>
+        </div>
+
+        <!-- List of Active RFQ Cases -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Active RFQ Cases</h3>
+              <p>Approved RFQs printed and physically endorsed to the Canvasser. Select a case below to encode filled-out RFQs returned by suppliers.</p>
+            </div>
+            <span class="badge badge-info" id="encodeRfqCountBadge">0 Active</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>RFQ &amp; PR Reference</th>
+                  <th>Project Title</th>
+                  <th>Canvasser &amp; 3-Day Deadline</th>
+                  <th>Approved ABC</th>
+                  <th>Encoded Suppliers</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="encodeRfqQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Method Rule Box -->
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 24px; background: #FAFDFB; border: 1px solid var(--color-border); font-size: 0.84rem; line-height: 1.5;">
+          <div id="methodRuleBox" style="flex: 1; min-width: 240px;">
+            <!-- Populated dynamically -->
+          </div>
+          <div id="methodRuleBadge"></div>
+        </div>
+
+        <!-- Encoded Filled-Out RFQs Table -->
+        <div class="content-panel" style="margin-bottom: 30px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Encoded Filled-Out RFQs Endorsed by Suppliers to GSU</h3>
+              <p>Encode the accomplished Annex A Quotation Form and mandatory documentary requirements submitted by each complying supplier.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="badge badge-info" id="supplierCountBadge">0 / 3 Suppliers</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddEncodedRfq">+ Encode Supplier Filled-Out RFQ</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Supplier &amp; TIN</th>
+                  <th>Contact &amp; Address</th>
+                  <th>Business Permit &amp; PhilGEPS</th>
+                  <th>Date Endorsed to GSU</th>
+                  <th>Specs Compliance</th>
+                  <th>Total Quoted Price</th>
+                  <th>Docs / Receiving Copy</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="encodedRfqsTableBody">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Modal: Encode Filled-Out RFQ (Annex A) -->
+        <div class="modal-overlay" id="encodeRfqModal">
+          <div class="modal-box encode-modal-box">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="encodeModalTitle">Encode Supplier Filled-Out RFQ (Annex A)</h3>
+                <div style="font-size: 0.76rem; color: var(--color-text-muted);">Encode the supplier's accomplished RFQ details, item-by-item price quotations, and attached compliance documents.</div>
+              </div>
+              <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body" style="max-height: 78vh;">
+              <form id="encodeRfqForm">
+                <input type="hidden" id="editQuoteIndex" value="">
+
+                <!-- Quick-fill registered supplier -->
+                <div class="form-group" style="background: #F4FAF6; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(0, 133, 74, 0.2);">
+                  <label class="form-label" for="quickFillSupplierSelect" style="color: var(--color-deep-green);">Quick-Fill from Registered Suppliers (Optional — or type supplier info manually below)</label>
+                  <select id="quickFillSupplierSelect" class="form-input">
+                    <option value="">-- Select Registered Supplier to Auto-Fill --</option>
+                  </select>
+                </div>
+
+                <!-- Supplier Profile (Annex A Header) -->
+                <div class="encode-grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="supCompanyName">Name of Company / Supplier *</label>
+                    <input type="text" id="supCompanyName" class="form-input" placeholder="e.g. Apex Infotech Solutions Inc." required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supAddress">Company Address *</label>
+                    <input type="text" id="supAddress" class="form-input" placeholder="e.g. Veterans Ave., Zamboanga City" required>
+                  </div>
+                </div>
+
+                <div class="encode-grid-3">
+                  <div class="form-group">
+                    <label class="form-label" for="supContactPerson">Contact Person *</label>
+                    <input type="text" id="supContactPerson" class="form-input" placeholder="Representative Name" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supContactNo">Contact Number *</label>
+                    <input type="text" id="supContactNo" class="form-input" placeholder="e.g. 0917-889-1234" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supEmail">Email Address</label>
+                    <input type="email" id="supEmail" class="form-input" placeholder="sales@company.ph">
+                  </div>
+                </div>
+
+                <div class="encode-grid-3">
+                  <div class="form-group">
+                    <label class="form-label" for="supTin">TIN (VAT / NON-VAT) *</label>
+                    <input type="text" id="supTin" class="form-input" placeholder="e.g. 123-456-789-000 (VAT)" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supPhilgepsNo">PhilGEPS Registration No. *</label>
+                    <input type="text" id="supPhilgepsNo" class="form-input" placeholder="e.g. PhilGEPS-PLAT-88421" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supPermitNo">Business Permit No. / Validity *</label>
+                    <input type="text" id="supPermitNo" class="form-input" placeholder="e.g. BP-ZAM-2026-9921" required>
+                  </div>
+                </div>
+
+                <div class="encode-grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="supDateEndorsed">Date Supplier Endorsed Filled-Out RFQ to GSU *</label>
+                    <input type="date" id="supDateEndorsed" class="form-input" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="supDeliveryCompliance">Delivery Period Compliance *</label>
+                    <select id="supDeliveryCompliance" class="form-input" required>
+                      <option value="Comply" selected>Comply (Agrees to Delivery Schedule)</option>
+                      <option value="Not Comply">Not Comply</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Item-by-Item Annex A Quoted Prices -->
+                <div style="margin: 14px 0;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                    <label class="form-label" style="margin: 0;">Accomplished Annex A — Itemized Price Quotation &amp; Technical Compliance *</label>
+                    <span class="badge badge-neutral" id="modalAbcLimitBadge">ABC Limit: ₱0.00</span>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="encode-items-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 42px; text-align: center;">No.</th>
+                          <th style="width: 72px;">Qty / Unit</th>
+                          <th>Item Description &amp; Tech Specs</th>
+                          <th style="width: 110px; text-align: right;">ABC (Unit / Total)</th>
+                          <th style="width: 125px;">Compliance</th>
+                          <th style="width: 130px;">Quoted Unit Price (₱)</th>
+                          <th style="width: 115px; text-align: right;">Quoted Total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="encodeModalItemsBody">
+                        <!-- Populated dynamically from RFQ line items -->
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="encode-total-bar" id="encodeTotalBar">
+                    <div>
+                      <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">Supplier Total Quoted Price</div>
+                      <div style="font-size: 0.78rem; font-weight: 600;" id="encodeAbcCheckText">Within Approved Budget for the Contract (ABC)</div>
+                    </div>
+                    <div style="font-size: 1.3rem; font-weight: 800; color: var(--color-deep-green);" id="encodeGrandTotalDisplay">₱0.00</div>
+                  </div>
+                </div>
+
+                <!-- Documentary Requirements Attached to Filled-Out RFQ -->
+                <div style="padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FAFDFB; margin-bottom: 16px;">
+                  <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green); margin-bottom: 8px;">Mandatory Supplier Documentary Requirements Attached</div>
+                  <div class="encode-grid-2">
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPermit" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">2026 Mayor's / Business Permit (or 2025 + Renewal OR)</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPhilgeps" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">PhilGEPS Registration Number + Screenshot Copy</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupPhilHealth" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">Proof of PhilHealth Contribution (Dec 2024 – May 2026)</span>
+                    </label>
+                    <label class="checkbox-container" style="align-items: flex-start;">
+                      <input type="checkbox" id="chkSupReceivingCopy" checked style="margin-top: 3px;">
+                      <span style="font-size: 0.79rem;">Signed Receiving Copy of RFQ (Pages 1 &amp; 2) endorsed to GSU</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Attach Image of Supplier Filled-Out RFQ -->
+                <div style="padding: 12px 14px; border: 1px dashed rgba(0, 133, 74, 0.35); border-radius: var(--radius-md); background: #F4FAF6; margin-bottom: 16px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--color-deep-green);">
+                      Attach Image / Scan of Supplier's Filled-Out RFQ *
+                    </div>
+                    <span class="badge badge-warning" id="supRfqImageBadge">Required</span>
+                  </div>
+                  <input type="file" id="supRfqImageInput" class="form-input" accept="image/*,.pdf" style="padding: 6px; font-size: 0.8rem; background: #FFFFFF;">
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px;">
+                    Upload a photo or scanned copy of the accomplished RFQ endorsed by the supplier to GSU (JPG, PNG, WEBP, or PDF).
+                  </div>
+                  <div id="supRfqImagePreviewWrap" style="display: none; margin-top: 10px; padding: 10px; background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+                      <span id="supRfqImageFilename" style="font-size: 0.76rem; font-weight: 700; color: var(--color-deep-green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                      <button type="button" class="btn btn-sm btn-danger" id="btnRemoveSupRfqImage" style="padding: 3px 9px; font-size: 0.72rem;">Remove Image</button>
+                    </div>
+                    <div style="text-align: center;">
+                      <img id="supRfqImagePreview" alt="Supplier Filled-Out RFQ Preview" style="max-width: 100%; max-height: 220px; border-radius: 6px; border: 1px solid var(--color-border); display: none;">
+                      <div id="supRfqPdfNotice" style="display: none; font-size: 0.78rem; color: var(--color-brand-green); font-weight: 600; padding: 12px;">PDF file selected and ready to save.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px;">
+                  Save Encoded Filled-Out RFQ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: View Attached Supplier RFQ Image -->
+        <div class="modal-overlay" id="supRfqImageModal" style="z-index: 1200;">
+          <div class="modal-box" style="max-width: 820px;">
+            <div class="modal-header">
+              <div>
+                <h3 class="modal-title" id="viewRfqImgTitle">Supplier Filled-Out RFQ Image</h3>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted);" id="viewRfqImgMeta"></div>
+              </div>
+              <button type="button" class="modal-close-btn"
+                onclick="document.getElementById('supRfqImageModal').classList.remove('active')">✕</button>
+            </div>
+            <div class="modal-body" id="viewRfqImgBody" style="background: #F8FAF7; text-align: center;">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+              <a id="viewRfqImgDownloadBtn" href="#" target="_blank" class="btn btn-primary" style="display: none;">Open / Download Image</a>
+              <button type="button" class="btn btn-secondary"
+                onclick="document.getElementById('supRfqImageModal').classList.remove('active')">Close</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/pages/common.js?v=1"></script>
+  <script src="../js/pages/encode-rfq.js?v=1"></script>
+</body>
+</html>

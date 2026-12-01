@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – ORVP Notice to Proceed (NTP) Signature Acknowledgement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .ntp-letter-box {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #1E293B;
+      margin-top: 16px;
+    }
+
+    .ntp-letter-heading {
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1rem;
+      color: var(--color-deep-green);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-deep-green);
+    }
+
+    @media print {
+      .sidebar,
+      .topbar,
+      .ntp-no-print,
+      #stepGateNoticeBanner {
+        display: none !important;
+      }
+
+      .main-wrapper {
+        margin-left: 0 !important;
+      }
+
+      .upload-card-container {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row ntp-no-print">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">NTP Approval</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Office of the Regional Vice President (ORVP)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Executive NTP Sign-off</span>
+            </div>
+            <h1>ORVP Notice to Proceed (NTP) Signature Acknowledgement</h1>
+            <p>Review Notices to Proceed prepared and endorsed by the BAC Secretariat, acknowledge ORVP signature in the
+              system, and endorse back to the BAC Secretariat for supplier release.</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- List of Notices to Proceed (NTPs) -->
+        <div class="content-panel ntp-no-print" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>List of Notices to Proceed (NTPs)</h3>
+              <p>Select any Notice to Proceed below to review the official letter preview and acknowledge ORVP signature
+                in the system.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnNtpTabPending">Pending Signature (<span id="orvpNtpPendingCount">0</span>)</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnNtpTabAll">All NTPs (<span id="orvpNtpAllCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>NTP / PO Reference</th>
+                  <th>Project Scope</th>
+                  <th>Winning Supplier</th>
+                  <th>Contract Amount</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="orvpNtpQueueBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="upload-card-container">
+          <!-- Left: Pending NTP Dossier & Letter Preview -->
+          <div class="card" style="padding: 30px;">
+            <div class="ntp-no-print"
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green);">
+                Notice to Proceed (NTP) Executive Dossier
+              </h3>
+              <span class="badge badge-neutral" id="orvpNtpActivePill">No NTP Selected</span>
+            </div>
+
+            <div id="ntpDossierContent">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Executive Action Panel -->
+          <div class="ntp-no-print">
+            <div class="upload-instructions-card">
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 8px;">
+                NTP Signature Acknowledgement &amp; Sign-off
+              </h3>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+                Acknowledging the signed Notice to Proceed endorses it back to the <strong>BAC Secretariat</strong> to
+                print and physically release to the winning supplier and complete the procurement.
+              </p>
+
+              <form id="orvpNtpActionForm">
+                <div class="form-group">
+                  <label class="form-label">Approving Signatory</label>
+                  <input type="text" class="form-input"
+                    value="Paolo Johann C. Perez (Office of the Regional Vice President)" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="orvpNtpRemarks">Signature Acknowledgement Remarks *</label>
+                  <textarea id="orvpNtpRemarks" class="form-input" style="height: 100px; padding: 12px; resize: vertical;"
+                    required>Notice to Proceed (NTP) signed by ORVP. Signature acknowledged in the system and endorsed back to BAC Secretariat for printing and physical release to the winning supplier.</textarea>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                  <button type="button" class="btn btn-primary" id="btnApproveNtp" style="padding: 12px; line-height: 1.35;">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink: 0;">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Acknowledge NTP Signature &amp; Endorse to BAC Secretariat
+                  </button>
+                </div>
+              </form>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-light);">
+                <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="window.print()">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Print Notice to Proceed Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/api-bridge.js?v=2"></script>
+  <script src="../js/workflow-store.js?v=30"></script>
+  <script src="../js/main.js?v=38"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('orvp-ntp-approval');
+      renderTopbar();
+
+      const dossier = document.getElementById('ntpDossierContent');
+      const remEl = document.getElementById('orvpNtpRemarks');
+      let activeNtpId = '';
+      let ntpListFilter = 'pending';
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+
+      function populateNtpSelector(preferredId = '') {
+        const allRecords = window.workflowStore.getRecords();
+        const pending = allRecords.filter(r => canActOnStep(r, 14.5));
+        const allNtps = allRecords.filter(r => r && (canActOnStep(r, 14.5) || (r.step14Data && r.step14Data.ntpNumber) || (r.ntpNumber && r.ntpNumber !== 'Unassigned')));
+        const rows = ntpListFilter === 'all' ? allNtps : pending;
+
+        const pendCountEl = document.getElementById('orvpNtpPendingCount');
+        const allCountEl = document.getElementById('orvpNtpAllCount');
+        if (pendCountEl) pendCountEl.textContent = pending.length;
+        if (allCountEl) allCountEl.textContent = allNtps.length;
+
+        const tabPending = document.getElementById('btnNtpTabPending');
+        const tabAll = document.getElementById('btnNtpTabAll');
+        if (tabPending && tabAll) {
+          tabPending.className = ntpListFilter === 'pending' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          tabAll.className = ntpListFilter === 'all' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+        }
+
+        const tbody = document.getElementById('orvpNtpQueueBody');
+        if (rows.length === 0) {
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">${ntpListFilter === 'pending' ? 'No Notices to Proceed currently awaiting ORVP signature acknowledgement.' : 'No Notices to Proceed prepared yet.'}</td></tr>`;
+          }
+          if (ntpListFilter === 'pending') activeNtpId = '';
+          return rows;
+        }
+
+        if (preferredId && rows.some(r => r.id === preferredId)) {
+          activeNtpId = preferredId;
+        } else if (!activeNtpId || !rows.some(r => r.id === activeNtpId)) {
+          activeNtpId = rows[0].id;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = rows.map(r => {
+            const ntp = r.step14Data || {};
+            const amount = window.workflowStore.getSignedPoAmount(r);
+            const isPending = canActOnStep(r, 14.5);
+            const isActive = r.id === activeNtpId;
+            return `
+              <tr style="${isActive ? 'background: #F4FAF6;' : ''}">
+                <td>
+                  <span class="code-pill">${ntp.ntpNumber || r.ntpNumber || r.id}</span>
+                  <div style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px;">${r.poNumber && r.poNumber !== 'Unassigned' ? r.poNumber : r.id}</div>
+                </td>
+                <td>
+                  <div class="item-name">${ntp.projectScope || r.title}</div>
+                  <div class="item-category">${ntp.mode || r.procurementMethod || '—'}</div>
+                </td>
+                <td><strong>${ntp.supplier || r.step13Data?.supplier || r.step9Data?.winningSupplier || '—'}</strong></td>
+                <td class="amount-cell text-deep">${formatCurrency(amount)}</td>
+                <td><span class="badge ${isPending ? 'badge-warning' : (r.ntpApprovedByOrvp || ntp.ntpApproved ? 'badge-success' : 'badge-neutral')}">${r.status}</span></td>
+                <td style="text-align: right;">
+                  <button type="button" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}" onclick="selectOrvpNtp('${r.id}')">
+                    ${isActive ? 'Viewing' : (isPending ? 'Review NTP' : 'View NTP')}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+        return rows;
+      }
+
+      document.getElementById('btnNtpTabPending')?.addEventListener('click', () => {
+        ntpListFilter = 'pending';
+        const rows = populateNtpSelector(activeNtpId);
+        if (rows.length > 0 && activeNtpId) renderNtpDossier(activeNtpId);
+        else clearNtpApprovalForm();
+      });
+
+      document.getElementById('btnNtpTabAll')?.addEventListener('click', () => {
+        ntpListFilter = 'all';
+        const rows = populateNtpSelector(activeNtpId);
+        if (rows.length > 0 && activeNtpId) renderNtpDossier(activeNtpId);
+        else clearNtpApprovalForm();
+      });
+
+      window.selectOrvpNtp = function (id) {
+        activeNtpId = id;
+        populateNtpSelector(id);
+        renderNtpDossier(id);
+        document.getElementById('ntpDossierContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      function clearNtpApprovalForm() {
+        activeNtpId = '';
+        dossier.innerHTML = `<p class="text-muted" style="padding: 28px 0; text-align: center;">No pending Notices to Proceed currently endorsed to the Office of the Regional Vice President (ORVP).</p>`;
+        const activePill = document.getElementById('orvpNtpActivePill');
+        if (activePill) activePill.textContent = 'No NTP Selected';
+        if (remEl) remEl.value = '';
+        enforceStepGate(null, 14.5, ['#btnApproveNtp']);
+      }
+
+      function renderNtpDossier(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) {
+          clearNtpApprovalForm();
+          return;
+        }
+        activeNtpId = id;
+        const ntp = r.step14Data || {};
+        const ntpNum = ntp.ntpNumber || (r.ntpNumber && r.ntpNumber !== 'Unassigned' ? r.ntpNumber : r.id);
+        const amount = window.workflowStore.getSignedPoAmount(r);
+        const supplier = ntp.supplier || r.step13Data?.supplier || r.step9Data?.winningSupplier || '—';
+
+        const activePill = document.getElementById('orvpNtpActivePill');
+        if (activePill) activePill.textContent = ntpNum;
+
+        if (remEl && !remEl.value.trim()) {
+          remEl.value = 'Notice to Proceed (NTP) signed by ORVP. Signature acknowledged in the system and endorsed back to BAC Secretariat for printing and physical release to the winning supplier.';
+        }
+
+        dossier.innerHTML = `
+          <div style="background: var(--color-canvas); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span class="code-pill" style="font-size: 0.88rem; font-weight: 800;">${ntpNum}</span>
+                <span class="badge ${canActOnStep(r, 14.5) ? 'badge-warning' : 'badge-success'}" style="margin-left: 8px;">${canActOnStep(r, 14.5) ? 'Pending ORVP Signature' : 'ORVP Signature Acknowledged'}</span>
+              </div>
+              <div class="amount-cell text-deep" style="font-size: 1.3rem;">
+                ${formatCurrency(amount)}
+              </div>
+            </div>
+
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 6px;">
+              ${ntp.projectScope || r.title}
+            </h4>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.8rem; border-top: 1px dashed var(--color-border); padding-top: 12px;">
+              <div>
+                <span class="text-muted">Winning Supplier:</span><br>
+                <strong>${supplier}</strong>
+              </div>
+              <div>
+                <span class="text-muted">Purchase Order Ref:</span><br>
+                <strong>${r.poNumber || '—'}</strong>
+              </div>
+              <div>
+                <span class="text-muted">NTP Date / Mode:</span><br>
+                <strong>${ntp.ntpDate || '—'} • ${ntp.mode || r.procurementMethod || '—'}</strong>
+              </div>
+            </div>
+            ${ntp.printed || ntp.endorsedTo ? `
+              <div style="margin-top: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.78rem;">
+                <strong>✓ Printed &amp; Endorsed by BAC Secretariat:</strong> Endorsed to <strong>${ntp.endorsedTo || 'ORVP'}</strong>${ntp.printedDate ? ` (${ntp.printedDate})` : ''}.
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="ntp-letter-box">
+            <div class="ntp-letter-heading">NOTICE TO PROCEED</div>
+            <div style="margin-bottom: 14px; font-weight: 600;">${ntp.ntpDate || '—'}</div>
+            <div style="margin-bottom: 16px;">
+              <div style="font-weight: 800; text-transform: uppercase;">${ntp.representative || '—'}</div>
+              <div style="font-weight: 700;">${supplier}</div>
+              <div>${ntp.address || 'Zamboanga City'}</div>
+            </div>
+            <div style="margin-bottom: 12px;">${ntp.salutation || 'Dear Sir/Madam,'}</div>
+            <p style="margin-bottom: 12px; text-align: justify;">
+              The attached contract having been approved, notice is hereby given to
+              <strong>${supplier}${ntp.address ? ', ' + ntp.address : ''}</strong> to proceed for the
+              <strong>${ntp.projectScope || r.title}</strong>${ntp.schedule ? ' ' + ntp.schedule : ''} undertaken
+              through <strong>${ntp.mode || r.procurementMethod || 'Small Value Procurement'}</strong>.
+            </p>
+            <p style="margin-bottom: 18px; text-align: justify;">
+              <strong>${supplier}${ntp.address ? ', ' + ntp.address : ''}</strong> shall be responsible for the
+              <strong>${ntp.projectScope || r.title}</strong> in accordance with the Implementation Schedule and
+              strictly under the terms and conditions of the contract.
+            </p>
+            <div style="margin-top: 20px;">
+              <div>Very truly yours,</div>
+              <div style="margin-top: 22px; font-weight: 800;">${ntp.signatoryName || 'PAOLO JOHANN C. PEREZ'}</div>
+              <div style="font-size: 0.78rem; color: var(--color-text-muted);">${ntp.signatoryTitle || 'Regional Vice President'}</div>
+            </div>
+          </div>
+        `;
+
+        enforceStepGate(r, 14.5, ['#btnApproveNtp']);
+      }
+
+      const pendingNtps = populateNtpSelector(queryId || '');
+      if (pendingNtps.length > 0 && activeNtpId) renderNtpDossier(activeNtpId);
+      else clearNtpApprovalForm();
+
+      // Acknowledge NTP Signature -> Endorse back to BAC Secretariat (Step 14.75)
+      document.getElementById('btnApproveNtp').addEventListener('click', () => {
+        const record = window.workflowStore.getRecordById(activeNtpId);
+        if (!canActOnStep(record, 14.5)) {
+          alert('Action Blocked: This Notice to Proceed has not been endorsed to ORVP for signature acknowledgement yet.');
+          return;
+        }
+
+        const remarks = (remEl?.value || '').trim() || 'Notice to Proceed (NTP) signed by ORVP. Endorsed back to BAC Secretariat for printing and supplier release.';
+        const approver = 'Paolo Johann C. Perez (Office of the Regional Vice President)';
+        const approvedDateStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+        record.currentStep = 14.75; // Endorse signed NTP back to BAC Secretariat
+        record.status = 'NTP Signed by ORVP – Endorsed to BAC Secretariat (Ready to Print & Release)';
+        record.ntpApprovedByOrvp = true;
+        record.step14Data = {
+          ...(record.step14Data || {}),
+          ntpApproved: true,
+          orvpApproval: {
+            approvedBy: approver,
+            approvalDate: approvedDateStr,
+            action: 'NTP Signature Acknowledged',
+            remarks
+          }
+        };
+
+        window.workflowStore.addAuditHistory(
+          record.id,
+          14,
+          'ORVP',
+          `NTP Signature Acknowledged (${record.ntpNumber || record.id}) & Endorsed Back to BAC Secretariat`,
+          `${remarks}`
+        );
+
+        window.workflowStore.saveRecord(record);
+        const signedNtpNum = record.ntpNumber || record.id;
+        populateNtpSelector();
+        clearNtpApprovalForm();
+        alert(`NTP Signature Acknowledged [${signedNtpNum}] by ${approver}.\n\nEndorsed back to the BAC Secretariat to print and release to the winning supplier.`);
+        window.location.href = `../dashboard.html?id=${record.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+
+</html>

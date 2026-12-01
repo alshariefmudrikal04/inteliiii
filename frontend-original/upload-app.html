@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Upload APP Excel | Procurement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <!-- Reusable Sidebar -->
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <!-- Reusable Top Navigation -->
+      <div id="topbar-container"></div>
+
+      <!-- Main Page Content (PDF Page 3) -->
+      <main class="page-container">
+
+        <!-- Header Row -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="badge badge-success">BAC Secretariat</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Head, BAC
+                  Secretariat</strong></span>
+            </div>
+            <h1>Upload APP Excel</h1>
+            <p>Import your agency's standard Annual Procurement Plan spreadsheet into IntelliProc.</p>
+          </div>
+          <div class="header-action-group">
+            <button class="btn btn-secondary" id="downloadTemplateBtn">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Excel Template
+            </button>
+            <a href="dashboard.html" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Back to Dashboard
+            </a>
+          </div>
+        </div>
+
+        <!-- Success Notification (PDF Page 3) -->
+        <div class="notification-banner success" id="importSuccessBanner">
+          <div class="notification-banner-content">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <strong>Import Successful:</strong> Latest dataset <span
+                class="font-semibold">ANNUAL_PROCUREMENT_PLAN_FY_2026.csv</span> was imported with <strong>27 official
+                procurement projects</strong> verified and total estimated budget of <strong>₱12,192,824.04</strong>.
+            </div>
+          </div>
+          <button class="notification-banner-close" aria-label="Dismiss banner">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Two Column Layout: Upload Box & Instructions -->
+        <div class="upload-card-container">
+          <!-- Dropzone Card -->
+          <div class="card" style="padding: 32px;">
+            <div class="dropzone-box" id="dropzoneBox">
+              <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+
+              <div class="dropzone-icon">
+                <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+
+              <h3 class="dropzone-title">Drag and drop your APP Excel file here</h3>
+              <p class="dropzone-desc">Upload the official agency APP spreadsheet (.xlsx or .xls). The parser will
+                automatically map columns to budget line items.</p>
+
+              <button type="button" class="btn btn-primary" id="browseFilesBtn">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Browse Files
+              </button>
+
+              <div class="file-specs">Supported formats: .XLSX, .XLS, .CSV (Max file size: 25MB)</div>
+            </div>
+
+            <!-- Selected File Preview -->
+            <div class="selected-file-preview" id="selectedFilePreview">
+              <div class="file-info-group">
+                <div class="file-excel-icon">XLS</div>
+                <div>
+                  <div class="font-semibold" id="previewFileName"
+                    style="font-size: 0.88rem; color: var(--color-deep-green);">APP_LGU_2026_Baseline_Final.xlsx</div>
+                  <div class="text-muted" id="previewFileSize" style="font-size: 0.75rem;">1.42 MB • Ready for
+                    processing</div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-sm btn-primary" id="simulateUploadBtn">Simulate Import</button>
+                <button class="btn btn-sm btn-secondary" id="removeFileBtn" title="Remove file">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instructions & Schema Guide -->
+          <div class="upload-instructions-card">
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-deep-green); margin-bottom: 6px;">
+              Upload Instructions & Columns
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted);">
+              Ensure your workbook follows standard GPPB (Government Procurement Policy Board) APP formats for automatic
+              column mapping.
+            </p>
+
+            <div class="instructions-list">
+              <div class="instruction-item">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                  <h5>Mandatory Code Column</h5>
+                  <p>Column <strong>Code (PAP)</strong> or <strong>APP Line ID</strong> must be unique for each budgeted
+                    procurement line item.</p>
+                </div>
+              </div>
+
+              <div class="instruction-item">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                  <h5>Approved Budget for the Contract (ABC)</h5>
+                  <p>Ensure numeric budget values are unformatted or standard currency numbers without invalid symbols.
+                  </p>
+                </div>
+              </div>
+
+              <div class="instruction-item">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                  <h5>Mode of Procurement Tagging</h5>
+                  <p>Accepts standard modes: Public Bidding, SVP, Shopping, Direct Contracting, Negotiated Procurement.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="background: var(--color-canvas); padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-top: 20px;">
+              <div
+                style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green); margin-bottom: 4px;">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  style="color: var(--color-brand-green);">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Template Verification Note
+              </div>
+              <p style="font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.45;">
+                Need the standard official template? Click "Download Excel Template" above to pre-populate with current
+                government fiscal columns.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Import Results Table (PDF Page 3) -->
+        <div class="content-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Latest Import History & Sync Logs</h3>
+              <p>Audit trail of all Annual Procurement Plan spreadsheets imported into this agency workspace.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="refreshHistoryBtn">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh Logs
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Import Date & Time</th>
+                  <th>File Name</th>
+                  <th>Uploaded By</th>
+                  <th>Total Lines</th>
+                  <th>Total Approved Budget</th>
+                  <th>Validation Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="importHistoryTableBody">
+                <tr>
+                  <td>
+                    <div style="font-weight: 600;">Nov 19, 2026 • 09:30 AM</div>
+                    <div style="font-size: 0.75rem; color: var(--color-text-muted);">Batch #IMP-2026-088</div>
+                  </td>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="file-excel-icon" style="width: 24px; height: 24px; font-size: 0.65rem;">CSV</span>
+                      <span class="font-semibold text-deep">ANNUAL_PROCUREMENT_PLAN_FY_2026.csv</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="font-semibold">Engr. Maria Santos</div>
+                    <div style="font-size: 0.75rem; color: var(--color-text-muted);">Administrative Services Section
+                    </div>
+                  </td>
+                  <td class="amount-cell">27 Lines</td>
+                  <td class="amount-cell text-deep">₱12,192,824.04</td>
+                  <td>
+                    <span class="badge badge-success">
+                      <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Verified & Active
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <a href="dashboard.html" class="btn btn-sm btn-secondary">View Lines</a>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600;">Oct 12, 2026 • 03:15 PM</div>
+                    <div style="font-size: 0.75rem; color: var(--color-text-muted);">Batch #IMP-2026-042</div>
+                  </td>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="file-excel-icon" style="width: 24px; height: 24px; font-size: 0.65rem;">XLS</span>
+                      <span class="font-semibold text-deep">APP_Draft_FY2026_Initial.xlsx</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="font-semibold">Director Arthur Reyes</div>
+                    <div style="font-size: 0.75rem; color: var(--color-text-muted);">BAC Secretariat</div>
+                  </td>
+                  <td class="amount-cell">110 Lines</td>
+                  <td class="amount-cell text-deep">₱1,650,000.00</td>
+                  <td>
+                    <span class="badge badge-neutral">Superseded</span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-sm btn-secondary"
+                      onclick="alert('Viewing archived version #IMP-2026-042')">Archive Log</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable scripts -->
+  <script src="js/workflow-store.js?v=28"></script>
+  <script src="js/main.js?v=37"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('upload-app');
+      renderTopbar();
+
+      const dropzone = document.getElementById('dropzoneBox');
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseFilesBtn');
+      const preview = document.getElementById('selectedFilePreview');
+      const previewName = document.getElementById('previewFileName');
+      const previewSize = document.getElementById('previewFileSize');
+      const removeBtn = document.getElementById('removeFileBtn');
+      const simulateBtn = document.getElementById('simulateUploadBtn');
+      const successBanner = document.getElementById('importSuccessBanner');
+
+      // Browse trigger
+      browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      // Drag and drop events
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('drag-active');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('drag-active');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          handleFile(files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+          handleFile(fileInput.files[0]);
+        }
+      });
+
+      function handleFile(file) {
+        previewName.textContent = file.name;
+        previewSize.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB • Ready for parsing`;
+        preview.classList.add('active');
+      }
+
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.value = '';
+        preview.classList.remove('active');
+      });
+
+      simulateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        simulateBtn.innerHTML = `
+          <svg class="animate-spin" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" style="opacity: 0.25"></circle>
+            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" style="opacity: 0.75"></path>
+          </svg>
+          Parsing Excel...
+        `;
+        setTimeout(() => {
+          simulateBtn.textContent = 'Simulate Import';
+          successBanner.style.display = 'flex';
+          successBanner.scrollIntoView({ behavior: 'smooth' });
+          alert(`Successfully validated and imported "${previewName.textContent}". 124 lines mapped!`);
+        }, 800);
+      });
+
+      // Download Template Demo
+      document.getElementById('downloadTemplateBtn')?.addEventListener('click', () => {
+        const dummyContent = "APP_Line_Code,Item_Description,Category,Mode_of_Procurement,Quantity,Unit,Unit_Cost,Total_ABC\nAPP-2026-001,Sample Item Description,IT Equipment,SVP,10,Units,15000,150000";
+        const blob = new Blob([dummyContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'IntelliProc_APP_Standard_Template_2026.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('refreshHistoryBtn')?.addEventListener('click', () => {
+        alert("Import history logs are up to date.");
+      });
+    });
+  </script>
+</body>
+
+</html>

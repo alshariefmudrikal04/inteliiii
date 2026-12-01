@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – Admin Officer III Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .ao-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .ao-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ao-section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ao-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .ao-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-deep-green);
+    }
+    .ao-section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-tint);
+      color: var(--color-brand-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .ao-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--color-border);
+      font-size: 0.85rem;
+    }
+    .ao-summary-row:last-child {
+      border-bottom: none;
+    }
+    .ao-summary-label {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+    .ao-summary-val {
+      color: var(--color-deep-green);
+      font-weight: 700;
+      text-align: right;
+    }
+    .ao-budget-box {
+      background: #F4FAF6;
+      border: 1px solid rgba(0, 133, 74, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Page Header -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success">Admin Officer III</span>
+              <span class="text-muted" style="font-size: 0.82rem;">Responsible: <strong>Pilar T. Aizon (Admin. Officer III)</strong></span>
+              <span class="badge badge-neutral" style="font-size: 0.75rem;">Administrative Services Section</span>
+            </div>
+            <h1>Admin Officer III — Recommending Approval Desk</h1>
+            <p>Review endorsed Purchase Requests and supporting requirements, record recommending approval, and endorse to the Budget Officer for budget coding (or return with remarks).</p>
+          </div>
+          <div class="header-action-group">
+            <a href="../dashboard.html#workflowTrackerSection" class="btn btn-secondary">Workflow Tracker</a>
+          </div>
+        </div>
+
+        <!-- Incoming Queue -->
+        <div class="content-panel" style="margin-bottom: 24px;">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Incoming Queue: PRs Awaiting Admin Officer III Recommending Approval</h3>
+              <p>Endorsed by End-Users. Select a Purchase Request below to review details and endorse to the Budget Officer.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR / Case ID</th>
+                  <th>Project Description</th>
+                  <th>Requesting Office</th>
+                  <th>Grand Total (ABC)</th>
+                  <th>Method</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="aoQueueTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active PR Selector -->
+        <div class="card" style="padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #FAFDFB;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--color-deep-green);">Active Procurement Case:</span>
+            <select id="aoCaseSelector" class="form-input" style="padding: 6px 14px; height: 38px; width: 360px; font-weight: 600;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div id="aoCaseStatusBadge"></div>
+        </div>
+
+        <div class="ao-grid">
+          <!-- LEFT: PR & Budget Dossier -->
+          <div class="ao-section-card">
+            <div class="ao-section-header">
+              <div class="ao-section-title">
+                <span class="ao-section-num">PR</span>
+                Purchase Request &amp; Budget Dossier
+              </div>
+              <span class="badge badge-neutral" id="aoSignatoryRulePill">₱200k Rule</span>
+            </div>
+
+            <div class="ao-summary-row">
+              <span class="ao-summary-label">Case / PR Reference</span>
+              <span class="ao-summary-val" id="aoCaseId">—</span>
+            </div>
+            <div class="ao-summary-row">
+              <span class="ao-summary-label">Department / Office</span>
+              <span class="ao-summary-val" id="aoOffice">—</span>
+            </div>
+            <div class="ao-summary-row">
+              <span class="ao-summary-label">Division</span>
+              <span class="ao-summary-val" id="aoDivision">—</span>
+            </div>
+            <div class="ao-summary-row">
+              <span class="ao-summary-label">Mode of Procurement</span>
+              <span class="ao-summary-val" id="aoMethod">—</span>
+            </div>
+            <div class="ao-summary-row">
+              <span class="ao-summary-label">Grand Total (ABC)</span>
+              <span class="ao-summary-val" id="aoAbc" style="font-size: 1.05rem;">₱0.00</span>
+            </div>
+
+            <div class="ao-budget-box">
+              <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--color-brand-green); margin-bottom: 10px;">
+                Official Purpose &amp; Attachments Status
+              </div>
+              <div style="font-size: 0.83rem; color: var(--color-deep-green); margin-bottom: 10px;">
+                <strong>Official Purpose:</strong>
+                <div id="aoPurpose" style="margin-top: 4px; line-height: 1.45; color: var(--color-text-main);">—</div>
+              </div>
+              <div class="ao-summary-row">
+                <span class="ao-summary-label">Supporting Requirements</span>
+                <span class="ao-summary-val" id="aoAttachmentsSummary">—</span>
+              </div>
+              <div class="ao-summary-row">
+                <span class="ao-summary-label">Budget Coding Status</span>
+                <span class="ao-summary-val" id="aoCobTrust">Pending Budget Officer</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">Requested Items</div>
+              <div id="aoItemsList" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Admin Officer III Action -->
+          <div class="ao-section-card">
+            <div class="ao-section-header">
+              <div class="ao-section-title">
+                <span class="ao-section-num">✓</span>
+                Admin Officer III Review
+              </div>
+              <span class="badge badge-info" id="aoFormStateBadge">Awaiting Sign-Off</span>
+            </div>
+
+            <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 16px;">
+              Recommending approval endorses this Purchase Request to the <strong>Budget Officer</strong> for budget coding &amp; fund certification.
+            </p>
+
+            <form id="adminOfficerForm">
+              <div class="form-group">
+                <label class="form-label">Recommending Officer</label>
+                <input type="text" class="form-input" value="Pilar T. Aizon (Admin. Officer III)" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="aoRemarks">Remarks / Recommendation *</label>
+                <textarea id="aoRemarks" class="form-input" rows="4" required placeholder="Enter recommending approval remarks..."></textarea>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                <button type="button" class="btn btn-primary" id="btnAoApprove" style="padding: 12px; height: 46px;">
+                  Recommend Approval &amp; Endorse to Budget Officer
+                </button>
+                <button type="button" class="btn btn-danger" id="btnAoReturn" style="padding: 10px;">
+                  Return PR to End-User with Remarks
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/workflow-store.js?v=28"></script>
+  <script src="../js/main.js?v=37"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('admin-officer');
+      renderTopbar();
+
+      const selector = document.getElementById('aoCaseSelector');
+
+      function refreshQueueAndSelector() {
+        const records = window.workflowStore.getRecords();
+        const queue = records.filter(r => canActOnStep(r, 2.5));
+        const tbody = document.getElementById('aoQueueTableBody');
+
+        if (queue.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 28px;">No PRs currently awaiting Admin Officer III recommending approval.</td></tr>`;
+          selector.innerHTML = `<option value="">-- No Pending PRs for Admin Officer III --</option>`;
+          selector.value = '';
+        } else {
+          tbody.innerHTML = queue.map(r => `
+            <tr>
+              <td><span class="code-pill">${r.prNumber && r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}</span></td>
+              <td>
+                <div class="item-name">${r.title}</div>
+                <div class="item-category">${r.purpose ? r.purpose.substring(0, 50) + '...' : r.requestingOffice}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-deep-green);">${r.requestingOffice || '—'}</div>
+                <div style="font-size: 0.74rem; color: var(--color-text-muted);">${r.step2Data?.division || 'Management Services Division (MSD)'}</div>
+              </td>
+              <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+              <td><span class="badge badge-neutral">${r.procurementMethod}</span></td>
+              <td style="text-align: right;">
+                <button type="button" class="btn btn-sm btn-primary" onclick="selectAoCase('${r.id}')">
+                  Review PR
+                </button>
+              </td>
+            </tr>
+          `).join('');
+
+          selector.innerHTML = queue.map(r => `
+            <option value="${r.id}">${r.prNumber && r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title.substring(0, 34)}...</option>
+          `).join('');
+        }
+        return queue;
+      }
+
+      function clearAoForm() {
+        document.getElementById('aoRemarks').value = '';
+        ['aoCaseId', 'aoOffice', 'aoDivision', 'aoMethod', 'aoCobTrust', 'aoAttachmentsSummary', 'aoPurpose'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+        document.getElementById('aoAbc').textContent = '₱0.00';
+        document.getElementById('aoItemsList').innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">No pending PR loaded.</div>`;
+        document.getElementById('aoCaseStatusBadge').innerHTML = '';
+        document.getElementById('aoFormStateBadge').textContent = 'No Pending Case';
+        enforceStepGate(null, 2.5, ['#btnAoApprove', '#btnAoReturn']);
+      }
+
+      function loadAoCase(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        selector.value = id;
+        const abc = parseFloat(r.abc) || 0;
+        const isAbove200k = abc >= 200000;
+
+        document.getElementById('aoCaseId').textContent = `${r.id}${r.prNumber && r.prNumber !== 'Pending Assignment' ? ' / ' + r.prNumber : ''}`;
+        document.getElementById('aoOffice').textContent = r.requestingOffice || '—';
+        document.getElementById('aoDivision').textContent = r.step2Data?.division || 'Management Services Division (MSD)';
+        document.getElementById('aoMethod').textContent = r.procurementMethod || '—';
+        document.getElementById('aoAbc').textContent = formatCurrency(abc);
+
+        const atts = r.step2Data?.attachments || {};
+        const attachedCount = Object.values(atts).filter(Boolean).length;
+        document.getElementById('aoAttachmentsSummary').textContent = `${attachedCount} / 6 Required Documents Uploaded`;
+        document.getElementById('aoCobTrust').textContent = r.step3Data?.cobTrust ? `${r.step3Data.cobTrust} (${r.step3Data.expenseCode || ''})` : 'Pending Budget Officer Coding';
+        document.getElementById('aoPurpose').textContent = r.purpose || r.step2Data?.purpose || '—';
+
+        const rulePill = document.getElementById('aoSignatoryRulePill');
+        rulePill.className = isAbove200k ? 'badge badge-warning' : 'badge badge-success';
+        rulePill.textContent = isAbove200k ? '₱200,000.00 Above' : 'Below ₱200,000.00';
+
+        document.getElementById('aoCaseStatusBadge').innerHTML = `
+          <span class="badge badge-warning" style="font-size: 0.8rem; padding: 6px 12px;">${r.status}</span>
+        `;
+        document.getElementById('aoFormStateBadge').textContent = 'Pending Recommending Approval';
+
+        const items = r.step2Data?.lineItems || [];
+        const itemsContainer = document.getElementById('aoItemsList');
+        if (items.length === 0) {
+          itemsContainer.innerHTML = `<div style="font-size: 0.82rem; color: var(--color-text-muted);">${r.title}</div>`;
+        } else {
+          itemsContainer.innerHTML = items.map((it, idx) => `
+            <div style="padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #FCFDFC;">
+              <div style="font-size: 0.83rem; font-weight: 700; color: var(--color-deep-green);">${idx + 1}. ${it.item}</div>
+              <div style="font-size: 0.76rem; color: var(--color-text-muted); margin-top: 2px;">
+                ${it.qty} ${it.unit} × ${formatCurrency(it.unitCost)} = <strong>${formatCurrency(it.totalCost)}</strong>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (!document.getElementById('aoRemarks').value.trim()) {
+          document.getElementById('aoRemarks').value = 'Purchase Request reviewed and found complete. Recommending approval and endorsing to the Budget Officer for budget coding.';
+        }
+        enforceStepGate(r, 2.5, ['#btnAoApprove', '#btnAoReturn']);
+      }
+
+      window.selectAoCase = function(id) {
+        loadAoCase(id);
+        document.getElementById('adminOfficerForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      selector.addEventListener('change', () => {
+        if (!selector.value) clearAoForm();
+        else loadAoCase(selector.value);
+      });
+
+      const pendingAo = refreshQueueAndSelector();
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      const initialId = (queryId && pendingAo.some(r => r.id === queryId))
+        ? queryId
+        : (pendingAo[0]?.id || '');
+
+      if (initialId) loadAoCase(initialId);
+      else clearAoForm();
+
+      document.getElementById('btnAoApprove').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, 2.5)) {
+          alert('Action Blocked: This PR has not been endorsed to Admin Officer III yet.');
+          return;
+        }
+        const remarks = document.getElementById('aoRemarks').value.trim();
+        if (!remarks) {
+          alert('Please enter recommendation remarks before endorsing.');
+          return;
+        }
+
+        r.currentStep = 3;
+        r.status = 'Pending Budget Coding & Purpose';
+        r.adminOfficerApproval = {
+          approvedBy: 'Pilar T. Aizon (Admin. Officer III)',
+          approvedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          action: 'Recommended Approval',
+          remarks
+        };
+
+        window.workflowStore.saveRecord(r);
+        window.workflowStore.addAuditHistory(
+          r.id,
+          2.5,
+          'Admin Officer III',
+          'Recommended Approval of PR',
+          `${remarks} Endorsed to Budget Officer.`
+        );
+        refreshQueueAndSelector();
+        clearAoForm();
+        alert(`Purchase Request ${r.prNumber || r.id} recommended for approval by Admin. Officer III (Pilar T. Aizon) and endorsed to the Budget Officer for budget coding.`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+
+      document.getElementById('btnAoReturn').addEventListener('click', () => {
+        const r = window.workflowStore.getRecordById(selector.value);
+        if (!canActOnStep(r, 2.5)) {
+          alert('Action Blocked: This PR has not been endorsed to Admin Officer III yet.');
+          return;
+        }
+        const remarks = document.getElementById('aoRemarks').value.trim();
+        if (!remarks) {
+          alert('Please enter return remarks.');
+          return;
+        }
+
+        r.currentStep = 2;
+        r.returnedByOrvp = true;
+        r.disapprovalRemarks = remarks;
+        r.status = 'Returned by Admin Officer III for Revision';
+        r.adminOfficerApproval = {
+          approvedBy: 'Pilar T. Aizon (Admin. Officer III)',
+          approvedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          action: 'Returned to End-User',
+          remarks
+        };
+
+        window.workflowStore.saveRecord(r);
+        window.workflowStore.addAuditHistory(
+          r.id,
+          2.5,
+          'Admin Officer III',
+          'Returned PR to End-User for Revision',
+          remarks
+        );
+        refreshQueueAndSelector();
+        clearAoForm();
+        alert(`Purchase Request ${r.prNumber || r.id} returned to End-User with remarks:\n\n"${remarks}"`);
+        window.location.href = `../dashboard.html?id=${r.id}#workflowTrackerSection`;
+      });
+    });
+  </script>
+</body>
+</html>

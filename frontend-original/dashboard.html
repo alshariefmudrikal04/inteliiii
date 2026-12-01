@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliProc – DASHBOARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+      <div id="topbar-container"></div>
+
+      <main class="page-container">
+
+        <!-- Returned / Rejected PR Alert for End-User Review -->
+        <div id="dashReturnedPrAlert" style="display: none; margin-bottom: 20px;"></div>
+
+        <!-- Page Header (Dynamically tailored per signed-in role) -->
+        <div class="page-header-row">
+          <div class="page-title-group">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge badge-success" id="dashRoleBadge">Procurement Dashboard</span>
+            </div>
+            <h1 id="dashPageTitle">DASHBOARD</h1>
+            <p id="dashPageSubtitle">Monitor department APP balances, pending approvals, active procurements, and
+              workflow transactions.</p>
+          </div>
+          <div class="header-action-group" id="dashHeaderActions">
+            <!-- Populated per role by js/role-dashboards.js -->
+          </div>
+        </div>
+
+        <!-- Summary Metrics (Role-Specific KPIs) -->
+        <div class="metrics-grid" id="dashMetricsGrid">
+          <!-- Populated per role by js/role-dashboards.js -->
+        </div>
+
+        <!-- Role-Specific Action Queue -->
+        <div class="content-panel" style="margin-bottom: 24px;" id="dashRoleActionQueuePanel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3 id="roleQueueTitle">My Action Queue</h3>
+              <p id="roleQueueSubtitle">Cases currently endorsed to your desk awaiting action.</p>
+            </div>
+            <span class="badge badge-info" id="roleQueueCountBadge">0 Pending</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>PR / Case ID</th>
+                  <th>Project Description</th>
+                  <th>Method</th>
+                  <th>ABC (₱)</th>
+                  <th>Desk Stage</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="roleActionQueueBody">
+                <!-- Populated per role by js/role-dashboards.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Split Workspace: Live Pipeline (Left) + 14-Step Workflow Tracker (Right) -->
+        <div class="dashboard-split-grid">
+
+          <!-- In-Flight Procurement Workflow Transactions -->
+          <div class="content-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3>Procurement Pipeline</h3>
+                <p>Select a case to inspect its stage-by-stage progress in the tracker.</p>
+              </div>
+              <a href="pages/my-prs.html" class="btn btn-secondary btn-sm">View All Records</a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>PR / Case ID</th>
+                    <th>Project Description</th>
+                    <th>Method</th>
+                    <th>ABC (₱)</th>
+                    <th>Current Stage &amp; Office</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashWorkflowsTableBody">
+                  <!-- Dynamically populated from localStorage -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Merged Workflow Tracker -->
+          <div class="tracker-card" id="workflowTrackerSection">
+            <div class="tracker-card-header">
+              <div class="panel-title-wrap">
+                <h3>Workflow Tracker</h3>
+                <p>Interactive stage-by-stage progress for the selected case.</p>
+              </div>
+              <div id="trackerSummaryMetrics" style="text-align: right;">
+                <!-- Metrics -->
+              </div>
+            </div>
+
+            <div class="tracker-card-body">
+              <div class="tracker-controls-row">
+                <select id="trackerSelector" class="form-input"
+                  style="font-weight: 700; color: var(--color-deep-green);">
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+
+              <!-- Overall Progress Bar -->
+              <div>
+                <div
+                  style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;">
+                  <span id="trackerProgressText">Current Stage</span>
+                  <span id="trackerPercentText">0% Complete</span>
+                </div>
+                <div class="step-progress-bar-container" style="height: 8px; margin-bottom: 0;">
+                  <div class="step-progress-bar-fill" id="trackerProgressBar" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- All 14 Steps Interactive Timeline -->
+              <div class="step-timeline" id="stepTimelineContainer">
+                <!-- Dynamically populated by JavaScript -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Baseline Annual Procurement Plan (APP) Lines -->
+        <div class="content-panel" id="dashAppBaselinePanel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3>Annual Procurement Plan (APP) FY 2026 Baseline Lines</h3>
+              <p>Official FY 2026 authorized procurement lines (27 items • ₱12,192,824.04 Total Budget) available for PR
+                generation.</p>
+            </div>
+
+            <!-- Toolbar: Search & Filters -->
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" class="search-input" id="searchAppInput"
+                  placeholder="Search code, item description, office...">
+              </div>
+
+              <select class="filter-select" id="categoryFilter">
+                <option value="">All Categories</option>
+                <option value="General Requirements">General Requirements</option>
+                <option value="IT Supplies">IT Supplies</option>
+                <option value="ICT Equipment">ICT Equipment</option>
+                <option value="Janitorial Services">Janitorial Services</option>
+                <option value="Office Equipment">Office Equipment</option>
+                <option value="Postage & Courier">Postage & Courier</option>
+                <option value="Furniture & Fixtures">Furniture & Fixtures</option>
+                <option value="Medical Equipment">Medical Equipment</option>
+                <option value="Machinery & Equipment">Machinery & Equipment</option>
+                <option value="Marketing & Promotion">Marketing & Promotion</option>
+                <option value="Accountable Forms">Accountable Forms</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Vehicle Maintenance">Vehicle Maintenance</option>
+              </select>
+
+              <select class="filter-select" id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Partially Requested">Partially Requested</option>
+                <option value="Fully Utilized">Fully Utilized</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Code / Ref</th>
+                  <th>Item Description</th>
+                  <th>Mode of Procurement</th>
+                  <th>Total Budget</th>
+                  <th>Requested</th>
+                  <th>Remaining</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="appTableBody">
+                <!-- Rendered by interactions.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <div class="pagination-info" id="paginationInfo">Showing 1 to 5 of 10 APP lines</div>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/workflow-store.js?v=28"></script>
+  <script src="js/main.js?v=37"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/interactions.js?v=3"></script>
+  <script src="js/role-dashboards.js?v=15"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar('dashboard');
+      renderTopbar();
+
+      const records = window.workflowStore.getRecords();
+      const activeRole = window.workflowStore.getCurrentRole();
+
+      // Render tailored Role Dashboard (Header, Quick Actions, 4 KPIs, Action Queue, APP visibility)
+      const roleCfg = window.renderRoleDashboard ? window.renderRoleDashboard(activeRole, records) : { showReturnedAlert: true };
+
+      // Show prominent Returned / Rejected PR Alert Banner for End-Users
+      const returnedCases = records.filter(r => r.returnedByOrvp || r.disapproved);
+      const returnAlertEl = document.getElementById('dashReturnedPrAlert');
+      if (returnAlertEl && returnedCases.length > 0 && roleCfg.showReturnedAlert) {
+        returnAlertEl.style.display = 'block';
+        returnAlertEl.innerHTML = `
+          <div style="background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); border-radius: var(--radius-lg); padding: 14px 18px; color: #991B1B;">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; margin-bottom: 8px;">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <span>Action Required: ${returnedCases.length} Purchase Request${returnedCases.length > 1 ? 's' : ''} Rejected / Returned for Revision</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              ${returnedCases.map(r => `
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #FFFFFF; border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); padding: 10px 14px;">
+                  <div>
+                    <div style="font-weight: 700; color: var(--color-deep-green); font-size: 0.85rem;">
+                      ${r.prNumber && r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title}
+                    </div>
+                    <div style="font-size: 0.8rem; color: #991B1B; margin-top: 2px;">
+                      <strong>Remarks (${r.step5Data?.approvedBy || 'ORVP'}):</strong> "${r.disapprovalRemarks || 'Returned for revision.'}"
+                    </div>
+                  </div>
+                  ${activeRole.id === 'END_USER' ? `
+                    <a href="pages/procurement-request.html?id=${r.id}" class="btn btn-sm btn-danger">
+                      Review &amp; Revise PR →
+                    </a>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const tbody = document.getElementById('dashWorkflowsTableBody');
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--color-text-muted); padding: 28px;">No active procurement cases yet. Click <strong>Initiate Procurement Planning</strong> to start a new case.</td></tr>`;
+      } else {
+        tbody.innerHTML = records.map(r => `
+        <tr>
+          <td>
+            <span class="code-pill">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}</span>
+            <div style="font-size: 0.72rem; color: var(--color-text-muted);">${r.id}</div>
+          </td>
+          <td>
+            <div class="item-name">${r.title}</div>
+            <div class="item-category">${r.requestingOffice}</div>
+          </td>
+          <td><span class="badge badge-neutral">${r.procurementMethod}</span></td>
+          <td class="amount-cell text-deep">${formatCurrency(r.abc)}</td>
+          <td>
+            <div style="font-weight: 700; color: var(--color-brand-green); font-size: 0.85rem;">
+              ${r.currentStep === 2.75 ? 'Division Chief – Recommending Approval' : (r.currentStep === 3.5 ? 'Division Chief Approval' : (r.currentStep === 7.5 ? 'GSU RFQ Approval' : (r.currentStep === 11.5 ? 'ORVP Approval of NOA' : (r.currentStep === 13.5 ? 'ORVP Approval of PO' : (r.currentStep === 14.5 ? 'ORVP Signature of NTP' : (r.currentStep === 14.75 ? 'Signed NTP Returned to BAC Sec' : ((WORKFLOW_STEPS.find(s => s.step === r.currentStep) || {}).name || 'Procurement Stage')))))))}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--color-text-muted);">
+              ${(r.currentStep === 2.75 || r.currentStep === 3.5) ? 'Division Chief' : (r.currentStep === 7.5 ? 'GSU (RFQ Approval)' : ((r.currentStep === 11.5 || r.currentStep === 13.5 || r.currentStep === 14.5) ? 'Office of the Regional Vice President (ORVP)' : (r.currentStep === 14.75 ? 'BAC Secretariat' : ((WORKFLOW_STEPS.find(s => s.step === r.currentStep) || {}).office || 'Office'))))}
+            </div>
+          </td>
+          <td>
+            <span class="badge ${r.returnedByOrvp ? 'badge-danger' : ((r.approvedByOrvp || r.step5Data?.action === 'Approved' || r.currentStep === 14) ? 'badge-success' : 'badge-warning')}">
+              ${r.status}
+            </span>
+            ${(r.approvedByOrvp || r.step5Data?.action === 'Approved') && !r.returnedByOrvp && !r.disapproved ? `<div style="font-size: 0.72rem; color: var(--color-brand-green); font-weight: 600; margin-top: 4px; max-width: 240px;">✓ Approved by ${r.step5Data?.approvedBy || 'ORVP'}${r.step5Data?.approvalDate ? ' (' + r.step5Data.approvalDate + ')' : ''}</div>` : ''}
+            ${r.returnedByOrvp && r.disapprovalRemarks ? `<div style="font-size: 0.72rem; color: var(--color-danger); margin-top: 4px; max-width: 220px;"><strong>ORVP Remarks:</strong> ${r.disapprovalRemarks}</div>` : ''}
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            ${(r.returnedByOrvp || r.disapproved) && activeRole.id === 'END_USER' ? `<a href="pages/procurement-request.html?id=${r.id}" class="btn btn-sm btn-danger" style="margin-right: 6px;">Review &amp; Revise</a>` : ''}
+            ${(r.approvedByOrvp || r.step5Data?.action === 'Approved') && r.currentStep === 7 && activeRole.id === 'END_USER' ? `<a href="pages/rfq.html?id=${r.id}" class="btn btn-sm btn-accent" style="margin-right: 6px;">Prepare RFQ →</a>` : ''}
+            <a href="#workflowTrackerSection" onclick="focusTrackerCase('${r.id}'); return false;" class="btn btn-sm btn-primary">Track Process</a>
+          </td>
+        </tr>
+      `).join('');
+      }
+
+      // Merged 14-Step Workflow Tracker Logic
+      const trackerSelector = document.getElementById('trackerSelector');
+      const timeline = document.getElementById('stepTimelineContainer');
+      const metricsEl = document.getElementById('trackerSummaryMetrics');
+      const progressText = document.getElementById('trackerProgressText');
+      const percentText = document.getElementById('trackerPercentText');
+      const progressBar = document.getElementById('trackerProgressBar');
+
+      const stepTargetLinks = {
+        1: 'pages/market-study.html',
+        2: 'pages/procurement-request.html',
+        2.5: 'pages/admin-officer.html',
+        3: 'pages/budget-officer.html',
+        4: 'pages/gsu-desk.html',
+        5: 'pages/orvp-pr-approval.html',
+        6: 'pages/gsu-desk.html',
+        7: 'pages/rfq.html',
+        8: 'pages/gsu-desk.html',
+        8.5: 'pages/encode-rfq.html',
+        9: 'pages/bid-opening.html',
+        10: 'pages/bac-review.html',
+        11: 'pages/bac-sec.html',
+        12: 'pages/noa-delivery.html',
+        13: 'pages/bac-po.html',
+        14: 'pages/notice-to-proceed.html'
+      };
+
+      trackerSelector.innerHTML = records.map(r => `
+        <option value="${r.id}">${r.prNumber !== 'Pending Assignment' ? r.prNumber : r.id}: ${r.title.substring(0, 32)}... (${r.status})</option>
+      `).join('');
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      if (queryId && records.some(r => r.id === queryId)) {
+        trackerSelector.value = queryId;
+      }
+
+      function renderTracker(id) {
+        const r = window.workflowStore.getRecordById(id);
+        if (!r) return;
+
+        const cur = r.currentStep;
+        const pct = Math.round((cur / 14) * 100);
+
+        metricsEl.innerHTML = `
+          <div style="font-size: 1.2rem; font-weight: 800; color: var(--color-deep-green);">${formatCurrency(r.abc)}</div>
+          <div style="font-size: 0.78rem; color: var(--color-text-muted);">${r.procurementMethod} • ${r.requestingOffice}</div>
+        `;
+
+        progressText.textContent = `${formatStepLabel(cur)} – ${r.status}`;
+        percentText.textContent = `${pct}% Complete`;
+        progressBar.style.width = `${pct}%`;
+
+        timeline.innerHTML = WORKFLOW_STEPS.map(s => {
+          const isSkippedDc = r.procurementMethod === 'Direct Contracting' && (s.step === 9 || s.step === 10);
+          const isCompleted = !isSkippedDc && ((s.step === 2.5 ? cur >= 3 : (s.step === 14 ? r.status === 'Completed' : s.step < cur)));
+          const isActive = !isSkippedDc && (s.step === cur || (cur === 2.75 && s.step === 2.5) || (cur === 3.5 && s.step === 3) || (cur === 7.5 && s.step === 7) || (cur === 11.5 && s.step === 11) || (cur === 13.5 && s.step === 13) || ((cur === 14.5 || cur === 14.75) && s.step === 14)) && r.status !== 'Completed';
+          const link = (cur === 2.75 && s.step === 2.5) ? `pages/head-officer.html?id=${r.id}` : ((cur === 3.5 && s.step === 3) ? `pages/head-officer.html?id=${r.id}` : ((cur === 7.5 && s.step === 7) ? `pages/gsu-desk.html?id=${r.id}` : ((cur === 11.5 && s.step === 11) ? `pages/orvp-noa-approval.html?id=${r.id}` : ((cur === 13.5 && s.step === 13) ? `pages/orvp-po-approval.html?id=${r.id}` : ((cur === 14.5 && s.step === 14) ? `pages/orvp-ntp-approval.html?id=${r.id}` : ((cur === 14.75 && s.step === 14) ? `pages/bac-signed-docs.html?tab=ntp&id=${r.id}` : `${stepTargetLinks[s.step]}?id=${r.id}`))))));
+
+          return `
+            <div class="step-row ${isCompleted ? 'completed' : (isActive ? 'active' : '')}" style="${isSkippedDc ? 'opacity: 0.55;' : ''}">
+              <div class="step-marker">
+                ${isSkippedDc ? '—' : (isCompleted ? '✓' : (isActive ? '●' : '○'))}
+              </div>
+              <div class="step-content-box">
+                <div class="step-header-wrap">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="step-office-badge">${s.office}</span>
+                    <h3 style="font-size: 0.94rem; font-weight: 800; color: var(--color-deep-green); margin: 0;">
+                      ${s.name}
+                    </h3>
+                  </div>
+                  <div>
+                    ${isSkippedDc ? '<span class="badge badge-neutral">Skipped (Direct Contracting)</span>' : (isCompleted ? '<span class="badge badge-success">Completed</span>' : (isActive ? '<span class="badge badge-warning">Action Required</span>' : '<span class="badge badge-neutral">Pending Queue</span>'))}
+                  </div>
+                </div>
+
+                <p style="font-size: 0.81rem; color: var(--color-text-muted); margin: 4px 0 10px; line-height: 1.45;">
+                  ${s.desc}
+                </p>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--color-border-light); padding-top: 8px; font-size: 0.78rem;">
+                  <span class="text-muted">Assigned Entity: <strong>${s.office}</strong></span>
+                  <a href="${link}" class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}" style="${!isCompleted && !isActive ? 'opacity: 0.75;' : ''}">
+                    ${isActive ? 'Take Action Now →' : 'View / Edit Details'}
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.focusTrackerCase = function (id) {
+        trackerSelector.value = id;
+        renderTracker(id);
+        document.getElementById('workflowTrackerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      trackerSelector.addEventListener('change', () => renderTracker(trackerSelector.value));
+      if (records.length > 0) {
+        renderTracker(trackerSelector.value);
+      } else {
+        trackerSelector.innerHTML = `<option value="">No active procurement cases</option>`;
+        timeline.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--color-text-muted); font-size: 0.84rem;">Start a procurement case to track its workflow progress here.</div>`;
+      }
+    });
+  </script>
+</body>
+
+</html>
