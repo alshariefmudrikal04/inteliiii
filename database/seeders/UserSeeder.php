@@ -27,6 +27,17 @@ class UserSeeder extends Seeder
         'bacsec@intelliproc.gov.ph' => ['Clarissa Mendoza', Role::BacSecretariat],
     ];
 
+    /**
+     * Test End-Users, one per department, signing in as enduser.<slug>@intelliproc.gov.ph.
+     * "Service Office - Zamboanga del Norte" in the APP is the LHIO - Zamboanga del Norte department.
+     */
+    public const TEST_END_USER_DEPARTMENTS = [
+        'administrative-services-section',
+        'public-affairs-unit',
+        'lhio-zamboanga-del-norte',
+        'collection-section',
+    ];
+
     private const MARIA_DEPARTMENT = 'information-technology-and-management-section';
 
     public function run(): void
@@ -35,6 +46,11 @@ class UserSeeder extends Seeder
 
         foreach (self::ROLE_ACCOUNTS as $email => [$name, $role]) {
             $this->account($email, $name, $role, $role === Role::EndUser ? $maria->id : null);
+        }
+
+        foreach (self::TEST_END_USER_DEPARTMENTS as $slug) {
+            $department = Department::where('slug', $slug)->firstOrFail();
+            $this->account("enduser.{$department->slug}@intelliproc.gov.ph", "End-User, {$department->name}", Role::EndUser, $department->id);
         }
     }
 

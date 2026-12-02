@@ -23,7 +23,7 @@ IP.page('gsu-desk', () => {
     const all = IP.visibleRequests().filter((r) => r.rfq);
     const pending = all.filter((r) => r.status === 'RFQ_PENDING_GSU');
     const approved = all.filter((r) => r.status === 'CANVASSING');
-    const log = all.filter((r) => ['THREE_DAY_CHECK', 'BID_OPENING', 'AOQ_PENDING_BAC', 'FAILED_BIDDING'].includes(r.status));
+    const log = all.filter((r) => !['RFQ_PENDING_GSU', 'CANVASSING'].includes(r.status));
 
     $('step7bQueueTableBody').innerHTML = pending.length ? pending.map((r) => `
       <tr>${cell(r)}
@@ -97,8 +97,68 @@ IP.page('gsu-desk', () => {
     });
   });
 
+  /* ---------- endorsing the award to the BAC Head Secretariat ---------- */
+
+  const awardPanel = document.createElement('div');
+  awardPanel.className = 'content-panel';
+  awardPanel.style.marginBottom = '24px';
+  awardPanel.innerHTML = `
+    <div class="panel-header"><div class="panel-title-wrap">
+      <h3>Ready for BAC Sec Endorsement</h3>
+      <p>Awarded bids. Endorse the AOQ, RFQ pages 3–4, APR and PPMP to the BAC Head Secretariat.</p>
+    </div><span class="badge badge-info" id="awardEndorseCount"></span></div>
+    <div class="table-responsive"><table class="custom-table">
+      <thead><tr><th>RFQ / PR</th><th>Project</th><th>Winning Bidder</th><th>Awarded Price</th><th>Documents</th><th style="text-align:right;">Action</th></tr></thead>
+      <tbody id="awardEndorseBody"></tbody>
+    </table></div>`;
+  const firstPanel = $('step7bQueueTableBody').closest('.content-panel');
+  firstPanel.parentElement.insertBefore(awardPanel, firstPanel);
+
+  function drawAwards() {
+    const rows = IP.visibleRequests().filter((r) => IP.can(r, 'endorse_award'));
+    $('awardEndorseCount').textContent = `${rows.length} Waiting`;
+    $('awardEndorseBody').innerHTML = rows.length ? rows.map((r) => {
+      const q = IP.winningQuotation(r);
+      return `
+      <tr data-row="${r.id}">${cell(r)}
+        <td><strong>${esc(q ? q.supplier : '—')}</strong></td>
+        <td class="amount-cell text-deep">${q ? money(q.price) : '—'}</td>
+        <td style="font-size:0.76rem;">
+          <a href="bid-opening.html?id=${r.id}">AOQ</a> •
+          ${q ? `<button type="button" class="btn btn-sm btn-secondary" data-scan>RFQ pp. 3-4</button>` : ''}
+          <button type="button" class="btn btn-sm btn-secondary" data-ppmp>PPMP</button>
+          <label style="display:block;margin-top:6px;">APR (optional) <input type="file" data-apr accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"></label>
+        </td>
+        <td style="text-align:right;"><button type="button" class="btn btn-sm btn-primary" data-endorse>Endorse to BAC Sec</button></td>
+      </tr>`;
+    }).join('') : IP.emptyRow(6, 'No awarded bids are waiting for endorsement.');
+  }
+
+  $('awardEndorseBody').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-row]');
+    const button = e.target.closest('button');
+    if (!row || !button) return;
+    const pr = IP.data.purchaseRequests.find((r) => String(r.id) === row.dataset.row);
+    if (button.hasAttribute('data-ppmp')) IP.preview(pr.attachments.find((a) => a.type === 'PPMP'));
+    if (button.hasAttribute('data-scan')) {
+      const q = IP.winningQuotation(pr);
+      IP.preview({ name: q.scanName, mime: q.scanMime, url: q.scanUrl });
+    }
+    if (button.hasAttribute('data-endorse')) {
+      const body = new FormData();
+      const apr = row.querySelector('[data-apr]').files[0];
+      if (apr) body.append('apr', apr);
+      IP.busy(button, async () => {
+        await IP.act(pr, 'award/endorse', body);
+        IP.toast(`${pr.prNo}: award endorsed to the BAC Head Secretariat.`);
+        return true;
+      }).then((done) => { if (done) { drawAwards(); draw(); } });
+    }
+  });
+
   const header = document.querySelector('.header-action-group') || document.querySelector('.page-header-row');
-  IP.departmentFilter(header, draw);
+  IP.departmentFilter(header, () => { drawAwards(); draw(); });
+  drawAwards();
   draw();
   const wanted = IP.data.purchaseRequests.find((r) => r.id === IP.queryId());
   if (IP.can(wanted, 'approve_rfq')) review(wanted);

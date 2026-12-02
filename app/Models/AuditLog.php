@@ -10,6 +10,11 @@ class AuditLog extends Model
 
     protected $fillable = ['actor_id', 'entity_type', 'entity_id', 'from_status', 'to_status', 'payload', 'at'];
 
+    public function actor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
+
     protected function casts(): array
     {
         return ['payload' => 'array', 'at' => 'datetime'];

@@ -14,6 +14,25 @@ IP.page('upload-app', () => {
   report.style.cssText = 'display:none;margin-top:14px;font-size:0.8rem;max-height:280px;overflow:auto;';
   preview.insertAdjacentElement('afterend', report);
 
+  // Backup of the registry and its budget ledger as an Excel workbook.
+  const backup = document.createElement('button');
+  backup.type = 'button';
+  backup.className = 'btn btn-secondary';
+  backup.textContent = 'Download APP Backup (.xlsx)';
+  document.querySelector('.header-action-group').prepend(backup);
+  backup.addEventListener('click', () => IP.busy(backup, async () => {
+    const response = await window.IntelliProcApi.request('GET', 'api/app-export');
+    if (!response.ok) throw new Error('The backup could not be created. Please try again.');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await response.blob());
+    link.download = `IntelliProc-APP-backup-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    IP.toast('APP backup downloaded.');
+  }));
+
   const list = (items) => items.map((i) => `<li>${IP.esc(i.row ? `Row ${i.row}: ` : '')}${IP.esc(i.message ?? i)}</li>`).join('');
 
   function showReport(r) {

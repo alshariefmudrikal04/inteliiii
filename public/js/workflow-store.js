@@ -344,7 +344,8 @@ class WorkflowStore {
       department: r.department.name,
       actions: r.actions
     }));
-    const next = JSON.stringify({ userId: data.user.id, requests });
+    const notifications = data.notifications || { unread: 0, data: [] };
+    const next = JSON.stringify({ userId: data.user.id, requests, notifications });
     try {
       if (localStorage.getItem('intelliproc_server_cache') === next) return;
       localStorage.setItem('intelliproc_server_cache', next);
@@ -352,6 +353,17 @@ class WorkflowStore {
       return;
     }
     window.dispatchEvent(new CustomEvent('intelliprocData'));
+  }
+
+  // The signed-in user's recent notices (server-side), newest first.
+  getServerNotifications() {
+    try {
+      const cache = JSON.parse(localStorage.getItem('intelliproc_server_cache'));
+      const session = this.getAuthSession();
+      return cache && session && cache.userId === session.userId && cache.notifications ? cache.notifications : { unread: 0, data: [] };
+    } catch (e) {
+      return { unread: 0, data: [] };
+    }
   }
 
   getServerRequests() {

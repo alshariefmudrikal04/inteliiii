@@ -35,6 +35,32 @@ class AppImportTest extends TestCase
         return $this->actingAs($this->secretariat)->post($url, ['file' => $file], ['Accept' => 'application/json']);
     }
 
+    private function allDepartments(): UploadedFile
+    {
+        return new UploadedFile(base_path('docs-samples/APP-FY2026-all-departments-7-modes.xlsx'), 'APP-FY2026-all-departments-7-modes.xlsx', null, null, true);
+    }
+
+    public function test_the_all_departments_workbook_gives_every_unit_all_seven_modes(): void
+    {
+        $this->send('/api/app-imports', $this->allDepartments())->assertCreated();
+
+        $this->assertSame(27 + 25 * 7, AppLine::count());
+        $this->assertSame('149692824.04', (string) AppImport::sole()->total_amount);
+
+        $modes = array_keys(\App\Domain\Modes::GROUPS);
+        $this->assertCount(7, $modes);
+
+        foreach (Department::all() as $department) {
+            $demo = AppLine::where('department_id', $department->id)->where('description', 'like', 'DEMO (%')->pluck('mode')->all();
+            $this->assertEqualsCanonicalizing($modes, $demo, $department->name);
+        }
+
+        // Same file again changes nothing; the sample cannot replace it for the same year.
+        $this->send('/api/app-imports', $this->allDepartments())->assertOk();
+        $this->assertSame(27 + 25 * 7, AppLine::count());
+        $this->send('/api/app-imports', $this->sample())->assertUnprocessable();
+    }
+
     public function test_preview_reports_without_writing(): void
     {
         $this->send('/api/app-imports/preview', $this->sample())

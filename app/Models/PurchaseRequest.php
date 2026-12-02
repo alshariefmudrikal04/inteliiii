@@ -57,4 +57,24 @@ class PurchaseRequest extends Model
     {
         return $this->hasOne(Rfq::class, 'pr_id');
     }
+
+    public function noa(): HasOne
+    {
+        return $this->hasOne(Noa::class, 'pr_id');
+    }
+
+    public function purchaseOrder(): HasOne
+    {
+        return $this->hasOne(PurchaseOrder::class, 'pr_id');
+    }
+
+    public function reconciliation(): HasOne
+    {
+        return $this->hasOne(Reconciliation::class, 'pr_id');
+    }
+
+    public function biddingUpdates(): HasMany
+    {
+        return $this->hasMany(PublicBiddingUpdate::class, 'pr_id')->orderBy('id');
+    }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi(); // Sanctum cookie sessions + CSRF for the static frontend
         $middleware->alias(['role' => EnsureRole::class]);
+        $middleware->api(append: [SecurityHeaders::class]);
         $middleware->redirectGuestsTo('/index.html');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

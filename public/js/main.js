@@ -20,14 +20,14 @@ function renderSidebar(activePage = 'dashboard') {
   }
 
   const ROLE_ALLOWED_PAGES = {
-    END_USER: ['dashboard', 'step1', 'procurement-request', 'step7', 'step12', 'my-prs', 'workflow-tracker'],
+    END_USER: ['dashboard', 'step1', 'procurement-request', 'step7', 'my-prs', 'workflow-tracker'],
     BUDGET_OFFICER: ['dashboard', 'budget-officer', 'my-prs', 'workflow-tracker'],
     ADMIN_OFFICER_III: ['dashboard', 'admin-officer', 'my-prs', 'workflow-tracker'],
     DIVISION_CHIEF: ['dashboard', 'head-officer', 'my-prs', 'workflow-tracker'],
     GSU: ['dashboard', 'gsu-desk', 'encode-rfq', 'step7', 'step9', 'my-prs', 'workflow-tracker'],
     ORVP: ['dashboard', 'drvp-approval', 'orvp-noa-approval', 'orvp-po-approval', 'orvp-ntp-approval', 'my-prs', 'workflow-tracker'],
     PRO_IX_BAC: ['dashboard', 'bac-review', 'step9', 'my-prs', 'workflow-tracker'],
-    BAC_SEC: ['dashboard', 'bac-sec', 'bac-po', 'bac-signed-docs', 'bac-signed-noa', 'bac-signed-po', 'step14', 'step9', 'upload-app', 'my-prs', 'workflow-tracker']
+    BAC_SEC: ['dashboard', 'bac-sec', 'bac-po', 'bac-signed-docs', 'bac-signed-noa', 'bac-signed-po', 'step12', 'step14', 'step9', 'upload-app', 'my-prs', 'workflow-tracker']
   };
 
   const ROLE_HOME_PAGES = {
@@ -66,8 +66,7 @@ function renderSidebar(activePage = 'dashboard') {
       items: [
         { page: 'step1', href: `${pagesPath}market-study.html`, badge: 'PP', label: 'Pre-Procurement & Study' },
         { page: 'procurement-request', href: `${pagesPath}procurement-request.html`, badge: 'PR', label: 'Prepare & Endorse PR' },
-        { page: 'step7', href: `${pagesPath}rfq.html`, badge: 'RFQ', label: 'Prepare RFQ' },
-        { page: 'step12', href: `${pagesPath}noa-delivery.html`, badge: 'NOA', label: 'NOA Delivery & Posting' }
+        { page: 'step7', href: `${pagesPath}rfq.html`, badge: 'RFQ', label: 'Prepare RFQ' }
       ]
     },
     BUDGET_OFFICER: {
@@ -115,6 +114,7 @@ function renderSidebar(activePage = 'dashboard') {
       sectionLabel: 'BAC Secretariat Desk',
       items: [
         { page: 'bac-sec', href: `${pagesPath}bac-sec.html`, badge: 'NOA', label: 'Notice of Award (NOA)' },
+        { page: 'step12', href: `${pagesPath}noa-delivery.html`, badge: 'DEL', label: 'NOA Delivery & Conforme' },
         { page: 'bac-po', href: `${pagesPath}bac-po.html`, badge: 'PO', label: 'Purchase Order (PO)' },
         { page: 'step14', href: `${pagesPath}notice-to-proceed.html`, badge: 'NTP', label: 'Notice to Proceed' },
         { page: 'bac-signed-docs', href: `${pagesPath}bac-signed-docs.html`, badge: 'PRT', label: 'Signed Docs (Print)' },
@@ -205,7 +205,8 @@ function renderTopbar() {
   const requests = window.workflowStore ? window.workflowStore.getServerRequests() : [];
   const returnedPrs = currentRole.id === 'END_USER' ? requests.filter(r => r.status === 'RETURNED') : [];
   const pendingForRole = window.workflowStore ? window.workflowStore.getPendingTasksForRole(currentRole.id || 'END_USER') : [];
-  const hasAlerts = returnedPrs.length > 0 || pendingForRole.length > 0;
+  const notices = window.workflowStore ? window.workflowStore.getServerNotifications() : { unread: 0, data: [] };
+  const hasAlerts = returnedPrs.length > 0 || pendingForRole.length > 0 || notices.unread > 0;
 
   window.openNotificationCenter = function () {
     const lines = [];
@@ -217,6 +218,25 @@ function renderTopbar() {
       if (lines.length > 0) lines.push('');
       lines.push(`📋 PENDING TASKS FOR ${currentRole.title.toUpperCase()} (${pendingForRole.length}):`);
       pendingForRole.forEach(r => lines.push(`• ${r.ref}: ${r.statusLabel} (${r.department})`));
+    }
+    if (notices.data.length > 0) {
+      if (lines.length > 0) lines.push('');
+      lines.push(`🔔 RECENT UPDATES (${notices.unread} unread):`);
+      notices.data.slice(0, 10).forEach(n => lines.push(`${n.read ? '•' : '●'} ${n.title}`));
+    }
+    if (notices.unread > 0 && window.IntelliProcApi) {
+      window.IntelliProcApi.request('POST', 'api/notifications/read')
+        .then(response => (response.ok ? response.json() : null))
+        .then(payload => {
+          if (!payload) return;
+          const cache = JSON.parse(localStorage.getItem('intelliproc_server_cache') || 'null');
+          if (cache) {
+            cache.notifications = payload;
+            localStorage.setItem('intelliproc_server_cache', JSON.stringify(cache));
+          }
+          document.querySelectorAll('.notification-badge').forEach(dot => dot.remove());
+        })
+        .catch(() => {});
     }
     if (lines.length === 0) {
       alert('Notification Center: No new notifications or pending actions.');

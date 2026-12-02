@@ -4,6 +4,8 @@ js/api-bridge.js
 js/interactions.js
 js/main.js
 js/pages/admin-officer.js
+js/pages/award-docs.js
+js/pages/bac-review.js
 js/pages/bid-opening.js
 js/pages/budget-officer.js
 js/pages/common.js
@@ -12,9 +14,16 @@ js/pages/encode-rfq.js
 js/pages/gsu-desk.js
 js/pages/head-officer.js
 js/pages/my-prs.js
+js/pages/noa-delivery.js
+js/pages/noa.js
+js/pages/ntp.js
 js/pages/orvp-pr-approval.js
+js/pages/orvp-sign.js
+js/pages/po.js
 js/pages/procurement-request.js
+js/pages/public-bidding.js
 js/pages/rfq.js
+js/pages/signed-docs.js
 js/pages/upload-app.js
 js/pages/workflow-tracker.js
 js/role-dashboards.js

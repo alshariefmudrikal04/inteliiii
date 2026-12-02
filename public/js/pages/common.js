@@ -32,7 +32,7 @@
   const badgeClass = (status) => {
     if (status === 'RETURNED' || status === 'FAILED_BIDDING') return 'badge-danger';
     if (status === 'DRAFT') return 'badge-neutral';
-    if (['APPROVED_FOR_RFQ', 'NOA_PENDING_GENERATE', 'APPROVED_PENDING_RECON', 'ONGOING_PUBLIC_BIDDING', 'AOQ_PENDING_BAC'].includes(status)) return 'badge-success';
+    if (['APPROVED_FOR_RFQ', 'NOA_PENDING_GENERATE', 'APPROVED_PENDING_RECON', 'ONGOING_PUBLIC_BIDDING', 'AWARDED_EXTERNAL', 'AOQ_PENDING_BAC', 'NOA_SIGNED', 'NOA_CONFIRMED', 'PO_ISSUED', 'COMPLETED'].includes(status)) return 'badge-success';
     return 'badge-warning';
   };
 
@@ -255,10 +255,51 @@
       PENDING_DIVCHIEF_REC: 'head-officer.html',
       PENDING_BUDGET: 'budget-officer.html',
       PENDING_FINAL_DIVCHIEF: 'head-officer.html',
-      PENDING_FINAL_RVP: 'orvp-pr-approval.html'
+      PENDING_FINAL_RVP: 'orvp-pr-approval.html',
+      AOQ_PENDING_BAC: 'bac-review.html',
+      AWARDED_PENDING_ENDORSE: 'gsu-desk.html',
+      NOA_PENDING_GENERATE: 'bac-sec.html',
+      NOA_AWAITING_RVP_SIGN: 'orvp-noa-approval.html',
+      NOA_SIGNED: 'noa-delivery.html',
+      NOA_CONFIRMED: 'bac-po.html',
+      PO_PENDING_FUND_VERIFY: 'budget-officer.html',
+      PO_PENDING_FMS_LOG: 'bac-po.html',
+      PO_PENDING_RVP: 'orvp-po-approval.html',
+      PO_ISSUED: 'notice-to-proceed.html',
+      NTP_PENDING_RVP: 'orvp-ntp-approval.html',
+      APPROVED_PENDING_RECON: 'budget-officer.html',
+      ONGOING_PUBLIC_BIDDING: 'bac-sec.html',
+      AWARDED_EXTERNAL: 'bac-sec.html'
     };
     return desks[pr.status] ? `${desks[pr.status]}?id=${pr.id}` : null;
   }
+
+  // Hides a field that belongs to no step in the process document.
+  function hideField(id) {
+    const field = document.getElementById(id);
+    if (!field) return;
+    field.required = false;
+    (field.closest('.form-group') || field.closest('label') || field).style.display = 'none';
+  }
+
+  // Reads and fills a form from a { detailKey: inputId } map.
+  const fields = (map) => ({
+    read: () => Object.fromEntries(Object.entries(map).map(([key, id]) => {
+      const input = document.getElementById(id);
+      return [key, input.type === 'checkbox' ? input.checked : (input.value.trim() || null)];
+    })),
+    fill: (values) => Object.entries(map).forEach(([key, id]) => {
+      const input = document.getElementById(id);
+      if (input.type === 'checkbox') input.checked = !!values[key];
+      else input.value = values[key] ?? '';
+    })
+  });
+
+  const longDate = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' });
+
+  const winningQuotation = (pr) => pr.award && pr.rfq && pr.rfq.quotations
+    ? pr.rfq.quotations.find((q) => q.id === pr.award.selectedQuotationId) || null
+    : null;
 
   const roleTitle = (roleId) => (roleId && typeof ROLES !== 'undefined' && ROLES[roleId] ? ROLES[roleId].title : '—');
 
@@ -268,7 +309,7 @@
     const steps = pr.timeline;
     const index = Math.max(0, steps.findIndex((s) => s.state === 'current'));
     const failed = pr.status === 'FAILED_BIDDING';
-    const percent = failed ? 100 : Math.round((index / steps.length) * 100);
+    const percent = failed || pr.status === 'COMPLETED' ? 100 : Math.round((index / steps.length) * 100);
 
     $('trackerSummaryMetrics').innerHTML = `
       <div style="font-size:1.2rem;font-weight:800;color:var(--color-deep-green);">${money(pr.total)}</div>
@@ -412,6 +453,7 @@
     page, api, act, put, reload, busy, toast, esc, money, date, today, ref, title, statusBadge, badgeClass,
     can, returnNote, departmentFilter, selectedDepartment, visibleRequests, preview, attachmentGrid,
     itemRows, history, emptyRow, ATTACHMENTS, workPage, roleTitle, tracker, queryId, desk, queueCells,
+    hideField, fields, longDate, winningQuotation,
     get data() { return data; }
   };
 })();

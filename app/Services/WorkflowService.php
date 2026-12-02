@@ -20,9 +20,19 @@ use Illuminate\Support\Facades\DB;
  */
 class WorkflowService
 {
-    private const DECISIONS = ['endorse' => 'ENDORSED', 'encode_budget' => 'CODED', 'approve' => 'APPROVED'];
+    private const DECISIONS = [
+        'endorse' => 'ENDORSED', 'encode_budget' => 'CODED', 'approve' => 'APPROVED',
+        'award' => 'AWARDED', 'endorse_award' => 'ENDORSED', 'generate_noa' => 'PREPARED',
+        'confirm_noa' => 'SIGNED', 'confirm_supplier' => 'CONFIRMED', 'generate_po' => 'PREPARED',
+        'verify_funds' => 'VERIFIED', 'log_fms' => 'LOGGED', 'confirm_po' => 'SIGNED',
+        'generate_ntp' => 'PREPARED', 'confirm_ntp' => 'SIGNED',
+        'reconcile' => 'RECONCILED', 'set_awarded' => 'AWARDED', 'complete_external' => 'COMPLETED',
+    ];
 
-    public function __construct(private readonly BudgetService $budget) {}
+    public function __construct(
+        private readonly BudgetService $budget,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * @param  ?Closure(PurchaseRequest): void  $work  step-specific checks and writes, run before the status changes
@@ -67,6 +77,9 @@ class WorkflowService
                 'VALIDATE' => $this->budget->assertWithinCeiling($pr),
                 'RESERVE' => $this->budget->reserve($pr),
                 'RESTORE' => $this->budget->restore($pr),
+                'DEDUCT' => $this->budget->deduct($pr),
+                'RECONCILE' => $this->budget->reconcile($pr, $payload['actuals'] ?? throw new \LogicException('Actual amounts are missing.')),
+                'DEDUCT_ACTUAL' => $this->budget->deductActual($pr, $payload['actuals'] ?? throw new \LogicException('Actual amounts are missing.')),
                 default => null,
             };
 
@@ -100,6 +113,8 @@ class WorkflowService
                 'payload' => ['action' => $action] + ($remarks === '' ? [] : ['remarks' => $remarks]),
                 'at' => now(),
             ]);
+
+            $this->notifications->afterTransition($pr, $actor);
 
             return $pr;
         });

@@ -36,6 +36,7 @@ class BootstrapController extends Controller
             'canFilterDepartments' => $user->role_id !== null && ! $user->role_id->isDepartmentScoped(),
             'purchaseRequests' => PurchaseRequestResource::collection($records)->resolve($request),
             'budget' => $budget->for($user),
+            'notifications' => NotificationController::payload($user->id),
         ]);
     }
 }

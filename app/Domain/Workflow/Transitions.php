@@ -59,6 +59,28 @@ final class Transitions
         $add('2A', 'THREE_DAY_CHECK', 'GSU', 'declare_failed', 'FAILED_BIDDING');
         $add('2A', 'THREE_DAY_CHECK', 'GSU', 'open_bids', 'BID_OPENING');
         $add('2A', 'BID_OPENING', 'GSU', 'generate_aoq', 'AOQ_PENDING_BAC');
+        $add('2A', 'AOQ_PENDING_BAC', 'PRO_IX_BAC', 'award', 'AWARDED_PENDING_ENDORSE');
+        $add('2A', 'AWARDED_PENDING_ENDORSE', 'GSU', 'endorse_award', 'NOA_PENDING_GENERATE');
+
+        // 2C: the Budget Officer enters the actual spend; the unused part of the reservation goes back.
+        $add('2C', 'APPROVED_PENDING_RECON', 'BUDGET_OFFICER', 'reconcile', 'COMPLETED', 'RECONCILE');
+
+        // 2D: bidding happens outside the system; the BAC Head Secretariat records the result.
+        $add('2D', 'ONGOING_PUBLIC_BIDDING', 'BAC_SEC', 'set_awarded', 'AWARDED_EXTERNAL');
+        $add('2D', 'AWARDED_EXTERNAL', 'BAC_SEC', 'complete_external', 'COMPLETED', 'DEDUCT_ACTUAL');
+
+        // NOA, PO and NTP: shared by standard canvassing (2A) and Direct Contracting (2B).
+        foreach (['2A', '2B'] as $group) {
+            $add($group, 'NOA_PENDING_GENERATE', 'BAC_SEC', 'generate_noa', 'NOA_AWAITING_RVP_SIGN');
+            $add($group, 'NOA_AWAITING_RVP_SIGN', 'ORVP', 'confirm_noa', 'NOA_SIGNED');
+            $add($group, 'NOA_SIGNED', 'BAC_SEC', 'confirm_supplier', 'NOA_CONFIRMED');
+            $add($group, 'NOA_CONFIRMED', 'BAC_SEC', 'generate_po', 'PO_PENDING_FUND_VERIFY');
+            $add($group, 'PO_PENDING_FUND_VERIFY', 'BUDGET_OFFICER', 'verify_funds', 'PO_PENDING_FMS_LOG');
+            $add($group, 'PO_PENDING_FMS_LOG', 'BAC_SEC', 'log_fms', 'PO_PENDING_RVP');
+            $add($group, 'PO_PENDING_RVP', 'ORVP', 'confirm_po', 'PO_ISSUED', 'DEDUCT');
+            $add($group, 'PO_ISSUED', 'BAC_SEC', 'generate_ntp', 'NTP_PENDING_RVP');
+            $add($group, 'NTP_PENDING_RVP', 'ORVP', 'confirm_ntp', 'COMPLETED');
+        }
 
         return $rows;
     }

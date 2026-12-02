@@ -6,7 +6,6 @@
  * the server.
  */
 (function () {
-  const LATER = { value: '—', sub: 'Available in a later phase' };
 
   function buildRoleConfig(roleId, records, budget) {
     const at = (...statuses) => records.filter(r => statuses.includes(r.status));
@@ -39,11 +38,11 @@
           actions: [tracker, desk('pages/budget-officer.html', 'Open Budget Desk →')],
           kpis: [
             card('card-app', 'Pending Expense Coding', count(at('PENDING_BUDGET')), 'Endorsed PRs awaiting coding', 'trend-info'),
-            card('card-requested', 'Pending 2C Reconciliations', count(at('APPROVED_PENDING_RECON')), 'Entry of actual spend: later phase'),
-            card('card-budget', 'Pending PO Fund Sign-Offs', LATER.value, LATER.sub),
+            card('card-requested', 'Pending 2C Reconciliations', count(at('APPROVED_PENDING_RECON')), 'Actual spend and proof to enter'),
+            card('card-budget', 'Pending PO Fund Sign-Offs', count(at('PO_PENDING_FUND_VERIFY')), 'Purchase Orders awaiting verification'),
             card('card-remaining', 'Regional Remaining COB', money(budget.remaining), `of ${money(budget.allocated)} allocated`, 'trend-up')
           ],
-          queueTitle: 'My Action Queue: PRs Awaiting Expense Coding',
+          queueTitle: 'My Action Queue: Expense Coding & PO Fund Sign-Offs',
           queue: todo
         };
       case 'DIVISION_CHIEF':
@@ -61,19 +60,19 @@
         };
       case 'ORVP':
         return {
-          subtitle: 'Final approval of budget-coded Purchase Requests of ₱200,000.00 and above.',
+          subtitle: 'Final approval of budget-coded Purchase Requests of ₱200,000.00 and above, and NOA, PO and NTP signature confirmations.',
           showAppSection: false,
           actions: [tracker, desk('pages/orvp-pr-approval.html', 'Open PR Approval →')],
           kpis: [
             card('card-app', 'High-Value PRs Pending', count(at('PENDING_FINAL_RVP')), '₱200,000.00 and above', 'trend-info'),
-            card('card-requested', 'NOA / PO / NTP Awaiting Signature', LATER.value, LATER.sub),
+            card('card-requested', 'NOA / PO / NTP Awaiting Signature', count(at('NOA_AWAITING_RVP_SIGN', 'PO_PENDING_RVP', 'NTP_PENDING_RVP')), 'PO signature deducts the budget'),
             card('card-budget', 'Total Regional Budget Obligated', money(Number(budget.allocated) - Number(budget.remaining)), `of ${money(budget.allocated)} allocated`, 'trend-up')
           ],
-          queueTitle: 'Executive Action Queue: Budget-Coded PR Approvals',
+          queueTitle: 'Executive Sign-Off Queue: PR Approvals and Awarding Sign-Offs',
           queue: todo
         };
       case 'GSU': {
-        const gsu = at('RFQ_PENDING_GSU', 'CANVASSING', 'THREE_DAY_CHECK', 'BID_OPENING');
+        const gsu = at('RFQ_PENDING_GSU', 'CANVASSING', 'THREE_DAY_CHECK', 'BID_OPENING', 'AWARDED_PENDING_ENDORSE');
         return {
           subtitle: 'Approve RFQs, encode returned quotations, conduct bid opening, and prepare the Abstract of Quotation.',
           showAppSection: false,
@@ -81,38 +80,45 @@
           kpis: [
             card('card-app', 'RFQs Pending Approval', count(at('RFQ_PENDING_GSU')), 'Approve and print 3 copies', 'trend-info'),
             card('card-requested', 'Bid Opening Queue (3-Day Check)', count(at('CANVASSING', 'THREE_DAY_CHECK', 'BID_OPENING')), 'Canvassing to bid opening'),
-            card('card-budget', 'Ready for BAC Sec Endorsement', LATER.value, LATER.sub),
+            card('card-budget', 'Ready for BAC Sec Endorsement', count(at('AWARDED_PENDING_ENDORSE')), 'Awarded by the BAC Chairperson'),
             card('card-remaining', 'Total GSU Queue', count(gsu), 'Cases at GSU', 'trend-up')
           ],
           queueTitle: 'My Action Queue: GSU Pending Tasks',
           queue: todo
         };
       }
-      case 'PRO_IX_BAC':
+      case 'PRO_IX_BAC': {
+        const awarded = records.filter(r => r.award && r.award.selectedQuotationId);
+        // In centavos, so the sum stays exact.
+        const savings = awarded.reduce((sum, r) => {
+          const winner = (r.rfq.quotations || []).find(q => q.id === r.award.selectedQuotationId);
+          return winner ? sum + Math.round(Number(r.total) * 100) - Math.round(Number(winner.price) * 100) : sum;
+        }, 0) / 100;
         return {
-          subtitle: 'Valid Abstracts of Quotation received from GSU. Bid awarding opens in a later phase.',
+          subtitle: 'Review valid Abstracts of Quotation from GSU and select the winning supplier.',
           showAppSection: false,
-          actions: [tracker],
+          actions: [tracker, desk('pages/bac-review.html', 'Open Bid Awarding Desk →')],
           kpis: [
             card('card-app', 'AOQs Ready for Bid Awarding', count(at('AOQ_PENDING_BAC')), 'Received from GSU', 'trend-info'),
-            card('card-requested', 'Awarded Contracts', LATER.value, LATER.sub),
-            card('card-budget', 'Total Budget Variance / Savings', LATER.value, LATER.sub)
+            card('card-requested', 'Awarded Contracts', count(awarded), 'Winning bidder selected'),
+            card('card-budget', 'Total Budget Variance / Savings', money(savings), 'ABC less awarded price', 'trend-up')
           ],
           queueTitle: 'AOQs Awaiting the BAC Chairperson',
           queue: at('AOQ_PENDING_BAC')
         };
+      }
       case 'BAC_SEC':
         return {
-          subtitle: 'Upload and keep the APP registry, and follow cases that reach the BAC Secretariat.',
+          subtitle: 'Prepare the NOA, PO and NTP, record offline sign-offs, and keep the APP registry.',
           showAppSection: true,
-          actions: [tracker, desk('upload-app.html', 'Upload APP Excel →')],
+          actions: [tracker, desk('pages/bac-sec.html', 'Open Award Desk →'), desk('upload-app.html', 'Upload APP Excel →')],
           kpis: [
-            card('card-app', 'Pending NOA / PO / NTP', count(at('NOA_PENDING_GENERATE')), 'Document generation: later phase', 'trend-info'),
-            card('card-requested', 'Ongoing Public Bidding', count(at('ONGOING_PUBLIC_BIDDING')), 'Phase 2D (external)'),
+            card('card-app', 'Pending NOA / PO / NTP', count(todo), 'Phases 2A and 2B', 'trend-info'),
+            card('card-requested', 'Ongoing Public Bidding', count(at('ONGOING_PUBLIC_BIDDING', 'AWARDED_EXTERNAL')), 'Phase 2D (external)'),
             card('card-budget', 'APP Line Items', String(budget.lines), money(budget.allocated), 'trend-up')
           ],
           queueTitle: 'BAC Secretariat: Cases Received',
-          queue: at('NOA_PENDING_GENERATE', 'ONGOING_PUBLIC_BIDDING', 'FAILED_BIDDING')
+          queue: records.filter(r => r.actions.length > 0 || ['ONGOING_PUBLIC_BIDDING', 'AWARDED_EXTERNAL', 'FAILED_BIDDING'].includes(r.status))
         };
       default:
         return {
@@ -122,7 +128,7 @@
           kpis: [
             card('card-app', 'My Unit’s Allocated Budget', money(budget.allocated), `${budget.lines} APP line items`, 'trend-info'),
             card('card-remaining', 'My Unit’s Remaining Balance', money(budget.remaining), 'Available for requests', 'trend-up'),
-            card('card-budget', 'My Active PRs', count(records.filter(r => r.status !== 'FAILED_BIDDING')), 'Draft and in progress'),
+            card('card-budget', 'My Active PRs', count(records.filter(r => !['FAILED_BIDDING', 'COMPLETED'].includes(r.status))), 'Draft and in progress'),
             card('card-requested', 'Action Needed', count(todo), 'Drafts, returned, or approved for RFQ', todo.length ? 'trend-info' : '')
           ],
           queueTitle: 'My Action Queue: Pending End-User Tasks',

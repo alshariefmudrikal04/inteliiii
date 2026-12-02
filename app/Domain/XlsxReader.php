@@ -47,7 +47,7 @@ final class XlsxReader
                     $type = (string) $cell['t'];
                     $value = match ($type) {
                         's' => $strings[(int) $cell->v] ?? '',
-                        'inlineStr' => self::text($cell->is),
+                        'inlineStr' => isset($cell->is) ? self::text($cell->is) : '',
                         'e' => '',
                         default => (string) $cell->v,
                     };
@@ -112,7 +112,8 @@ final class XlsxReader
     {
         $text = (string) $node->t;
 
-        foreach ($node->r as $run) {
+        // An empty cell can be written without any text node at all.
+        foreach ($node->r ?? [] as $run) {
             $text .= (string) $run->t;
         }
 
