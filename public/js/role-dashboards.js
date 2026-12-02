@@ -141,14 +141,14 @@
     const cfg = buildRoleConfig(activeRole.id, records, budget);
 
     // 1. Update page title & header
-    document.title = 'IntelliProc – DASHBOARD';
+    document.title = 'IntelliProc – Dashboard';
     const badgeEl = document.getElementById('dashRoleBadge');
     const titleEl = document.getElementById('dashPageTitle');
     const subtitleEl = document.getElementById('dashPageSubtitle');
     const actionsEl = document.getElementById('dashHeaderActions');
 
     if (badgeEl) badgeEl.textContent = `${activeRole.title} • ${activeRole.name}`;
-    if (titleEl) titleEl.textContent = 'DASHBOARD';
+    if (titleEl) titleEl.textContent = 'Dashboard';
     if (subtitleEl) subtitleEl.textContent = cfg.subtitle;
     if (actionsEl) {
       actionsEl.innerHTML = cfg.actions.map(a => `

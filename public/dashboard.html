@@ -1,239 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>IntelliProc – Dashboard</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/dashboard.css" />
+        <link rel="stylesheet" href="css/responsive.css" />
+    </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IntelliProc – DASHBOARD</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/responsive.css">
-</head>
+    <body>
+        <div class="app-shell">
+            <div id="sidebar-container"></div>
 
-<body>
+            <div class="main-wrapper">
+                <div id="topbar-container"></div>
 
-  <div class="app-shell">
-    <div id="sidebar-container"></div>
+                <main class="page-container">
+                    <!-- Returned / Rejected PR Alert for End-User Review -->
+                    <div
+                        id="dashReturnedPrAlert"
+                        style="display: none; margin-bottom: 20px"
+                    ></div>
 
-    <div class="main-wrapper">
-      <div id="topbar-container"></div>
+                    <!-- Page Header (Dynamically tailored per signed-in role) -->
+                    <div class="page-header-row">
+                        <div class="page-title-group">
+                            <div
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 8px;
+                                    margin-bottom: 6px;
+                                    flex-wrap: wrap;
+                                "
+                            >
+                                <span
+                                    class="badge badge-success"
+                                    id="dashRoleBadge"
+                                    >Procurement Dashboard</span
+                                >
+                            </div>
+                            <h1 id="dashPageTitle">Dashboard</h1>
+                            <p id="dashPageSubtitle">
+                                Monitor department APP balances, pending
+                                approvals, active procurements, and workflow
+                                transactions.
+                            </p>
+                        </div>
+                        <div class="header-action-group" id="dashHeaderActions">
+                            <!-- Populated per role by js/role-dashboards.js -->
+                        </div>
+                    </div>
 
-      <main class="page-container">
+                    <!-- Summary Metrics (Role-Specific KPIs) -->
+                    <div class="metrics-grid" id="dashMetricsGrid">
+                        <!-- Populated per role by js/role-dashboards.js -->
+                    </div>
 
-        <!-- Returned / Rejected PR Alert for End-User Review -->
-        <div id="dashReturnedPrAlert" style="display: none; margin-bottom: 20px;"></div>
+                    <!-- Role-Specific Action Queue -->
+                    <div
+                        class="content-panel"
+                        style="margin-bottom: 24px"
+                        id="dashRoleActionQueuePanel"
+                    >
+                        <div class="panel-header">
+                            <div class="panel-title-wrap">
+                                <h3 id="roleQueueTitle">My Action Queue</h3>
+                                <p id="roleQueueSubtitle">
+                                    Cases currently endorsed to your desk
+                                    awaiting action.
+                                </p>
+                            </div>
+                            <span
+                                class="badge badge-info"
+                                id="roleQueueCountBadge"
+                                >0 Pending</span
+                            >
+                        </div>
 
-        <!-- Page Header (Dynamically tailored per signed-in role) -->
-        <div class="page-header-row">
-          <div class="page-title-group">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-              <span class="badge badge-success" id="dashRoleBadge">Procurement Dashboard</span>
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>PR / Case ID</th>
+                                        <th>Project Description</th>
+                                        <th>Method</th>
+                                        <th>ABC (₱)</th>
+                                        <th>Desk Stage</th>
+                                        <th style="text-align: right">
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roleActionQueueBody">
+                                    <!-- Populated per role by js/role-dashboards.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Split Workspace: Live Pipeline (Left) + 14-Step Workflow Tracker (Right) -->
+                    <div class="dashboard-split-grid">
+                        <!-- In-Flight Procurement Workflow Transactions -->
+                        <div class="content-panel">
+                            <div class="panel-header">
+                                <div class="panel-title-wrap">
+                                    <h3>Procurement Pipeline</h3>
+                                    <p>
+                                        Select a case to inspect its
+                                        stage-by-stage progress in the tracker.
+                                    </p>
+                                </div>
+                                <a
+                                    href="pages/my-prs.html"
+                                    class="btn btn-secondary btn-sm"
+                                    >View All Records</a
+                                >
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>PR / Case ID</th>
+                                            <th>Project Description</th>
+                                            <th>Method</th>
+                                            <th>ABC (₱)</th>
+                                            <th>Current Stage &amp; Office</th>
+                                            <th>Status</th>
+                                            <th style="text-align: right">
+                                                Action
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashWorkflowsTableBody">
+                                        <!-- Dynamically populated from localStorage -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Merged Workflow Tracker -->
+                        <div class="tracker-card" id="workflowTrackerSection">
+                            <div class="tracker-card-header">
+                                <div class="panel-title-wrap">
+                                    <h3>Workflow Tracker</h3>
+                                    <p>
+                                        Interactive stage-by-stage progress for
+                                        the selected case.
+                                    </p>
+                                </div>
+                                <div
+                                    id="trackerSummaryMetrics"
+                                    style="text-align: right"
+                                >
+                                    <!-- Metrics -->
+                                </div>
+                            </div>
+
+                            <div class="tracker-card-body">
+                                <div class="tracker-controls-row">
+                                    <select
+                                        id="trackerSelector"
+                                        class="form-input"
+                                        style="
+                                            font-weight: 700;
+                                            color: var(--color-deep-green);
+                                        "
+                                    >
+                                        <!-- Injected by JS -->
+                                    </select>
+                                </div>
+
+                                <!-- Overall Progress Bar -->
+                                <div>
+                                    <div
+                                        style="
+                                            display: flex;
+                                            justify-content: space-between;
+                                            font-size: 0.8rem;
+                                            font-weight: 700;
+                                            margin-bottom: 6px;
+                                        "
+                                    >
+                                        <span id="trackerProgressText"
+                                            >Current Stage</span
+                                        >
+                                        <span id="trackerPercentText"
+                                            >0% Complete</span
+                                        >
+                                    </div>
+                                    <div
+                                        class="step-progress-bar-container"
+                                        style="height: 8px; margin-bottom: 0"
+                                    >
+                                        <div
+                                            class="step-progress-bar-fill"
+                                            id="trackerProgressBar"
+                                            style="width: 0%"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <!-- All 14 Steps Interactive Timeline -->
+                                <div
+                                    class="step-timeline"
+                                    id="stepTimelineContainer"
+                                >
+                                    <!-- Dynamically populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Baseline Annual Procurement Plan (APP) Lines -->
+                    <div class="content-panel" id="dashAppBaselinePanel">
+                        <div class="panel-header">
+                            <div class="panel-title-wrap">
+                                <h3>
+                                    Annual Procurement Plan (APP) FY 2026
+                                    Baseline Lines
+                                </h3>
+                                <p>
+                                    Official FY 2026 authorized procurement
+                                    lines (27 items • ₱12,192,824.04 Total
+                                    Budget) available for PR generation.
+                                </p>
+                            </div>
+
+                            <!-- Toolbar: Search & Filters -->
+                            <div class="table-toolbar">
+                                <div class="search-box">
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                        />
+                                    </svg>
+                                    <input
+                                        type="text"
+                                        class="search-input"
+                                        id="searchAppInput"
+                                        placeholder="Search code, item description, office..."
+                                    />
+                                </div>
+
+                                <select
+                                    class="filter-select"
+                                    id="categoryFilter"
+                                >
+                                    <option value="">All Categories</option>
+                                    <option value="General Requirements">
+                                        General Requirements
+                                    </option>
+                                    <option value="IT Supplies">
+                                        IT Supplies
+                                    </option>
+                                    <option value="ICT Equipment">
+                                        ICT Equipment
+                                    </option>
+                                    <option value="Janitorial Services">
+                                        Janitorial Services
+                                    </option>
+                                    <option value="Office Equipment">
+                                        Office Equipment
+                                    </option>
+                                    <option value="Postage & Courier">
+                                        Postage & Courier
+                                    </option>
+                                    <option value="Furniture & Fixtures">
+                                        Furniture & Fixtures
+                                    </option>
+                                    <option value="Medical Equipment">
+                                        Medical Equipment
+                                    </option>
+                                    <option value="Machinery & Equipment">
+                                        Machinery & Equipment
+                                    </option>
+                                    <option value="Marketing & Promotion">
+                                        Marketing & Promotion
+                                    </option>
+                                    <option value="Accountable Forms">
+                                        Accountable Forms
+                                    </option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Vehicle Maintenance">
+                                        Vehicle Maintenance
+                                    </option>
+                                </select>
+
+                                <select class="filter-select" id="statusFilter">
+                                    <option value="">All Statuses</option>
+                                    <option value="Available">Available</option>
+                                    <option value="Partially Requested">
+                                        Partially Requested
+                                    </option>
+                                    <option value="Fully Utilized">
+                                        Fully Utilized
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code / Ref</th>
+                                        <th>Item Description</th>
+                                        <th>Mode of Procurement</th>
+                                        <th>Total Budget</th>
+                                        <th>Requested</th>
+                                        <th>Remaining</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right">
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appTableBody">
+                                    <!-- Rendered by interactions.js -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-pagination">
+                            <div class="pagination-info" id="paginationInfo">
+                                Showing 1 to 5 of 10 APP lines
+                            </div>
+                            <div
+                                class="pagination-controls"
+                                id="paginationControls"
+                            ></div>
+                        </div>
+                    </div>
+                </main>
             </div>
-            <h1 id="dashPageTitle">DASHBOARD</h1>
-            <p id="dashPageSubtitle">Monitor department APP balances, pending approvals, active procurements, and
-              workflow transactions.</p>
-          </div>
-          <div class="header-action-group" id="dashHeaderActions">
-            <!-- Populated per role by js/role-dashboards.js -->
-          </div>
         </div>
 
-        <!-- Summary Metrics (Role-Specific KPIs) -->
-        <div class="metrics-grid" id="dashMetricsGrid">
-          <!-- Populated per role by js/role-dashboards.js -->
-        </div>
-
-        <!-- Role-Specific Action Queue -->
-        <div class="content-panel" style="margin-bottom: 24px;" id="dashRoleActionQueuePanel">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <h3 id="roleQueueTitle">My Action Queue</h3>
-              <p id="roleQueueSubtitle">Cases currently endorsed to your desk awaiting action.</p>
-            </div>
-            <span class="badge badge-info" id="roleQueueCountBadge">0 Pending</span>
-          </div>
-
-          <div class="table-responsive">
-            <table class="custom-table">
-              <thead>
-                <tr>
-                  <th>PR / Case ID</th>
-                  <th>Project Description</th>
-                  <th>Method</th>
-                  <th>ABC (₱)</th>
-                  <th>Desk Stage</th>
-                  <th style="text-align: right;">Action</th>
-                </tr>
-              </thead>
-              <tbody id="roleActionQueueBody">
-                <!-- Populated per role by js/role-dashboards.js -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Split Workspace: Live Pipeline (Left) + 14-Step Workflow Tracker (Right) -->
-        <div class="dashboard-split-grid">
-
-          <!-- In-Flight Procurement Workflow Transactions -->
-          <div class="content-panel">
-            <div class="panel-header">
-              <div class="panel-title-wrap">
-                <h3>Procurement Pipeline</h3>
-                <p>Select a case to inspect its stage-by-stage progress in the tracker.</p>
-              </div>
-              <a href="pages/my-prs.html" class="btn btn-secondary btn-sm">View All Records</a>
-            </div>
-
-            <div class="table-responsive">
-              <table class="custom-table">
-                <thead>
-                  <tr>
-                    <th>PR / Case ID</th>
-                    <th>Project Description</th>
-                    <th>Method</th>
-                    <th>ABC (₱)</th>
-                    <th>Current Stage &amp; Office</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="dashWorkflowsTableBody">
-                  <!-- Dynamically populated from localStorage -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Merged Workflow Tracker -->
-          <div class="tracker-card" id="workflowTrackerSection">
-            <div class="tracker-card-header">
-              <div class="panel-title-wrap">
-                <h3>Workflow Tracker</h3>
-                <p>Interactive stage-by-stage progress for the selected case.</p>
-              </div>
-              <div id="trackerSummaryMetrics" style="text-align: right;">
-                <!-- Metrics -->
-              </div>
-            </div>
-
-            <div class="tracker-card-body">
-              <div class="tracker-controls-row">
-                <select id="trackerSelector" class="form-input"
-                  style="font-weight: 700; color: var(--color-deep-green);">
-                  <!-- Injected by JS -->
-                </select>
-              </div>
-
-              <!-- Overall Progress Bar -->
-              <div>
-                <div
-                  style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;">
-                  <span id="trackerProgressText">Current Stage</span>
-                  <span id="trackerPercentText">0% Complete</span>
-                </div>
-                <div class="step-progress-bar-container" style="height: 8px; margin-bottom: 0;">
-                  <div class="step-progress-bar-fill" id="trackerProgressBar" style="width: 0%;"></div>
-                </div>
-              </div>
-
-              <!-- All 14 Steps Interactive Timeline -->
-              <div class="step-timeline" id="stepTimelineContainer">
-                <!-- Dynamically populated by JavaScript -->
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Baseline Annual Procurement Plan (APP) Lines -->
-        <div class="content-panel" id="dashAppBaselinePanel">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <h3>Annual Procurement Plan (APP) FY 2026 Baseline Lines</h3>
-              <p>Official FY 2026 authorized procurement lines (27 items • ₱12,192,824.04 Total Budget) available for PR
-                generation.</p>
-            </div>
-
-            <!-- Toolbar: Search & Filters -->
-            <div class="table-toolbar">
-              <div class="search-box">
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input type="text" class="search-input" id="searchAppInput"
-                  placeholder="Search code, item description, office...">
-              </div>
-
-              <select class="filter-select" id="categoryFilter">
-                <option value="">All Categories</option>
-                <option value="General Requirements">General Requirements</option>
-                <option value="IT Supplies">IT Supplies</option>
-                <option value="ICT Equipment">ICT Equipment</option>
-                <option value="Janitorial Services">Janitorial Services</option>
-                <option value="Office Equipment">Office Equipment</option>
-                <option value="Postage & Courier">Postage & Courier</option>
-                <option value="Furniture & Fixtures">Furniture & Fixtures</option>
-                <option value="Medical Equipment">Medical Equipment</option>
-                <option value="Machinery & Equipment">Machinery & Equipment</option>
-                <option value="Marketing & Promotion">Marketing & Promotion</option>
-                <option value="Accountable Forms">Accountable Forms</option>
-                <option value="Utilities">Utilities</option>
-                <option value="Vehicle Maintenance">Vehicle Maintenance</option>
-              </select>
-
-              <select class="filter-select" id="statusFilter">
-                <option value="">All Statuses</option>
-                <option value="Available">Available</option>
-                <option value="Partially Requested">Partially Requested</option>
-                <option value="Fully Utilized">Fully Utilized</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="table-responsive">
-            <table class="custom-table">
-              <thead>
-                <tr>
-                  <th>Code / Ref</th>
-                  <th>Item Description</th>
-                  <th>Mode of Procurement</th>
-                  <th>Total Budget</th>
-                  <th>Requested</th>
-                  <th>Remaining</th>
-                  <th>Status</th>
-                  <th style="text-align: right;">Action</th>
-                </tr>
-              </thead>
-              <tbody id="appTableBody">
-                <!-- Rendered by interactions.js -->
-              </tbody>
-            </table>
-          </div>
-
-          <div class="table-pagination">
-            <div class="pagination-info" id="paginationInfo">Showing 1 to 5 of 10 APP lines</div>
-            <div class="pagination-controls" id="paginationControls"></div>
-          </div>
-        </div>
-
-      </main>
-    </div>
-  </div>
-
-  <script src="js/api-bridge.js?v=2"></script>
-  <script src="js/workflow-store.js?v=31"></script>
-  <script src="js/main.js?v=40"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/interactions.js?v=4"></script>
-  <script src="js/role-dashboards.js?v=18"></script>
-  <script src="js/pages/common.js?v=3"></script>
-  <script src="js/pages/dashboard.js?v=1"></script>
-</body>
-
+        <script src="js/api-bridge.js?v=2"></script>
+        <script src="js/workflow-store.js?v=31"></script>
+        <script src="js/main.js?v=40"></script>
+        <script src="js/navigation.js"></script>
+        <script src="js/interactions.js?v=4"></script>
+        <script src="js/role-dashboards.js?v=18"></script>
+        <script src="js/pages/common.js?v=3"></script>
+        <script src="js/pages/dashboard.js?v=1"></script>
+    </body>
 </html>

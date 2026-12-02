@@ -64,7 +64,7 @@ function renderSidebar(activePage = 'dashboard') {
     END_USER: {
       sectionLabel: 'End-User Workspace',
       items: [
-        { page: 'step1', href: `${pagesPath}market-study.html`, badge: 'PP', label: 'Pre-Procurement & Study' },
+        // { page: 'step1', href: `${pagesPath}market-study.html`, badge: 'PP', label: 'Pre-Procurement & Study' },
         { page: 'procurement-request', href: `${pagesPath}procurement-request.html`, badge: 'PR', label: 'Prepare & Endorse PR' },
         { page: 'step7', href: `${pagesPath}rfq.html`, badge: 'RFQ', label: 'Prepare RFQ' }
       ]
@@ -154,7 +154,7 @@ function renderSidebar(activePage = 'dashboard') {
             <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
             <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
           </svg>
-          DASHBOARD
+          Dashboard
         </a>
 
         ${roleNavHtml}

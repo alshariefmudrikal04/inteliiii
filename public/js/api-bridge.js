@@ -78,7 +78,7 @@
         return { ok: true, session: saveSession(data.user) };
       }
       if (response.status === 422) {
-        return { ok: false, status: 422, message: 'Invalid credentials. Select a role chip below or use an authorized IntelliProc account.' };
+        return { ok: false, status: 422, message: 'Invalid credentials.' };
       }
       return { ok: false, status: response.status, message: data.message || offline };
     } catch (e) {
